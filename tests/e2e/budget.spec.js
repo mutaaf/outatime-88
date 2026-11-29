@@ -274,3 +274,21 @@ test('LOOK BACK on keys and pads is a lazy chunk, not startup (0310)', () => {
   for (const f of start) expect(readFileSync(`${DIR}/${f}`, 'utf8')).not.toContain('lookMirror');
   for (const f of start) expect(readFileSync(`${DIR}/${f}`, 'utf8')).not.toContain('BEHIND YOU'); // the mirror's art
 });
+
+test('the startup CSS stays in budget (0311)', () => {
+  // Every stylesheet index.html links: CSS blocks the title's first paint, so this is what a
+  // first visit waits on. The lazy CSS files (touch kit, live, garage, home, guide, TV, pad)
+  // load later and are not counted. The limit is a ratchet: lower it whenever a ticket trims
+  // CSS, never raise it without a note here and in AGENTS.md.
+  // 33 (0311, 2026-11-29): nothing checked CSS before; it had drifted to ~32.0 kB (the old
+  // AGENTS.md line said ≤ 25, ~17), so the first limit is today's size plus ~1 kB.
+  const html = readFileSync('dist/outatime/index.html', 'utf8');
+  // Every <link> tag, attributes in any order: a stylesheet that the pattern misses must fail, not drop out of the total.
+  const sheets = [...html.matchAll(/<link\b[^>]*>/g)].map((m) => m[0]).filter((t) => /\brel=["']?stylesheet\b/.test(t));
+  const css = sheets.map((t) => t.match(/\bhref=["']?[^"' >]*\/assets\/([\w.-]+\.css)/)?.[1]);
+  expect(css.length).toBeGreaterThan(0);
+  expect(css, 'every linked stylesheet is a built asset').not.toContain(undefined);
+  const total = css.reduce((t, f) => t + gz(f), 0);
+  console.log(`[budget] startup css ${total.toFixed(2)} kB gzipped (limit 33)`); // the CI number, in the CI log
+  expect(total).toBeLessThan(33);
+});
