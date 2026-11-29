@@ -24,10 +24,10 @@ ratchet: lower it whenever a ticket trims CSS, never raise it without a note. Do
 CSS in this ticket.
 
 ## Acceptance criteria
-- [ ] budget.spec.js fails if the entry CSS exceeds the limit (prove by temporarily lowering it).
-- [ ] The CI log prints `[budget] startup css X kB gzipped (limit N)`.
-- [ ] AGENTS.md's CSS figures match the measured size.
-- [ ] No source CSS changes; `npm run check` green.
+- [x] budget.spec.js fails if the entry CSS exceeds the limit (prove by temporarily lowering it).
+- [x] The CI log prints `[budget] startup css X kB gzipped (limit N)`.
+- [x] AGENTS.md's CSS figures match the measured size.
+- [x] No source CSS changes; `npm run check` green.
 
 ## Test plan
 The new assertion in budget.spec.js is the test; run it locally with the limit lowered to see it fail.
