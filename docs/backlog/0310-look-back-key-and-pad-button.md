@@ -1,12 +1,12 @@
 ---
 id: 0310
 title: LOOK BACK on keyboard and gamepad (hold a key or the right-stick click to see behind)
-status: ready
+status: shipped
 priority: P1
 size: M
 lens: accessibility
 created: 2026-11-29
-pr:
+pr: 329
 ---
 
 ## Why

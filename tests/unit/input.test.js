@@ -6,7 +6,7 @@ function pad({ axes = [0, 0], pressed = [], values = {} } = {}) {
   const buttons = Array.from({ length: 16 }, (_, i) => btn(pressed.includes(i), values[i]));
   return { connected: true, axes, buttons };
 }
-const NEUTRAL = { steer: 0, gas: false, brake: false, gasAmt: 0, brakeAmt: 0, boost: false, hover: false, nos: false, back: false, l3: false };
+const NEUTRAL = { steer: 0, gas: false, brake: false, gasAmt: 0, brakeAmt: 0, boost: false, hover: false, nos: false, back: false, l3: false, look: false };
 const poll = (p) => { vi.stubGlobal('navigator', { getGamepads: () => [p] }); return { ...pollGamepad() }; };
 
 describe('pollGamepad', () => {

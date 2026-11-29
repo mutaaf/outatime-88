@@ -838,6 +838,17 @@ function startChallenge(c) {
 
 // Tilt steering lives in src/settings-ui.js (ticket 0050).
 
+// LOOK BACK on keys and pads (0310): the first press in a race fetches src/look-back.js.
+let lookBack = null, lookLoad = null;
+function lookKey(on) {
+  InputState.lookKey = on && GameState.status === 'PLAYING';
+  if (InputState.lookKey) loadLook();
+}
+function loadLook() {
+  lookLoad = lookLoad || import('./look-back.js').then((m) => { lookBack = m.createLookBack({ traffic: () => LiveTraffic, is3D: () => !!view3d }); })
+    .catch(() => {}); // offline with the chunk missing: no retry storm on every key repeat
+}
+
 // --- EVENT LISTENERS & CONTROLS BINDING ---
 function bindAllControls() {
   window.addEventListener('keydown', (e) => {
@@ -901,6 +912,7 @@ function bindAllControls() {
     if (c === 'KeyT') toggleRenderMode();
     if (c === 'KeyM') SoundEngine.toggleMute();
     if (['KeyP', 'Escape'].includes(c)) toggleGarageModal();
+    if (c === 'KeyL') lookKey(true);
   });
 
   window.addEventListener('keyup', (e) => {
@@ -910,6 +922,7 @@ function bindAllControls() {
     if (['ArrowUp', 'KeyW'].includes(c)) InputState.up = false;
     if (['ArrowDown', 'KeyS'].includes(c)) InputState.down = false;
     if (['ShiftLeft', 'ShiftRight', 'KeyN'].includes(c)) InputState.nosHeld = false;
+    if (c === 'KeyL') InputState.lookKey = false;
   });
 
   const wheel = document.getElementById('virtualWheel');
@@ -1464,6 +1477,7 @@ function mainLoop(timestamp) {
   lastFrameTime = timestamp;
 
   if (touch) touch.sample(dt);
+  if (lookBack) lookBack.frame(); else if (GameState.status === 'PLAYING' && pollGamepad().look) loadLook();
   if (raceStep) raceStep.padPause(); // pad START pauses/resumes (0271)
   const playing = GameState.status === 'PLAYING' && !!raceStep;
   // A solo race back from PAUSED holds for a 3-2-1 beat (0231) while the road keeps drawing.

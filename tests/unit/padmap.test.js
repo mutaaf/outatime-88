@@ -93,10 +93,12 @@ describe('pollGamepad reads the rebound table', () => {
     expect(poll([0]).gas).toBe(true);
     expect(poll([3]).hover).toBe(true);
     expect(poll([4]).nos).toBe(true);
+    expect(poll([11]).look).toBe(true); // right-stick click: LOOK BACK (0310)
+    expect(poll([2]).look).toBe(false);
   });
   it('WARP rebound to RS, JUMP to X, NOS to A, GAS to LB: each button does its new job only', () => {
     applyPad(InputState, { boost: 11, jump: 2, nos: 0, gas: 4 });
-    expect(poll([11]).boost).toBe(true);
+    expect(poll([11])).toMatchObject({ boost: true, look: false }); // RS is WARP's, so it no longer looks back (0310)
     expect(poll([2])).toMatchObject({ boost: false, hover: true });
     expect(poll([5]).boost).toBe(false);
     expect(poll([0])).toMatchObject({ nos: true, gas: false });

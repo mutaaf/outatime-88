@@ -1,6 +1,6 @@
 // Ticket 0204: the pause shows one screen of controls for the input in hand.
 import { describe, it, expect } from 'vitest';
-import { aidsNote, controlsKind, controlRows, pauseNote } from '../../src/controls-ref.js';
+import { aidsNote, controlsKind, controlRows, lookNote, pauseNote } from '../../src/controls-ref.js';
 
 const rows = (kind, opts) => Object.fromEntries(controlRows(kind, opts).rows.map((r) => [r.label, r.value]));
 const LABELS = ['STEER', 'GAS', 'BRAKE', 'WARP', 'NOS', 'JUMP'];
@@ -82,5 +82,17 @@ describe('pauseNote (0271)', () => {
     expect(pauseNote('pad', true)).toBe('START · MENU · START to close');
     expect(pauseNote('pad', true)).not.toMatch(/A or/);
     expect(pauseNote('keys', true)).toBe('');
+  });
+});
+
+describe('lookNote (0310)', () => {
+  it('names the LOOK BACK key, rebound or not, the pad\'s RS and the touch REAR pad', () => {
+    expect(lookNote('keys')).toBe('LOOK BACK · hold L');
+    expect(lookNote('keys', { keys: { look: 'KeyU' } })).toBe('LOOK BACK · hold U');
+    expect(lookNote('keys', { keys: { left: 'KeyA', right: 'KeyL', up: 'KeyW', down: 'KeyS', boost: 'Space', nos: 'ShiftLeft' } })).toBe('LOOK BACK · hold O');
+    expect(lookNote('pad')).toBe('LOOK BACK · hold RS');
+    expect(lookNote('pad', { words: (t) => t.replace('RS', 'R3') })).toBe('LOOK BACK · hold R3');
+    expect(lookNote('pad', { pad: { boost: 11 } })).toBe(''); // RS is WARP now (0298)
+    expect(lookNote('touch')).toBe('LOOK BACK · hold REAR');
   });
 });

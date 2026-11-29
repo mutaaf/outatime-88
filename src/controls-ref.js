@@ -6,7 +6,7 @@ import { GameState } from './state.js';
 import { InputState } from './input.js';
 import { SaveStore } from './save.js';
 import { ACTIONS, normalizeKeys, keyName } from './keybinds.js';
-import { padNames } from './padmap.js';
+import { padNames, normalisePadMap } from './padmap.js';
 
 const TITLES = { keys: 'KEYBOARD', pad: 'GAMEPAD', touch: 'TOUCH' };
 const LABELS = ['STEER', 'GAS', 'BRAKE', 'WARP', 'NOS', 'JUMP'];
@@ -42,6 +42,19 @@ export function controlRows(kind, { keys = null, movement = '', autoAccel = true
     values = [`${keyName(k.left)} ${keyName(k.right)} · ← →`, named('up'), named('down'), named('boost'), `${named('nos')} · N`, 'H · E'];
   }
   return { title: TITLES[kind] || TITLES.keys, rows: LABELS.map((label, i) => ({ label, value: values[i] })) };
+}
+
+/**
+ * The card's LOOK BACK line (0310): hold the look key (rebindable), RS on a pad (unless a rebound
+ * action took RS, 0298; `words` renames it per pad, R3 on PlayStation, 0283), or the REAR pad.
+ */
+export function lookNote(kind, { keys = null, pad = null, words = null } = {}) {
+  if (kind === 'touch') return 'LOOK BACK · hold REAR';
+  if (kind === 'pad') {
+    if (Object.values(normalisePadMap(pad)).includes(11)) return '';
+    return words ? words('LOOK BACK · hold RS') : 'LOOK BACK · hold RS';
+  }
+  return `LOOK BACK · hold ${keyName(normalizeKeys(keys).look)}`;
 }
 
 /** The card's line for the audio aids that are on (0219: the opt-in lane guide), or ''. */
@@ -108,6 +121,8 @@ export function renderControlsRef(el) {
     + '</dl>';
   const pause = pauseNote(kind, GameState.mode === 'LIVE', words);
   if (pause) el.insertAdjacentHTML('beforeend', `<p class="ctl-note" data-aid="pause"><span aria-hidden="true">⏸ </span>${glyphs ? glyphs.padHTML(pause) : esc(pause)}</p>`);
+  const look = lookNote(kind, { keys: SaveStore.data.settings && SaveStore.data.settings.keys, pad: SaveStore.data.settings && SaveStore.data.settings.padMap, words });
+  if (look) el.insertAdjacentHTML('beforeend', `<p class="ctl-note" data-aid="look"><span aria-hidden="true">👀 </span>${glyphs && kind === 'pad' ? glyphs.padHTML(look) : esc(look)}</p>`);
   const note = aidsNote(SaveStore.data.settings);
   if (note) el.insertAdjacentHTML('beforeend', `<p class="ctl-note" data-aid="laneGuide"><span aria-hidden="true">🔊 </span>${esc(note)}</p>`);
   const nos = nosNote(SaveStore.data.settings);

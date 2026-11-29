@@ -9,9 +9,9 @@ const translate = (map, code) => (map?.[code] ?? code);
 
 describe('keyboard bindings (ticket 0013)', () => {
   it('defaults match the keys the game always had', () => {
-    expect(DEFAULT_KEYS).toEqual({ left: 'KeyA', right: 'KeyD', up: 'KeyW', down: 'KeyS', boost: 'Space', nos: 'ShiftLeft' });
+    expect(DEFAULT_KEYS).toEqual({ left: 'KeyA', right: 'KeyD', up: 'KeyW', down: 'KeyS', boost: 'Space', nos: 'ShiftLeft', look: 'KeyL' });
     const fixed = Object.fromEntries(ACTIONS.map((a) => [a.id, a.fixed]));
-    expect(fixed).toEqual({ left: ['ArrowLeft'], right: ['ArrowRight'], up: ['ArrowUp'], down: ['ArrowDown'], boost: [], nos: ['ShiftRight'] });
+    expect(fixed).toEqual({ left: ['ArrowLeft'], right: ['ArrowRight'], up: ['ArrowUp'], down: ['ArrowDown'], boost: [], nos: ['ShiftRight'], look: [] });
     expect(remapFor(null)).toBeNull(); // nothing rebound: main.js reads e.code untouched
     expect(remapFor(DEFAULT_KEYS)).toBeNull();
     expect(SETTINGS_DEFAULTS.keys).toBeNull();
@@ -19,10 +19,10 @@ describe('keyboard bindings (ticket 0013)', () => {
   });
 
   it('binds a free key and keeps the rest', () => {
-    const r = bindKey(null, 'left', 'KeyL');
+    const r = bindKey(null, 'left', 'KeyU');
     expect(r.ok).toBe(true);
-    expect(r.keys).toEqual({ ...DEFAULT_KEYS, left: 'KeyL' });
-    expect(bindKey(r.keys, 'left', 'KeyL').ok).toBe(true); // same key again is a no-op
+    expect(r.keys).toEqual({ ...DEFAULT_KEYS, left: 'KeyU' });
+    expect(bindKey(r.keys, 'left', 'KeyU').ok).toBe(true); // same key again is a no-op
   });
 
   it('rejects a key another action already holds, never swaps', () => {
@@ -33,8 +33,10 @@ describe('keyboard bindings (ticket 0013)', () => {
     expect(bindKey(null, 'boost', 'ArrowUp')).toMatchObject({ ok: false, reason: 'taken', by: 'ACCELERATE' });
     expect(bindKey(null, 'left', 'ShiftRight')).toMatchObject({ ok: false, reason: 'taken', by: 'NOS' });
     // A key freed by a move is free again.
-    const moved = bindKey(null, 'right', 'KeyL').keys;
-    expect(bindKey(moved, 'left', 'KeyD')).toMatchObject({ ok: true, keys: { left: 'KeyD', right: 'KeyL' } });
+    const moved = bindKey(null, 'right', 'KeyU').keys;
+    expect(bindKey(moved, 'left', 'KeyD')).toMatchObject({ ok: true, keys: { left: 'KeyD', right: 'KeyU' } });
+    // LOOK BACK (0310) holds L by default.
+    expect(bindKey(null, 'left', 'KeyL')).toEqual({ ok: false, reason: 'taken', by: 'LOOK BACK' });
   });
 
   it('rejects game hotkeys and keys that would fire browser shortcuts', () => {
@@ -66,14 +68,14 @@ describe('keyboard bindings (ticket 0013)', () => {
     expect(normalizeKeys({ left: 'KeyM' })).toEqual(DEFAULT_KEYS); // a hotkey
     expect(normalizeKeys({ left: 42 })).toEqual(DEFAULT_KEYS);
     expect(normalizeKeys('KeyL')).toEqual(DEFAULT_KEYS);
-    expect(normalizeKeys({ left: 'KeyL', extra: 'KeyA' })).toEqual({ ...DEFAULT_KEYS, left: 'KeyL' });
+    expect(normalizeKeys({ left: 'KeyU', extra: 'KeyA' })).toEqual({ ...DEFAULT_KEYS, left: 'KeyU' });
     expect(normalizeKeys({ left: 'KeyD', right: 'KeyA' })).toEqual({ ...DEFAULT_KEYS, left: 'KeyD', right: 'KeyA' }); // a swap saved whole is fine
   });
 
   it('the remap drives the rebound key, frees the old one and leaves the rest alone', () => {
-    const keys = { ...DEFAULT_KEYS, left: 'KeyL', boost: 'KeyO', nos: 'Digit0' };
+    const keys = { ...DEFAULT_KEYS, left: 'KeyU', boost: 'KeyO', nos: 'Digit0' };
     const map = remapFor(keys);
-    expect(translate(map, 'KeyL')).toBe('KeyA'); // main.js steers left on KeyA's code
+    expect(translate(map, 'KeyU')).toBe('KeyA'); // main.js steers left on KeyA's code
     expect(translate(map, 'KeyA')).toBe(''); // A does nothing now
     expect(translate(map, 'ArrowLeft')).toBe('ArrowLeft');
     expect(translate(map, 'KeyO')).toBe('Space');
@@ -103,8 +105,8 @@ describe('keyboard bindings (ticket 0013)', () => {
     applyKeys(input, null);
     expect(input.keyMap).toBeNull();
     expect(input.boostKey).toBe('');
-    applyKeys(input, { ...DEFAULT_KEYS, down: 'KeyL' });
-    expect(input.downKey).toBe('L'); // the crash line's slide key (0253)
+    applyKeys(input, { ...DEFAULT_KEYS, down: 'KeyU' });
+    expect(input.downKey).toBe('U'); // the crash line's slide key (0253)
     applyKeys(input, null);
     expect(input.downKey).toBe('');
   });
@@ -128,5 +130,38 @@ describe('keyboard bindings (ticket 0013)', () => {
     expect(blocksDefault(map, 'Slash', { tagName: 'INPUT' })).toBe(false);
     expect(blocksDefault(map, 'Slash', { tagName: 'DIV', isContentEditable: true })).toBe(false);
     expect(blocksDefault(null, 'Slash', { tagName: 'BODY' })).toBe(false);
+  });
+});
+
+describe('LOOK BACK key (ticket 0310)', () => {
+  it('can be rebound like any driving key, and back', () => {
+    const r = bindKey(null, 'look', 'KeyU');
+    expect(r).toEqual({ ok: true, keys: { ...DEFAULT_KEYS, look: 'KeyU' } });
+    expect(translate(remapFor(r.keys), 'KeyU')).toBe('KeyL'); // main.js looks back on KeyL's code
+    expect(translate(remapFor(r.keys), 'KeyL')).toBe(''); // L is free now
+    expect(bindKey(r.keys, 'look', 'KeyD')).toEqual({ ok: false, reason: 'taken', by: 'STEER RIGHT' });
+    expect(bindKey(null, 'look', 'KeyM')).toMatchObject({ ok: false, reason: 'reserved' });
+    expect(isDefault(bindKey(r.keys, 'look', 'KeyL').keys)).toBe(true);
+  });
+
+  it('an old save (no look) keeps every key it had, even one that took L', () => {
+    // Real pre-0310 saves: written by bindKey, so full six-action maps.
+    const old = { left: 'KeyA', right: 'KeyL', up: 'KeyW', down: 'KeyS', boost: 'Space', nos: 'ShiftLeft' };
+    expect(normalizeKeys(old)).toEqual({ ...old, look: 'KeyO' }); // L stays STEER RIGHT; LOOK BACK takes a spare key
+    const map = remapFor(normalizeKeys(old));
+    expect(translate(map, 'KeyL')).toBe('KeyD');
+    expect(translate(map, 'KeyO')).toBe('KeyL');
+    const both = { ...old, boost: 'KeyO' }; // the first spare is taken too: the next one
+    expect(normalizeKeys(both)).toEqual({ ...both, look: 'KeyU' });
+    // An old save that never touched L: LOOK BACK is on L.
+    expect(normalizeKeys({ ...old, right: 'KeyD', left: 'KeyU' }).look).toBe('KeyL');
+    // A save that holds L twice is still damaged as a whole.
+    expect(normalizeKeys({ ...old, look: 'KeyL' })).toEqual(DEFAULT_KEYS);
+  });
+
+  it('main.js holds LOOK BACK on its key, down and up', () => {
+    const src = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8');
+    expect(src).toContain("if (c === 'KeyL') lookKey(true);");
+    expect(src).toContain("if (c === 'KeyL') InputState.lookKey = false;");
   });
 });

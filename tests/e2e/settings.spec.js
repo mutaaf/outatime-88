@@ -148,13 +148,13 @@ test('a rebound key persists across a reload and drives the action', async ({ pa
 
   await left.click();
   await expect(left).toHaveText(/PRESS A KEY/);
-  await page.keyboard.press('KeyL');
-  await expect(left).toHaveText('L');
-  await expect(page.locator('#setKeysNote')).toContainText('STEER LEFT is L');
+  await page.keyboard.press('Digit8');
+  await expect(left).toHaveText('8');
+  await expect(page.locator('#setKeysNote')).toContainText('STEER LEFT is 8');
   // A conflict is refused and changes nothing.
   await right.click();
-  await page.keyboard.press('KeyL');
-  await expect(page.locator('#setKeysNote')).toContainText('L is already STEER LEFT');
+  await page.keyboard.press('Digit8');
+  await expect(page.locator('#setKeysNote')).toContainText('8 is already STEER LEFT');
   await page.keyboard.press('KeyM');
   await expect(page.locator('#setKeysNote')).toContainText('M is a game key');
   await right.click(); // a second tap cancels
@@ -164,7 +164,7 @@ test('a rebound key persists across a reload and drives the action', async ({ pa
   await page.keyboard.press('KeyO');
   await expect(boost).toHaveText('O');
   await expect(boost).toHaveAttribute('aria-pressed', 'false');
-  expect((await saved(page)).settings.keys).toMatchObject({ left: 'KeyL', right: 'KeyD', boost: 'KeyO' });
+  expect((await saved(page)).settings.keys).toMatchObject({ left: 'Digit8', right: 'KeyD', boost: 'KeyO' });
   // Keyboard only: Enter on a key button captures; Shift+Tab leaves the row without binding Shift.
   await page.locator('[data-key-action="up"]').focus();
   await page.keyboard.press('Enter');
@@ -184,13 +184,13 @@ test('a rebound key persists across a reload and drives the action', async ({ pa
   await page.locator('#btnSettingsDone').click();
 
   await page.reload();
-  await page.waitForFunction(() => window.__OT.InputState.keyMap && window.__OT.InputState.keyMap.KeyL === 'KeyA');
+  await page.waitForFunction(() => window.__OT.InputState.keyMap && window.__OT.InputState.keyMap.Digit8 === 'KeyA');
   await page.evaluate(() => window.__OT.startRace());
   await page.waitForFunction(() => window.__OT.GameState.status === 'PLAYING');
   const input = () => page.evaluate(() => ({ left: window.__OT.InputState.left, boost: window.__OT.InputState.boostPressed }));
-  await page.keyboard.down('KeyL');
+  await page.keyboard.down('Digit8');
   expect((await input()).left).toBe(true);
-  await page.keyboard.up('KeyL');
+  await page.keyboard.up('Digit8');
   expect((await input()).left).toBe(false);
   await page.keyboard.down('KeyA'); // the old key is free now
   expect((await input()).left).toBe(false);
@@ -200,7 +200,7 @@ test('a rebound key persists across a reload and drives the action', async ({ pa
   await page.keyboard.up('ArrowLeft');
   expect(await page.evaluate(() => window.__OT.InputState.boostKey)).toBe('O');
   // A rebound key and the freed Space lose their browser default.
-  expect(await page.evaluate(() => ['KeyL', 'Space', 'KeyD'].map((code) => {
+  expect(await page.evaluate(() => ['Digit8', 'Space', 'KeyD'].map((code) => {
     const e = new KeyboardEvent('keydown', { code, bubbles: true, cancelable: true });
     document.body.dispatchEvent(e);
     document.body.dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
@@ -209,7 +209,7 @@ test('a rebound key persists across a reload and drives the action', async ({ pa
 
   // Back to the defaults from the panel; A steers again.
   await page.locator('#btnHudSettings').click();
-  await expect(page.locator('[data-key-action="left"]')).toHaveText('L');
+  await expect(page.locator('[data-key-action="left"]')).toHaveText('8');
   await page.locator('#setKeysReset').click();
   await expect(page.locator('[data-key-action="left"]')).toHaveText('A');
   expect((await saved(page)).settings.keys).toBeNull();
