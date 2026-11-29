@@ -1,12 +1,12 @@
 ---
 id: 0311
 title: Enforce a startup CSS budget in budget.spec.js (AGENTS.md says 25 kB, reality is 33 kB)
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: tech-health
 created: 2026-11-29
-pr:
+pr: 330
 ---
 
 ## Why
