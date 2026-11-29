@@ -31,7 +31,8 @@ export const InputState = {
   // Touch controls (ticket 0061, src/touch/): written once per frame by the controller's
   // sample(). Analog steer in about -1.25..1.25; gas/brake holds; camera look for the 3D view
   // (yaw/pitch -1..1, springing back to 0; zoom 0.6..1.6 scales the chase distance); lookBack
-  // while LOOK BACK is held (2D draws a rear-view mirror).
+  // while LOOK BACK is held (2D draws a rear-view mirror). lookKey (0310): the L key (rebindable) is down,
+  // set by main.js; src/look-back.js folds it and the pad's RS into lookBack each frame.
   touchSteerVal: 0,
   touchUp: false,
   touchDown: false,
@@ -86,11 +87,11 @@ export function padGone() {
 
 const PAD_BTN = [0, 1, 2, 5, 3, 4]; // today's buttons: A gas, B brake, X / RB warp, Y jump, LB NOS
 let padWasActive = false;
-const padOut = { steer: 0, gas: false, brake: false, gasAmt: 0, brakeAmt: 0, boost: false, hover: false, nos: false, back: false, l3: false };
+const padOut = { steer: 0, gas: false, brake: false, gasAmt: 0, brakeAmt: 0, boost: false, hover: false, nos: false, back: false, l3: false, look: false };
 
 // TV mode (ticket 0175, src/tv/tv.js): a paired phone drives through the gamepad path. Its
 // pedals are on/off, so their analog amounts stay at a full press (ticket 0183).
-export const PhonePad = { on: false, steer: 0, gas: false, brake: false, gasAmt: 1, brakeAmt: 1, boost: false, hover: false, nos: false, back: false, l3: false };
+export const PhonePad = { on: false, steer: 0, gas: false, brake: false, gasAmt: 1, brakeAmt: 1, boost: false, hover: false, nos: false, back: false, l3: false, look: false };
 
 export function pollGamepad() {
   if (PhonePad.on) { setLastInput('phone'); return PhonePad; }
@@ -117,6 +118,7 @@ export function pollGamepad() {
         padOut.nos = pressed(p, m[5]);
         padOut.back = pressed(p, 8); // BACK / SELECT / VIEW: steering mode
         padOut.l3 = pressed(p, 10);  // left-stick click: co-pilot
+        padOut.look = pressed(p, 11) && !m.includes(11); // right-stick click: LOOK BACK, unless rebound to an action (0310)
         // A fresh pad press takes over the prompts (0007); a held stick doesn't fight the keys.
         const active = Boolean(steer || gasAmt || brakeAmt || padOut.boost || padOut.nos || padOut.hover);
         if (active && !padWasActive) setLastInput('pad');
@@ -128,4 +130,4 @@ export function pollGamepad() {
   return NO_PAD;
 }
 
-const NO_PAD = Object.freeze({ steer: 0, gas: false, brake: false, gasAmt: 0, brakeAmt: 0, boost: false, hover: false, nos: false, back: false, l3: false });
+const NO_PAD = Object.freeze({ steer: 0, gas: false, brake: false, gasAmt: 0, brakeAmt: 0, boost: false, hover: false, nos: false, back: false, l3: false, look: false });

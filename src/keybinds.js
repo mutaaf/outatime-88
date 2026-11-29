@@ -14,6 +14,9 @@ export const ACTIONS = Object.freeze([
   Object.freeze({ id: 'down', label: 'BRAKE', def: 'KeyS', fixed: Object.freeze(['ArrowDown']) }),
   Object.freeze({ id: 'boost', label: 'BOOST', def: 'Space', fixed: Object.freeze([]) }),
   Object.freeze({ id: 'nos', label: 'NOS', def: 'ShiftLeft', fixed: Object.freeze(['ShiftRight']) }),
+  // Hold to see behind (0310): main.js sets InputState.lookKey, src/look-back.js draws the mirror.
+  // `late`: added after saves with key maps existed (see SPARE).
+  Object.freeze({ id: 'look', label: 'LOOK BACK', def: 'KeyL', fixed: Object.freeze([]), late: true }),
 ]);
 
 export const DEFAULT_KEYS = Object.freeze(Object.fromEntries(ACTIONS.map((a) => [a.id, a.def])));
@@ -34,6 +37,10 @@ const BINDABLE = /^(Key[A-Z]|Digit[0-9]|Numpad([0-9]|Add|Subtract|Multiply|Divid
 
 const FIXED = new Set(ACTIONS.flatMap((a) => a.fixed));
 const actionOf = (id) => ACTIONS.find((a) => a.id === id);
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+// Where an action added after a save was written goes when that save gave its default key to
+// another action (LOOK BACK on L, 0310, for a player who steers with L): the first one still free.
+const SPARE = Object.freeze(['KeyO', 'KeyU', 'Semicolon', 'Quote', 'Period', 'Comma', 'Slash', 'BracketLeft', 'BracketRight', 'Backslash']);
 
 /** Whether a key can hold a driving action at all (before checking the other bindings). */
 export const isBindable = (code) => typeof code === 'string' && BINDABLE.test(code) && !RESERVED.includes(code) && !FIXED.has(code);
@@ -46,7 +53,12 @@ export const isBindable = (code) => typeof code === 'string' && BINDABLE.test(co
 export function normalizeKeys(saved) {
   if (!saved || typeof saved !== 'object') return { ...DEFAULT_KEYS };
   const keys = { ...DEFAULT_KEYS };
-  for (const a of ACTIONS) if (Object.prototype.hasOwnProperty.call(saved, a.id)) keys[a.id] = saved[a.id];
+  for (const a of ACTIONS) if (has(saved, a.id)) keys[a.id] = saved[a.id];
+  for (const a of ACTIONS) {
+    if (!a.late || has(saved, a.id) || !ACTIONS.some((x) => x.id !== a.id && has(saved, x.id) && saved[x.id] === a.def)) continue;
+    const used = ACTIONS.map((x) => keys[x.id]);
+    keys[a.id] = SPARE.find((c) => !used.includes(c)) || a.def;
+  }
   const codes = ACTIONS.map((a) => keys[a.id]);
   if (!codes.every(isBindable) || new Set(codes).size !== codes.length) return { ...DEFAULT_KEYS };
   return keys;

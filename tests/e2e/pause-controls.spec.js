@@ -85,11 +85,11 @@ test.describe('keyboard at 1280x720', () => {
     await page.locator('[data-key-action="left"]').click();
     await page.keyboard.press('KeyY');
     await expect(page.locator('#setKeysNote')).toContainText('game key'); // Y is reserved: nothing changes
-    await page.keyboard.press('KeyL');
-    await expect(value(page, 'STEER')).toHaveText('L O · ← →');
+    await page.keyboard.press('Digit8');
+    await expect(value(page, 'STEER')).toHaveText('8 O · ← →');
     await page.locator('#btnSettingsDone').click();
     await expect(page.locator('#garageModal')).toBeVisible();
-    await expect(value(page, 'STEER', 'garageControls')).toHaveText('L O · ← →');
+    await expect(value(page, 'STEER', 'garageControls')).toHaveText('8 O · ← →');
     expect(problems).toEqual([]);
   });
 
