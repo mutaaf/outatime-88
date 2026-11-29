@@ -132,8 +132,10 @@ for (const [width, height] of [[1280, 720], [390, 844], [320, 568]]) {
       return out;
     };
     // Sizes reach the placer through a ResizeObserver, and the HUD repaints at most every 50 ms:
-    // keep pinning until the pack has fanned out.
-    await page.waitForFunction(async () => {
+    // keep pinning until the pack has fanned out. The loop runs here, not in waitForFunction:
+    // waitForFunction takes the Promise an async predicate returns as truthy and resolves after
+    // one pass, so on a starved runner the check never repeated and the field never paused.
+    await expect.poll(() => page.evaluate(async () => {
       window.__pinPack();
       window.__OT.release();
       const frame = () => new Promise((ok) => requestAnimationFrame(ok));
@@ -143,7 +145,7 @@ for (const [width, height] of [[1280, 720], [390, 844], [320, 568]]) {
       const apart = boxes.every((a, i) => boxes.every((b, j) => j <= i || !(a.x < b.right && b.x < a.right)));
       if (apart) window.__OT.pause(); // hold the field (and the painted HUD) still right away
       return apart;
-    }, null, { polling: 100, timeout: 15_000 });
+    }), { intervals: [100], timeout: 15_000 }).toBe(true);
     const s = await read();
 
     // The pack really is a pack: four rivals within a marker's width of you (~2% of the race, ~100 m;
