@@ -21,11 +21,12 @@ async function race3d(page, query) {
   await page.waitForFunction(() => { const v = window.__OT.view(); return v.stats && v.stats.frames > 3; }, null, { timeout: 20_000 });
   await page.locator('#btnStartRace').click();
   await page.waitForFunction(() => window.__OT.GameState.status === 'PLAYING', null, { timeout: 15_000 });
+  const atGo = await page.evaluate(() => window.__OT.view().stats.frames);
   await page.keyboard.down('ArrowUp');
   await page.waitForTimeout(2500);
-  // Software GL draws HIGH/ULTRA at ~2 fps here, slower on a loaded CI runner: wait for the
-  // frames rather than trusting 2.5 s to hold enough of them.
-  await page.waitForFunction(() => window.__OT.view().stats.frames > 20, null, { timeout: 30_000 });
+  // Software GL draws HIGH/ULTRA slowly, slower still on a loaded CI runner: wait for frames
+  // drawn while driving (the counter also holds title and countdown frames), not for 2.5 s.
+  await page.waitForFunction((n) => window.__OT.view().stats.frames > n, Math.max(20, atGo + 8), { timeout: 30_000 });
   await page.keyboard.up('ArrowUp');
   return page.evaluate(() => window.__OT.view().stats);
 }
@@ -155,12 +156,18 @@ test('3D cars: wheels roll and the archetype matches the driven car', async ({ p
   await page.locator('#btnStartRace').click();
   await page.waitForFunction(() => window.__OT.GameState.status === 'PLAYING', null, { timeout: 15_000 });
   await page.keyboard.down('ArrowUp');
+  // Wheel spin is read from rendered frames: wait for frames as well as time between reads, so
+  // a starved runner that draws nothing in 800 ms can't read the same frame twice.
+  const frames = () => page.evaluate(() => window.__OT.view().stats.frames);
+  const moreFrames = async (from) => page.waitForFunction((n) => window.__OT.view().stats.frames >= n, from + 3, { timeout: 20_000 });
   await page.waitForTimeout(800);
-  const a = await page.evaluate(() => window.__OT.view().stats.wheelSpin);
+  await moreFrames(await frames());
+  const a = await page.evaluate(() => window.__OT.view().stats);
   await page.waitForTimeout(800);
+  await moreFrames(a.frames);
   const b = await page.evaluate(() => window.__OT.view().stats);
   await page.keyboard.up('ArrowUp');
-  expect(Math.abs(b.wheelSpin - a)).toBeGreaterThan(1); // radians rolled
+  expect(Math.abs(b.wheelSpin - a.wheelSpin)).toBeGreaterThan(1); // radians rolled
   expect(b.playerShape).toBe('GULLWING');
   expect(problems).toEqual([]);
 });
