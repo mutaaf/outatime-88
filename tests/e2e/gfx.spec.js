@@ -3,6 +3,11 @@
 import { test, expect } from '@playwright/test';
 import { APP, watchPage } from './helpers.js';
 
+// Software GL (SwiftShader) fills every pixel on the CPU: at 1280x720 HIGH/ULTRA race at ~2 fps,
+// at 640x360 ~6-7 fps. The 3D race tests check errors, draw calls, post-processing and wheel
+// spin, none of which depend on the canvas size, so they render a quarter of the pixels and
+// load the runner less. Layouts per viewport are the "3D eras" tests' job.
+const SMALL = { width: 640, height: 360 };
 const gfxReady = (page) => page.waitForFunction(() => window.__OT && window.__OT.gfx && window.__OT.gfx(), null, { timeout: 15_000 });
 const info = (page) => page.evaluate(() => {
   const g = window.__OT.gfx();
@@ -10,6 +15,7 @@ const info = (page) => page.evaluate(() => {
 });
 
 async function race3d(page, query) {
+  await page.setViewportSize(SMALL);
   await page.goto(`${APP}?debug&view=3d${query}`);
   await gfxReady(page);
   await page.waitForFunction(() => { const v = window.__OT.view(); return v.stats && v.stats.frames > 3; }, null, { timeout: 20_000 });
@@ -143,6 +149,7 @@ test('in 3D mode the garage shows the real 3D car models, and browsing works', a
 test('3D cars: wheels roll and the archetype matches the driven car', async ({ page }) => {
   test.slow(); // HIGH under software GL: ~18 s idle, past 45 s on a loaded CI runner
   const problems = watchPage(page);
+  await page.setViewportSize(SMALL);
   await page.goto(`${APP}?debug&view=3d&gfx=high`);
   await page.waitForFunction(() => { const s = window.__OT.view().stats; return s && s.frames > 3; }, null, { timeout: 20_000 });
   await page.locator('#btnStartRace').click();
