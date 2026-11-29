@@ -3,6 +3,11 @@
 import { test, expect } from '@playwright/test';
 import { APP, watchPage } from './helpers.js';
 
+// Software GL (SwiftShader) fills every pixel on the CPU: at 1280x720 HIGH/ULTRA race at ~2 fps,
+// at 640x360 ~6-7 fps. The 3D race tests check errors, draw calls, post-processing and wheel
+// spin, none of which depend on the canvas size, so they render a quarter of the pixels and
+// load the runner less. Layouts per viewport are the "3D eras" tests' job.
+const SMALL = { width: 640, height: 360 };
 const gfxReady = (page) => page.waitForFunction(() => window.__OT && window.__OT.gfx && window.__OT.gfx(), null, { timeout: 15_000 });
 const info = (page) => page.evaluate(() => {
   const g = window.__OT.gfx();
@@ -10,13 +15,18 @@ const info = (page) => page.evaluate(() => {
 });
 
 async function race3d(page, query) {
+  await page.setViewportSize(SMALL);
   await page.goto(`${APP}?debug&view=3d${query}`);
   await gfxReady(page);
   await page.waitForFunction(() => { const v = window.__OT.view(); return v.stats && v.stats.frames > 3; }, null, { timeout: 20_000 });
   await page.locator('#btnStartRace').click();
   await page.waitForFunction(() => window.__OT.GameState.status === 'PLAYING', null, { timeout: 15_000 });
+  const atGo = await page.evaluate(() => window.__OT.view().stats.frames);
   await page.keyboard.down('ArrowUp');
   await page.waitForTimeout(2500);
+  // Software GL draws HIGH/ULTRA slowly, slower still on a loaded CI runner: wait for frames
+  // drawn while driving (the counter also holds title and countdown frames), not for 2.5 s.
+  await page.waitForFunction((n) => window.__OT.view().stats.frames > n, Math.max(20, atGo + 8), { timeout: 30_000 });
   await page.keyboard.up('ArrowUp');
   return page.evaluate(() => window.__OT.view().stats);
 }
@@ -35,6 +45,9 @@ test('auto picks a tier from the device; a software GPU gets LOW', async ({ page
 
 for (const tier of ['low', 'ultra']) {
   test(`3D at ${tier.toUpperCase()} renders without errors and under its draw-call ceiling`, async ({ page }) => {
+    // ULTRA under software GL takes ~23 s on an idle machine (start to PLAYING alone ~10 s at
+    // ~2 fps), so a loaded runner overruns the 45 s default. Correctness only; speed is @perf's job.
+    if (tier === 'ultra') test.slow();
     const problems = watchPage(page);
     const stats = await race3d(page, `&gfx=${tier}`);
     const g = await info(page);
@@ -135,18 +148,26 @@ test('in 3D mode the garage shows the real 3D car models, and browsing works', a
 });
 
 test('3D cars: wheels roll and the archetype matches the driven car', async ({ page }) => {
+  test.slow(); // HIGH under software GL: ~18 s idle, past 45 s on a loaded CI runner
   const problems = watchPage(page);
+  await page.setViewportSize(SMALL);
   await page.goto(`${APP}?debug&view=3d&gfx=high`);
   await page.waitForFunction(() => { const s = window.__OT.view().stats; return s && s.frames > 3; }, null, { timeout: 20_000 });
   await page.locator('#btnStartRace').click();
   await page.waitForFunction(() => window.__OT.GameState.status === 'PLAYING', null, { timeout: 15_000 });
   await page.keyboard.down('ArrowUp');
+  // Wheel spin is read from rendered frames: wait for frames as well as time between reads, so
+  // a starved runner that draws nothing in 800 ms can't read the same frame twice.
+  const frames = () => page.evaluate(() => window.__OT.view().stats.frames);
+  const moreFrames = async (from) => page.waitForFunction((n) => window.__OT.view().stats.frames >= n, from + 3, { timeout: 20_000 });
   await page.waitForTimeout(800);
-  const a = await page.evaluate(() => window.__OT.view().stats.wheelSpin);
+  await moreFrames(await frames());
+  const a = await page.evaluate(() => window.__OT.view().stats);
   await page.waitForTimeout(800);
+  await moreFrames(a.frames);
   const b = await page.evaluate(() => window.__OT.view().stats);
   await page.keyboard.up('ArrowUp');
-  expect(Math.abs(b.wheelSpin - a)).toBeGreaterThan(1); // radians rolled
+  expect(Math.abs(b.wheelSpin - a.wheelSpin)).toBeGreaterThan(1); // radians rolled
   expect(b.playerShape).toBe('GULLWING');
   expect(problems).toEqual([]);
 });
