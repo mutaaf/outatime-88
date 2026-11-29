@@ -238,3 +238,4 @@ One line per shipped change, newest last: `YYYY-MM-DD · #<ticket> · <player-fa
 2026-11-28 · 0308 · With your device's "Reduce transparency" setting on, the race HUD, announcer, coach tip, pause sheet, results and menus paint solid panels with no blur behind them, so the moving road never shows through the text
 2026-11-28 · 0309 · The browser tab says ⏸ PAUSED while a race is paused (Escape, pad START, Alt-Tab, a hidden tab) and goes back to the game's own title on resume, the results and the title screen.
 2026-11-29 · 0310 · Hold L on the keyboard (rebindable in Settings) or click and hold the right stick on a gamepad to look back: the 3D camera swings round and the 2D road shows a rear-view mirror of who is closing in, the same as the touch REAR pad
+2026-11-29 · 0311 · Behind the scenes: the stylesheet that the title screen waits for now has a size limit the build checks, so the first screen can't quietly get slower to appear on a phone
