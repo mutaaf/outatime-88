@@ -119,12 +119,13 @@ test.describe('desktop 1280x720', () => {
     await page.evaluate((b) => window.__btn(b, true), RS);
     await expect.poll(() => look(page)).toBe(true);
     await expect(mirror(page)).toBeVisible();
+    expect(await page.evaluate(() => window.__OT.InputState.lastInput), 'RS counts as the pad in hand').toBe('pad');
     await page.evaluate((b) => window.__btn(b, false), RS);
     await expect.poll(() => look(page)).toBe(false);
     await expect(mirror(page)).toBeHidden();
-    await page.evaluate(() => { window.__OT.InputState.lastInput = 'pad'; });
     await page.locator('#btnHudSettings').click();
     await expect(page.locator('#pauseControls [data-aid="look"]')).toHaveText(/LOOK BACK · hold RS$/);
+    await expect(page.locator('#setPad [data-pad-look]')).toHaveText('Hold RS (right-stick click) to LOOK BACK.');
     expect(problems).toEqual([]);
   });
 
@@ -137,6 +138,8 @@ test.describe('desktop 1280x720', () => {
     await nextFrames(page, 4);
     expect(await look(page)).toBe(false);
     await page.evaluate((b) => window.__btn(b, false), RS);
+    await page.locator('#btnHudSettings').click();
+    await expect(page.locator('#setPad [data-pad-look]')).toHaveText('LOOK BACK is off the pad: RS is WARP.');
     expect(problems).toEqual([]);
   });
 });

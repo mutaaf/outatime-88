@@ -846,7 +846,7 @@ function lookKey(on) {
 }
 function loadLook() {
   lookLoad = lookLoad || import('./look-back.js').then((m) => { lookBack = m.createLookBack({ traffic: () => LiveTraffic, is3D: () => !!view3d }); })
-    .catch(() => { lookLoad = null; });
+    .catch(() => {}); // offline with the chunk missing: no retry storm on every key repeat
 }
 
 // --- EVENT LISTENERS & CONTROLS BINDING ---

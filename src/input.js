@@ -120,7 +120,7 @@ export function pollGamepad() {
         padOut.l3 = pressed(p, 10);  // left-stick click: co-pilot
         padOut.look = pressed(p, 11) && !m.includes(11); // right-stick click: LOOK BACK, unless rebound to an action (0310)
         // A fresh pad press takes over the prompts (0007); a held stick doesn't fight the keys.
-        const active = Boolean(steer || gasAmt || brakeAmt || padOut.boost || padOut.nos || padOut.hover);
+        const active = Boolean(steer || gasAmt || brakeAmt || padOut.boost || padOut.nos || padOut.hover || padOut.look);
         if (active && !padWasActive) setLastInput('pad');
         padWasActive = active;
         return padOut;

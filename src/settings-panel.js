@@ -147,7 +147,7 @@ export function createPanel(ctx) {
     settings().keys = isDefault(keys) ? null : keys;
     save();
     // A key held across the change would keyup under its new meaning and stick.
-    InputState.left = InputState.right = InputState.up = InputState.down = InputState.nosHeld = false;
+    InputState.left = InputState.right = InputState.up = InputState.down = InputState.nosHeld = InputState.lookKey = false;
   }
   if (keysBox) {
     keysBox.addEventListener('click', (e) => {
@@ -225,6 +225,11 @@ export function createPanel(ctx) {
       const small = padBox.querySelector(`[data-pad-also="${a.id}"]`);
       if (small) small.textContent = also.length ? `also ${shown(also.join(' '))}` : '';
     }
+    // LOOK BACK (0310) rides the right-stick click while no action above takes it: say which.
+    let look = padBox.querySelector('[data-pad-look]');
+    if (!look) { look = document.createElement('p'); look.className = 'set-status'; look.dataset.padLook = ''; padBox.appendChild(look); }
+    const rsAction = PAD_ACTIONS.find((a) => names[a.id].split(' · ')[0] === 'RS');
+    look.textContent = rsAction ? `LOOK BACK is off the pad: ${shown('RS')} is ${rsAction.label}.` : `Hold ${shown('RS')} (right-stick click) to LOOK BACK.`;
   }
   function stopPadCap() {
     padCap = ''; capHeld = null;
