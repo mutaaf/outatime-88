@@ -1,7 +1,7 @@
 ---
 id: 0301
 title: Settings: GHOST ON / OFF (race without the ghost car)
-status: proposed
+status: ready
 priority: P1
 size: S
 lens: player-feel
