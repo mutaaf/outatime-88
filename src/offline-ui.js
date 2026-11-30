@@ -77,6 +77,7 @@ export function initOfflineHint({ pill } = {}) {
   window.addEventListener('appinstalled', () => { deferred = null; markSeen(); });
   // The pill explains what works offline, and (Firefox) asks to keep the storage.
   if (pill) pill.addEventListener('click', () => {
+    if (offline.updateReady) return; // the pill is the reload button now (main.js)
     maybePersist(true);
     const kind = hintKind();
     if (kind) showCard(kind);

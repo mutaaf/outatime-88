@@ -11,6 +11,7 @@ export const offline = {
   done: 0, total: 0, version: '',
   persisted: false,   // the browser promised not to evict our storage
   online: typeof navigator === 'undefined' ? true : navigator.onLine !== false,
+  updateReady: false, // a new version took over this open page (0315): the title offers a reload
 };
 
 const emit = () => listeners.forEach((fn) => { try { fn(offline); } catch { /* listener bug */ } });
@@ -19,8 +20,12 @@ export function onOffline(fn) { listeners.add(fn); fn(offline); return () => lis
 /** True when the network is certainly gone (navigator.onLine can only be trusted when false). */
 export const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 
+/** A controller change is an update only on a page that already had one (a first install isn't). */
+export const isUpdate = (had, now) => Boolean(had && now);
+
 /** Pill text for the title / settings. */
 export function offlineLabel(s = offline) {
+  if (s.updateReady) return '🔄 NEW VERSION — TAP TO RELOAD';
   if (!s.supported) return '';
   if (s.ready) return s.online ? '✈️ READY FOR OFFLINE' : '✈️ PLAYING OFFLINE';
   if (!s.total) return '';
@@ -95,6 +100,13 @@ export function registerOffline(base) {
   if (!sw || new URLSearchParams(location.search).has('nosw')) { emit(); return; }
   offline.supported = true;
   sw.addEventListener('message', (e) => apply(e.data));
+  // A deploy while this tab is open (0315): the new worker claims the page (skipWaiting + claim)
+  // but the old JS keeps running. Say so on the title; the player picks the moment to reload.
+  let had = sw.controller;
+  sw.addEventListener('controllerchange', () => {
+    if (isUpdate(had, sw.controller)) { offline.updateReady = true; emit(); }
+    had = had || sw.controller;
+  });
   if (sw.startMessages) sw.startMessages();
   // Offline, register() can't fetch sw.js to check for an update and rejects, but the worker
   // installed on the last visit still runs the page: ask it, don't give up.

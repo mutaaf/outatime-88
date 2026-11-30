@@ -120,3 +120,21 @@ describe('install hint', () => {
     expect(hintKind({ userAgent: 'Mozilla/5.0 (iPhone) Safari/605.1' }, true)).toBeNull();
   });
 });
+
+describe('new version ready (0315)', () => {
+  it('a controller change is an update only when the page already had a controller', async () => {
+    const { isUpdate } = await import('../../src/offline.js');
+    const ctl = { postMessage() {} };
+    expect(isUpdate(null, ctl)).toBe(false); // first-ever install: the page just got its worker
+    expect(isUpdate(undefined, ctl)).toBe(false);
+    expect(isUpdate(ctl, { postMessage() {} })).toBe(true); // a new version took over
+    expect(isUpdate(ctl, null)).toBe(false); // unregistered, not an update
+  });
+
+  it('the pill offers the reload first, even where offline play is not supported', async () => {
+    const { offlineLabel } = await import('../../src/offline.js');
+    expect(offlineLabel({ updateReady: true, supported: false })).toBe('🔄 NEW VERSION — TAP TO RELOAD');
+    expect(offlineLabel({ updateReady: true, supported: true, ready: true, online: true })).toBe('🔄 NEW VERSION — TAP TO RELOAD');
+    expect(offlineLabel({ updateReady: false, supported: true, ready: true, online: true })).toBe('✈️ READY FOR OFFLINE');
+  });
+});

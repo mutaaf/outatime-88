@@ -1,12 +1,12 @@
 ---
 id: 0315
 title: A tab left open across a deploy says "NEW VERSION READY" and reloads at a safe moment
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: tech-health
 created: 2026-11-30
-pr:
+pr: 338
 ---
 
 ## Why

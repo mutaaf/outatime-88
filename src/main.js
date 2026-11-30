@@ -1548,7 +1548,11 @@ function registerServiceWorker() {
 function startOffline(registerOffline, onOffline, offlineLabel) {
   registerOffline(import.meta.env.BASE_URL);
   const pill = document.getElementById('offlinePill');
+  let st = null;
+  // NEW VERSION (0315): a tap or Enter on the pill reloads onto the new deploy, never by itself.
+  if (pill) pill.addEventListener('click', () => { if (st && st.updateReady) location.reload(); });
   onOffline((s) => {
+    st = s;
     document.documentElement.classList.toggle('is-offline', !s.online);
     if (!pill) return;
     const label = offlineLabel(s);
