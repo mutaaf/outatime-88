@@ -1473,14 +1473,16 @@ const TV_MODE = /[?&](screen=tv|tv)(&|=?$|=&)/.test(location.search); // ticket 
 let faults = 0, faultAt = -1e5;
 function mainLoop(timestamp) {
   rafId = requestAnimationFrame(mainLoop);
-  if (faults < 30) try { frame(timestamp); faults = 0; } catch (e) {
+  // A skipped frame (FRAME RATE 30, a held loop) neither counts nor clears the run of bad ones.
+  if (faults < 30) try { if (frame(timestamp)) faults = 0; } catch (e) {
     if (timestamp - faultAt > 1e4) { faultAt = timestamp; console.error(e); } // rate-limited: one line per 10 s
-    if (++faults > 29) import('./frame-fault.js').then((m) => m.showFault({ state: GameState, sound: SoundEngine, live: () => live, title: showTitle, again: () => { faults = 0; lastFrameTime = 0; } }), () => { faults = 0; });
+    if (++faults > 29) import('./frame-fault.js').then((m) => m.showFault({ state: GameState, input: InputState, sound: SoundEngine, live: () => live, title: showTitle, again: () => { faults = 0; lastFrameTime = 0; } }))
+      .catch(() => { const n = document.getElementById('bootNote'); if (n) n.style.display = 'flex'; }); // no chunk: index.html's RELOAD note
   }
 }
 function frame(timestamp) {
   // FRAME RATE 30 (0302): a skipped display frame does nothing; the next one steps its sim time.
-  if (simHeld || adHeld || (gfx && gfx.skip(timestamp))) return;
+  if (simHeld || adHeld || (gfx && gfx.skip(timestamp))) return false;
   if (!lastFrameTime) lastFrameTime = timestamp;
   const frameSeconds = (timestamp - lastFrameTime) / 1000;
   const dt = Math.min(0.05, frameSeconds); // wall-clock frame time for attract mode and render FX
@@ -1531,6 +1533,7 @@ function frame(timestamp) {
   if (GameState.status === 'PLAYING') renderBlended(simClock.alpha, dt);
   else if (!covered) renderFrame(dt);
   if (touch) touch.render();
+  return true;
 }
 
 // Offline play (tickets 0075, 0158): production builds register the service worker, which

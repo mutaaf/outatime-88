@@ -7,6 +7,8 @@ import { APP, watchPage, racing, nextFrames } from './helpers.js';
 // SoundEngine.updateEngine runs once every frame, so patching it (via ?debug) is the throw.
 
 const CARD = '#frameFault';
+// 30 bad frames plus a cold fetch of the card's chunk: seconds on a starved CI runner.
+const SHOWN = { timeout: 20_000 };
 
 /** Make every frame throw (n < 0) or just the next n frames. Returns nothing. */
 function breakFrames(page, n) {
@@ -26,6 +28,8 @@ async function frameCount(page) {
   return page.evaluate(() => window.__OT.GameState.trackPos);
 }
 
+/** Console lines from the injected throw. */
+const injected = (problems) => problems.filter((p) => p.includes('test: frame fault'));
 /** Only the injected error is allowed in the console. */
 const realProblems = (problems) => problems.filter((p) => !p.includes('test: frame fault'));
 
@@ -41,6 +45,7 @@ test('one bad frame costs a frame, not the session', async ({ page }) => {
   // The attract road still rolls: the loop survived the throw.
   expect(await frameCount(page)).toBeGreaterThan(before);
   await expect(page.locator(CARD)).toHaveCount(0);
+  expect(injected(problems).length).toBe(1); // the throw did happen
   expect(realProblems(problems)).toEqual([]);
 });
 
@@ -56,6 +61,7 @@ test('a bad frame mid-race does not stop the race', async ({ page }) => {
   await page.waitForFunction((t0) => window.__OT.GameState.raceTime > t0 + 0.1, t0);
   expect(await page.evaluate(() => window.__OT.GameState.status)).toBe('PLAYING');
   await expect(page.locator(CARD)).toHaveCount(0);
+  expect(injected(problems).length).toBe(1); // three throws, one (rate-limited) line
   expect(realProblems(problems)).toEqual([]);
 });
 
@@ -68,7 +74,7 @@ test('30 bad frames in a race: the sim stops, the card shows, TITLE goes home (k
   await racing(page);
   await breakFrames(page, -1);
   const card = page.locator(CARD);
-  await expect(card).toBeVisible();
+  await expect(card).toBeVisible(SHOWN);
   await expect(card).toHaveAttribute('role', 'alert');
   await expect(card).toContainText('Something went wrong.');
   expect(await page.evaluate(() => window.__OT.GameState.status)).toBe('PAUSED');
@@ -96,8 +102,9 @@ test('30 bad frames in a race: the sim stops, the card shows, TITLE goes home (k
   const p0 = await frameCount(page);
   await nextFrames(page, 5);
   expect(await frameCount(page)).toBeGreaterThan(p0);
-  // Exactly one console line for 30+ bad frames (rate-limited), and nothing else.
-  expect(problems.filter((p) => p.includes('test: frame fault')).length).toBe(1);
+  // 30+ bad frames log one line per 10 s (two if a starved runner took longer), and nothing else.
+  expect(injected(problems).length).toBeGreaterThanOrEqual(1);
+  expect(injected(problems).length).toBeLessThanOrEqual(2);
   expect(realProblems(problems)).toEqual([]);
 });
 
@@ -109,7 +116,7 @@ test('RESTART reloads, by tap', async ({ browser }) => {
   await page.waitForFunction(() => window.__OT && window.__OT.GameState);
   await breakFrames(page, -1);
   const card = page.locator(CARD);
-  await expect(card).toBeVisible();
+  await expect(card).toBeVisible(SHOWN);
   const nav = page.waitForRequest((r) => r.isNavigationRequest() && r.frame() === page.mainFrame());
   await card.getByRole('button', { name: 'RESTART' }).tap();
   await nav;
@@ -134,9 +141,9 @@ test('the pad drives the card: B is TITLE, A is the focused button', async ({ pa
   await page.evaluate(() => { window.__pad.buttons[0].pressed = true; });
   await breakFrames(page, -1);
   const card = page.locator(CARD);
-  await expect(card).toBeVisible();
+  await expect(card).toBeVisible(SHOWN);
   await nextFrames(page, 4);
-  await expect(card).toBeVisible(); // the held A did nothing
+  await expect(card).toBeVisible(SHOWN); // the held A did nothing
   await breakFrames(page, 0);
   const press = async (i) => {
     await page.evaluate((i) => { window.__pad.buttons[i].pressed = true; }, i);
@@ -151,9 +158,60 @@ test('the pad drives the card: B is TITLE, A is the focused button', async ({ pa
   await expect(page.locator('#titleScreen')).toBeVisible();
   // Again, and this time A on the focused RESTART reloads.
   await breakFrames(page, -1);
-  await expect(card).toBeVisible();
+  await expect(card).toBeVisible(SHOWN);
   const nav = page.waitForRequest((r) => r.isNavigationRequest() && r.frame() === page.mainFrame());
   await page.evaluate(() => { window.__pad.buttons[0].pressed = true; }); // A: the reload ends the page
   await nav;
+  expect(realProblems(problems)).toEqual([]);
+});
+
+test('FRAME RATE 30: skipped frames do not hide a run of bad ones', async ({ page }) => {
+  const problems = watchPage(page);
+  await page.goto(`${APP}?debug`);
+  await page.waitForFunction(() => window.__OT && window.__OT.gfx && window.__OT.gfx());
+  await page.evaluate(() => window.__OT.gfx().setFps('30'));
+  await breakFrames(page, -1);
+  await expect(page.locator(CARD)).toBeVisible(SHOWN);
+  expect(realProblems(problems)).toEqual([]);
+});
+
+test('a live race stays PLAYING under the card, and Enter still presses its buttons', async ({ page }) => {
+  const problems = watchPage(page);
+  await page.goto(`${APP}?debug`);
+  await page.waitForFunction(() => window.__OT && window.__OT.ready && window.__OT.ready());
+  await page.evaluate(() => window.__OT.startRace({ mode: 'INFINITE' }));
+  await racing(page);
+  await page.evaluate(() => { window.__OT.GameState.mode = 'LIVE'; }); // live races can't pause
+  await breakFrames(page, -1);
+  const card = page.locator(CARD);
+  await expect(card).toBeVisible(SHOWN);
+  expect(await page.evaluate(() => window.__OT.GameState.status)).toBe('PLAYING');
+  // Tab stays on the card's two buttons (it is modal).
+  await expect(card.getByRole('button', { name: 'RESTART' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(card.getByRole('button', { name: 'TITLE' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(card.getByRole('button', { name: 'RESTART' })).toBeFocused();
+  const nav = page.waitForRequest((r) => r.isNavigationRequest() && r.frame() === page.mainFrame());
+  await page.keyboard.press('Enter');
+  await nav;
+  expect(realProblems(problems)).toEqual([]);
+});
+
+test('the card is modal to taps, Escape is TITLE, and a fault that persists brings it back', async ({ page }) => {
+  const problems = watchPage(page);
+  await page.goto(`${APP}?debug`);
+  await page.waitForFunction(() => window.__OT && window.__OT.GameState);
+  await breakFrames(page, -1);
+  const card = page.locator(CARD);
+  await expect(card).toBeVisible(SHOWN);
+  // A tap away from the card lands on the backdrop, not the title's PLAY behind it.
+  const hit = await page.evaluate(() => document.elementFromPoint(20, innerHeight / 2).closest('[role="dialog"]') !== null);
+  expect(hit).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(card).toHaveCount(0);
+  expect(await page.evaluate(() => window.__OT.GameState.status)).toBe('TITLE');
+  // Still broken: 30 more bad frames and the card is back.
+  await expect(card).toBeVisible(SHOWN);
   expect(realProblems(problems)).toEqual([]);
 });
