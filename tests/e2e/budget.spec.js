@@ -113,6 +113,15 @@ test('the lap split call is its own small lazy chunk, fetched by race-late (0286
   expect(readFileSync(`${DIR}/${late}`, 'utf8')).toContain(lap[0]); // race-late fetches it
 });
 
+test('the frame-fault card is its own tiny lazy chunk, fetched only on failure (0313)', () => {
+  const files = readdirSync(DIR);
+  const f = files.filter((x) => /^frame-fault-.*\.js$/.test(x));
+  expect(f.length).toBe(1);
+  expect(gz(f[0])).toBeLessThan(1.5); // today ~1 kB
+  expect(startup()).not.toContain(f[0]);
+  expect(readFileSync(`${DIR}/${f[0]}`, 'utf8')).toContain('Something went wrong.');
+});
+
 test('the PAUSED tab title is its own tiny lazy chunk, fetched by race-late (0309)', () => {
   const files = readdirSync(DIR);
   const t = files.filter((f) => /^tab-title-.*\.js$/.test(f));
