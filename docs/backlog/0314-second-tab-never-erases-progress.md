@@ -1,12 +1,12 @@
 ---
 id: 0314
 title: A second open tab never overwrites the first tab's progress
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: tech-health
 created: 2026-11-30
-pr:
+pr: 337
 ---
 
 ## Why
