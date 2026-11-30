@@ -77,12 +77,13 @@ export function initOfflineHint({ pill } = {}) {
   window.addEventListener('appinstalled', () => { deferred = null; markSeen(); });
   // The pill explains what works offline, and (Firefox) asks to keep the storage.
   if (pill) pill.addEventListener('click', () => {
+    if (offline.updateReady) return; // the pill is the reload button now (main.js)
     maybePersist(true);
     const kind = hintKind();
     if (kind) showCard(kind);
     else pill.title = 'Solo races, the daily challenge, the garage and 2D/3D all work with no internet. Racing friends live needs internet.';
   });
-  pill && (pill.title = 'Solo races, the daily challenge, the garage and 2D/3D all work with no internet.');
+  pill && !offline.updateReady && (pill.title = 'Solo races, the daily challenge, the garage and 2D/3D all work with no internet.');
   // Never pops up on its own under automation (tests ask for it with ?offlinehint).
   if (seen() || (navigator.webdriver && !/[?&]offlinehint/.test(location.search))) return;
   const kind = hintKind();

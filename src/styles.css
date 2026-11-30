@@ -683,6 +683,7 @@ body.input-pad .steer-hint .hint-pad { display: inline; }
 /* Offline play (ticket 0158): the pill under the title lines, and the one-time install hint. */
 .offline-pill { font-size: 10px; font-weight: 900; letter-spacing: 0.1em; padding: 4px 10px; border-radius: 999px; color: #bae6fd; background: rgba(2, 6, 23, 0.7); border: 1px solid rgba(56, 189, 248, 0.45); min-height: 24px; }
 .offline-pill.is-ready { color: #bbf7d0; border-color: rgba(74, 222, 128, 0.55); }
+.offline-pill.is-update { min-height: 44px; }
 .offline-hint { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); transform: translateX(-50%); width: min(92vw, 22rem); padding: 12px 14px; border-radius: 14px; background: rgba(2, 6, 23, 0.94); border: 1px solid rgba(56, 189, 248, 0.6); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); text-align: left; z-index: 5; }
 .offline-hint b { display: block; font-family: 'Press Start 2P', monospace; font-size: 10px; color: #7dd3fc; letter-spacing: 0.08em; }
 .offline-hint p { margin: 6px 0 10px; font-size: 13px; line-height: 1.35; color: #e2e8f0; }
