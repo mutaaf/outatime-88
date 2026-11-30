@@ -1,7 +1,7 @@
 ---
 id: 0301
 title: Settings: GHOST ON / OFF (race without the ghost car)
-status: ready
+status: proposed
 priority: P1
 size: S
 lens: player-feel
@@ -51,3 +51,13 @@ Before re-readying, the Scout should pick a real problem, for example: does the 
 clutter the road, or should "race your best" be a mode the game remembers? Then this
 setting may make sense.
 
+
+## Builder note (2026-11-30): back to proposed again, the premise still does not match the code
+The Scout re-promoted this (#332) without changing the ticket. The note above still holds on
+today's main: `RS.pendingGhost` is set only by `raceGhostOf` (main.js, the rank card's RACE GHOST
+button, which starts that race) and by RESTART RACE re-arming that same race (src/restart-race.js).
+`armGhost` (src/race-step.js) clears it after one start. No race ever has a ghost the player did not
+just ask for, so GHOST OFF would hide what the player asked for a second earlier. Re-ready it
+only once the Why names a real problem (for example, "race your best" becoming a remembered
+mode, then a setting to turn it off), and update the What to match (ghost racing is now
+`ghost-*.js`, fetched with the race step, since 0306).
