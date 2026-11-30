@@ -1,7 +1,7 @@
 // Two tabs, one save (ticket 0314): the three-way merge and the guard on another tab's value.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mergeSaves, readSave, same } from '../../src/save-merge.js';
-import { startSaveSync } from '../../src/save-sync.js';
+import { SAVES_KEY } from '../../src/racer-saves.js';
 
 const save = (over = {}) => ({
   fluxCoins: 250, bestScore: 0, unlockedLevel: 1, onboarded: false, selectedLevel: 0, volume: 0.8,
@@ -69,6 +69,31 @@ describe('mergeSaves', () => {
     expect(m.fluxCoins).toBe(2); // 250 - 249 + 1
   });
 
+  it('Endless goals: the higher level\'s set; at one level a goal done in either tab is done, never 6 goals', () => {
+    const g = (done) => ({ level: 2, active: [{ type: 'COINS', target: 20, done: done[0] }, { type: 'DRIFT', target: 3, done: done[1] }, { type: 'LOOP', target: 1, done: done[2] }] });
+    const e = (goals, over = {}) => save({ endless: { bestDistance: 0, bestTier: 0, runs: 0, goals, ...over } });
+    const m = mergeSaves(e(g([false, false, false])), e(g([true, false, false]), { runs: 1 }), e(g([false, true, false]), { runs: 1 }));
+    expect(m.endless.goals.active.map((x) => x.done)).toEqual([true, true, false]);
+    expect(m.endless.runs).toBe(2);
+    const up = { level: 3, active: g([false, false, false]).active };
+    expect(mergeSaves(e(g([false, false, false])), e(g([true, true, false])), e(up)).endless.goals).toEqual(up);
+  });
+
+  it('today\'s mission tally from two tabs adds up even when the base is from yesterday', () => {
+    const m = mergeSaves(save({ missions: { day: 'D1', done: 5, best: 3 } }), save({ missions: { day: 'D2', done: 1, best: 1 } }), save({ missions: { day: 'D2', done: 2, best: 2 } }));
+    expect(m.missions).toEqual({ day: 'D2', done: 3, best: 2 });
+  });
+
+  it('counts distance, hazard deaths and counters that had no base as counters', () => {
+    const base = save({ endless: null, career: { ...save().career, distance: 100 } });
+    const mine = save({ endless: { runs: 1, hz: { deaths: { OIL: 2 } } }, career: { ...save().career, distance: 150 } });
+    const theirs = save({ endless: { runs: 2, hz: { deaths: { OIL: 1, ICE: 1 } } }, career: { ...save().career, distance: 400 } });
+    const m = mergeSaves(base, mine, theirs);
+    expect(m.career.distance).toBe(450);
+    expect(m.endless.runs).toBe(3);
+    expect(m.endless.hz.deaths).toEqual({ OIL: 3, ICE: 1 });
+  });
+
   it('never makes coins negative', () => {
     expect(mergeSaves(save({ fluxCoins: 100 }), save({ fluxCoins: 0 }), save({ fluxCoins: 0 })).fluxCoins).toBe(0);
   });
@@ -88,50 +113,103 @@ describe('readSave', () => {
 });
 
 describe('startSaveSync', () => {
-  function fakeTab(store) {
-    const listeners = [];
+  let startSaveSync, PARKED_KEY;
+  beforeEach(async () => {
+    vi.resetModules(); // `started` is per module
+    vi.useFakeTimers();
+    ({ startSaveSync, PARKED_KEY } = await import('../../src/save-sync.js'));
+  });
+  afterEach(() => { vi.useRealTimers(); delete globalThis.localStorage; });
+
+  function setup(data = save({ fluxCoins: 100 })) {
     const mem = new Map();
     globalThis.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)) };
-    const win = { addEventListener: (t, f) => listeners.push(f), document: null };
-    const fire = (raw) => { mem.set(store.key, raw); for (const f of listeners) f({ key: store.key, newValue: raw }); };
-    return { win, fire, mem };
-  }
-
-  it('folds another tab in on the title, defers it in a race and stores both meanwhile', () => {
     const store = {
-      key: 'k', data: save({ fluxCoins: 100 }),
+      key: 'k', data, failWrites: false,
       load() { const p = JSON.parse(localStorage.getItem(this.key)); this.data = Object.assign({}, this.data, p); },
-      save() { localStorage.setItem(this.key, JSON.stringify(this.data)); this.persistFailed = false; },
+      save() { if (this.failWrites) { this.persistFailed = true; return; } localStorage.setItem(this.key, JSON.stringify(this.data)); this.persistFailed = false; },
     };
-    const tab = fakeTab(store);
+    const listeners = [];
+    const win = { addEventListener: (t, f) => listeners.push(f), document: null, setInterval, clearInterval };
+    const fire = (raw, key = 'k') => { if (key === 'k') mem.set(key, raw); for (const f of listeners) f({ key, newValue: raw }); };
     const state = { status: 'TITLE' };
     let folds = 0;
-    startSaveSync(store, state, { win: tab.win, onFold: () => folds++ });
-    const live = store.data;
+    startSaveSync(store, state, { win, onFold: () => folds++ });
+    const stored = () => JSON.parse(mem.get('k'));
+    return { store, state, fire, stored, folds: () => folds, win };
+  }
 
-    tab.fire(JSON.stringify(save({ fluxCoins: 400, bestScore: 9 })));
+  it('the parked-saves key is the one src/racer-saves.js writes', () => {
+    expect(PARKED_KEY).toBe(SAVES_KEY);
+  });
+
+  it('folds another tab in on the title, defers it in a race and stores both meanwhile, counted once', () => {
+    const { store, state, fire, stored, folds, win } = setup();
+    expect(win.__otSaveSync).toBe(1);
+    const live = store.data;
+    fire(JSON.stringify(save({ fluxCoins: 400, bestScore: 9 })));
     expect(store.data).toBe(live); // in place
     expect(store.data.fluxCoins).toBe(400);
-    expect(folds).toBe(1);
-
-    tab.fire('junk');
-    expect(folds).toBe(1);
-    expect(store.data.fluxCoins).toBe(400);
+    expect(folds()).toBe(1);
+    fire('junk');
+    expect(folds()).toBe(1);
 
     state.status = 'PLAYING';
     store.data.fluxCoins += 10; // the race earns
-    tab.fire(JSON.stringify(save({ fluxCoins: 1400, bestScore: 9 }))); // the other tab earns 1000
+    fire(JSON.stringify(save({ fluxCoins: 1400, bestScore: 9 }))); // the other tab earns 1000
     expect(store.data.fluxCoins).toBe(410); // the live race's save is untouched
     store.save();
-    expect(JSON.parse(tab.mem.get('k')).fluxCoins).toBe(1410);
+    expect(stored().fluxCoins).toBe(1410);
+    fire(JSON.stringify({ ...stored(), fluxCoins: stored().fluxCoins + 50 })); // and again, from the merge
     store.data.fluxCoins += 5;
     store.save();
-    expect(JSON.parse(tab.mem.get('k')).fluxCoins).toBe(1415); // counted once
+    expect(stored().fluxCoins).toBe(1465); // every gain once
     state.status = 'GAMEOVER';
     store.data.fluxCoins += 100; // results
     store.save();
-    expect(store.data.fluxCoins).toBe(1515);
-    expect(JSON.parse(tab.mem.get('k')).fluxCoins).toBe(1515);
+    expect(store.data.fluxCoins).toBe(1565);
+    expect(stored().fluxCoins).toBe(1565);
     expect(store.data.bestScore).toBe(9);
+  });
+
+  it('a race that ends without a save still folds the waiting save in within a second', () => {
+    const { store, state, fire } = setup();
+    state.status = 'GRID';
+    fire(JSON.stringify(save({ fluxCoins: 700 })));
+    expect(store.data.fluxCoins).toBe(100);
+    vi.advanceTimersByTime(2000);
+    expect(store.data.fluxCoins).toBe(100); // still racing
+    state.status = 'TITLE';
+    vi.advanceTimersByTime(1000);
+    expect(store.data.fluxCoins).toBe(700);
+  });
+
+  it('a save this tab replaced (switch racer) is never merged with the old one', () => {
+    const { store, state, fire, stored } = setup();
+    state.status = 'PLAYING';
+    fire(JSON.stringify(save({ fluxCoins: 900 })));
+    state.status = 'TITLE';
+    store.data = save({ fluxCoins: 5, bestScore: 1 }); // swapSave
+    store.save();
+    expect(stored().fluxCoins).toBe(5);
+    expect(store.data.fluxCoins).toBe(5);
+  });
+
+  it('another tab switching racer stops the merging: its next save is not folded in', () => {
+    const { store, fire } = setup();
+    fire('{}', PARKED_KEY);
+    fire(JSON.stringify(save({ fluxCoins: 999 })));
+    expect(store.data.fluxCoins).toBe(100);
+  });
+
+  it('a failed write keeps the base at what storage holds, so later merges keep this tab\'s gains', () => {
+    const { store, fire, stored } = setup();
+    store.data.fluxCoins = 130; // +30, not saved yet
+    store.failWrites = true;
+    fire(JSON.stringify(save({ fluxCoins: 200 }))); // +100 elsewhere
+    expect(store.data.fluxCoins).toBe(230);
+    expect(stored().fluxCoins).toBe(200);
+    fire(JSON.stringify(save({ fluxCoins: 210 }))); // +10 more elsewhere
+    expect(store.data.fluxCoins).toBe(240);
   });
 });

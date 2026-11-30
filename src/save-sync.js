@@ -14,7 +14,12 @@
 
 import { mergeSaves, readSave } from './save-merge.js';
 
-const RACING = new Set(['PLAYING', 'PAUSED', 'CONTINUE']);
+// A live room's GRID counts as a race too: the room has already seen your car.
+const RACING = new Set(['PLAYING', 'PAUSED', 'CONTINUE', 'GRID']);
+// Parked saves of the other racers on this device (= SAVES_KEY in src/racer-saves.js; a unit test
+// holds them equal). Another tab writes it only when it switches, adds or forgets a racer, and
+// always before it writes that racer's save to the main key.
+export const PARKED_KEY = 'outatime88_racer_saves_v1';
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
 let started = false;
@@ -27,12 +32,27 @@ export function startSaveSync(store, state, { win = window, onFold } = {}) {
   if (started || !store || !state) return;
   started = true;
   const write = store.save;
-  let base = clone(store.data); // this tab's save as it last matched the stored one
+  let mem = store.data; // the save object this tab's state belongs to
+  let base = clone(mem); // this tab's save as it last matched the stored one
   let theirs = null; // another tab's stored save not yet folded into memory (in a race)
+  let detached = false; // another tab switched racer: this tab no longer merges anything
+  let timer = 0;
   const racing = () => RACING.has(state.status);
+  const stopTimer = () => { if (timer) win.clearInterval(timer); timer = 0; };
+
+  // This tab replaced its save outright (switch racer, forget device, restore a backup code): the
+  // new save is the truth, and nothing from before it is merged into it.
+  const replaced = () => {
+    if (store.data === mem) return;
+    mem = store.data;
+    base = clone(mem);
+    theirs = null;
+    stopTimer();
+  };
 
   // Memory ← merge, in place: code that holds SaveStore.data (identity boot) keeps a live object.
   const fold = () => {
+    stopTimer();
     const old = store.data, t = theirs;
     theirs = null;
     const merged = mergeSaves(base, old, t);
@@ -41,14 +61,16 @@ export function startSaveSync(store, state, { win = window, onFold } = {}) {
     // (garage, settings, legacy ids) every save gets.
     store.data = merged;
     let fresh = merged;
-    if (merged !== t) write.call(store);
-    if (merged === t || !store.persistFailed) { store.load(); fresh = store.data; }
+    let stored = true;
+    if (merged !== t) { write.call(store); stored = !store.persistFailed; }
+    if (stored) { store.load(); fresh = store.data; }
     store.data = old;
     if (fresh !== old) {
       for (const k of Object.keys(old)) if (!Object.hasOwn(fresh, k)) delete old[k];
       Object.assign(old, fresh);
     }
-    base = clone(old);
+    // The base is what storage holds: the merge, or still the other tab's save if the write failed.
+    base = clone(stored ? old : t);
     // The title's coin count is written when the title opens; an idle tab's title catches up now.
     const coins = win.document && win.document.getElementById('titleTotalWarps');
     if (coins) coins.textContent = `⚡ ${old.fluxCoins}`;
@@ -56,6 +78,7 @@ export function startSaveSync(store, state, { win = window, onFold } = {}) {
   };
 
   store.save = function save() {
+    replaced();
     if (theirs && !racing()) fold();
     if (!theirs) {
       write.call(store);
@@ -71,10 +94,17 @@ export function startSaveSync(store, state, { win = window, onFold } = {}) {
   };
 
   win.addEventListener('storage', (e) => {
+    if (detached) return;
+    if (e.key === PARKED_KEY) { detached = true; theirs = null; stopTimer(); return; }
     if (e.key !== store.key) return; // another key, or localStorage.clear() (key null)
     const v = readSave(e.newValue); // deleted or junk: keep the save in memory as it is
     if (!v) return;
+    replaced();
     theirs = v;
     if (!racing()) fold();
+    // A race can end without a save (a live race, quitting from the pause sheet): look once a
+    // second, only while a save is waiting, so the title never shows stale coins for long.
+    else if (!timer) timer = win.setInterval(() => { if (!theirs) stopTimer(); else if (!racing()) fold(); }, 1000);
   });
+  win.__otSaveSync = 1; // tests: the listener is in
 }
