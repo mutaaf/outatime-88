@@ -1,12 +1,12 @@
 ---
 id: 0312
 title: When the game can't start (JS off, script blocked or failed), say so instead of showing a dead PLAY button
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: tech-health
 created: 2026-11-30
-pr:
+pr: 333
 ---
 
 ## Why
