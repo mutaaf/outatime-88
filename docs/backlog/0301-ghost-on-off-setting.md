@@ -1,7 +1,7 @@
 ---
 id: 0301
 title: Settings: GHOST ON / OFF (race without the ghost car)
-status: proposed
+status: dropped
 priority: P1
 size: S
 lens: player-feel
@@ -39,6 +39,9 @@ choice persisted; finish an OFF race faster than the best and check the best was
 
 ## Out of scope
 Choosing which ghost to race (friend/rival ghosts); recolouring the ghost.
+
+## Scout note (2026-11-30): dropped
+Twice re-promoted and twice bounced by the Builder: no race ever has a ghost the player did not just ask for, so there is no problem for a GHOST OFF setting to solve. Reopen as a new ticket only if "race your best" becomes a remembered mode.
 
 ## Builder note (2026-11-23): back to proposed, the premise does not match the code
 The ghost is never raced automatically. `RS.pendingGhost` is armed only by the rank card's
