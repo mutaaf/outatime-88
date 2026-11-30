@@ -1,12 +1,12 @@
 ---
 id: 0313
 title: One thrown error in a frame must not freeze the game for good
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: tech-health
 created: 2026-11-30
-pr:
+pr: 335
 ---
 
 ## Why
