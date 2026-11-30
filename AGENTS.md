@@ -241,6 +241,9 @@ src/cars.js         Car ratings (same 30-point budget each), unlock rules, carPa
                       bars and buying are src/car-shop.js (garage chunk only, 0223)
 src/state.js        GameState — the one mutable state object every system reads/writes
 src/save.js         SaveStore (localStorage persistence, see invariant 6)
+src/save-sync.js    Two open tabs share one save (0314): another tab's `storage` write is three-way merged in
+                      (src/save-merge.js); in a race only the stored save merges, memory folds in after. Wraps
+                      SaveStore.save; started by the lazy racer-ui chunk, so main pays nothing
 src/identity.js     Zero-login identity client: who is playing, friends, link/recovery codes (0090). Lazy chunk
                       `identity-*.js` (0285): main and leaderboard.js reach it only by import(), never statically
 src/racer-ui.js     Boots identity, syncs the save with the racer, friends from `from=` links. Lazy chunk `racer-ui-*.js`

@@ -5,6 +5,8 @@
 
 import { initIdentity, profile, onIdentity, setProfile, addFriends, PUB_RE } from './identity.js';
 import { mergeServerBests } from './progress.js';
+import { startSaveSync } from './save-sync.js';
+import { GameState } from './state.js';
 
 let deps = null; // { SaveStore, freshSaveData, levels, reload, onChange }
 let panel = null;
@@ -24,6 +26,8 @@ export async function closeRacer() {
  */
 export async function initRacer(options) {
   deps = { reload: () => location.reload(), ...options };
+  // Another tab's save folds into this one instead of being overwritten by it (0314).
+  startSaveSync(deps.SaveStore, GameState, { onFold: () => deps.onChange?.(profile()) });
   const params = new URLSearchParams(location.search);
   const code = params.get('link');
   if (code) {
