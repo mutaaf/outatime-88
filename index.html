@@ -39,12 +39,13 @@
   <!-- Boot failure (ticket 0312): if main's first frame hasn't run 10 s in (scripts blocked, a
        failed download, an old WebView), say so with a way out instead of leaving a dead PLAY.
        Inline styles and an inline script: they must work when nothing under assets/ loaded.
-       main.js sets window.__otBooted on every frame; a late boot takes the banner down again. -->
-  <div id="bootNote" role="alert" style="display:none;position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;padding:6px 6px 6px 14px;border:2px solid #fbbf24;border-radius:12px;background:#0b0618;color:#fff;font:600 14px/1.3 system-ui,sans-serif">
-    <span>Still loading… check your connection, then reload.</span>
-    <button type="button" onclick="location.reload()" style="flex:none;min-width:44px;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#fbbf24;color:#0b0618;font:800 14px/1 system-ui,sans-serif;cursor:pointer">RELOAD</button>
+       main.js sets window.__otBooted once boot is done (also in a hidden tab, which runs no frames); a late
+       boot takes the banner down again, and a hidden tab isn't shown it until it is in view. -->
+  <div id="bootNote" role="alert" style="display:none;position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;align-items:center;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;padding:6px 6px 6px 14px;border:2px solid #fbbf24;border-radius:12px;background:#0b0618;color:#fff;font:600 14px/1.3 system-ui,sans-serif">
+    <span>Still loading… If nothing happens, check your connection and reload.</span>
+    <button type="button" onclick="location.reload()" style="flex:none;margin-left:12px;min-width:44px;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#fbbf24;color:#0b0618;font:800 14px/1 system-ui,sans-serif;cursor:pointer">RELOAD</button>
   </div>
-  <script>setTimeout(function () { var n = document.getElementById('bootNote'), t; if (!n || window.__otBooted) return; n.style.display = 'flex'; t = setInterval(function () { if (window.__otBooted) { n.style.display = 'none'; clearInterval(t); } }, 1000); }, 10000);</script>
+  <script>(function () { var n, t; function check() { n = n || document.getElementById('bootNote'); if (window.__otBooted) { if (n) n.style.display = 'none'; clearInterval(t); } else if (n && !document.hidden) n.style.display = 'flex'; } setTimeout(function () { check(); if (!window.__otBooted) t = setInterval(check, 1000); }, 10000); })();</script>
 
   <!-- MAIN GAME CANVAS CONTAINER -->
   <div id="canvasContainer" class="relative w-full h-full overflow-hidden">

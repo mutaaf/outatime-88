@@ -3,7 +3,7 @@ import { APP, watchPage, stubApi, stubAds } from './helpers.js';
 
 // Ticket 0312: a game that can't start says so. With JavaScript off the title shows a
 // <noscript> sentence; with the scripts blocked or failed, an inline watchdog (index.html)
-// shows a RELOAD banner 10 s in unless main's first frame set window.__otBooted.
+// shows a RELOAD banner 10 s in unless main's boot set window.__otBooted.
 
 const NOTE = '#bootNote';
 const MAIN_JS = /\/outatime\/assets\/index-[^/]+\.js$/;
@@ -82,6 +82,24 @@ test('a late boot takes the banner down again', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
+test('a hidden tab is not shown the banner until it is in view', async ({ page }) => {
+  stubApi(page);
+  stubAds(page);
+  await page.route('**/outatime/assets/*.js', (r) => r.abort());
+  await page.addInitScript(() => {
+    window.__hid = true;
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => window.__hid });
+  });
+  await page.clock.install();
+  await page.goto(APP);
+  await page.clock.fastForward(10_500);
+  await page.clock.fastForward(1_000);
+  await expect(page.locator(NOTE)).toBeHidden();
+  await page.evaluate(() => { window.__hid = false; });
+  await page.clock.fastForward(1_000);
+  await expect(page.locator(NOTE)).toBeVisible();
+});
+
 for (const vp of [
   { name: '1280x720 keyboard', use: { viewport: { width: 1280, height: 720 } } },
   { name: '390x844 touch', use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } },
@@ -99,15 +117,15 @@ for (const vp of [
           if (n && n.style.display !== 'none') window.__noteShown = true;
         }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
       });
-      await page.goto(APP);
-      await page.waitForFunction(() => window.__otBooted === true || window.__otBooted === 1);
-      const bootAt = await page.evaluate(() => performance.now());
-      // Past the watchdog's deadline and its re-check.
-      await page.waitForFunction(() => performance.now() > 11_500, null, { timeout: 20_000 });
+      await page.clock.install();
+      await page.goto(APP); // resolves on the load event, after main's boot
+      await expect.poll(() => page.evaluate(() => window.__otBooted)).toBe(1);
+      // Past the watchdog's deadline and two of its re-checks, on the fake clock.
+      await page.clock.fastForward(10_500);
+      await page.clock.fastForward(2_000);
       await expect(page.locator(NOTE)).toBeHidden();
-      // On a starved runner a boot slower than 10 s honestly shows the banner and then takes it
-      // down (the test above); a boot inside the deadline must never show it at all.
-      if (bootAt < 9000) expect(await page.evaluate(() => window.__noteShown)).toBe(false);
+      expect(await page.evaluate(() => window.__noteShown)).toBe(false);
+      await expect(page.locator('#btnStartRace')).toBeVisible();
       await expect(page.locator('#noJsNote')).toHaveCount(0);
       expect(problems).toEqual([]);
     });

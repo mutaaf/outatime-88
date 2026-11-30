@@ -1521,7 +1521,6 @@ function mainLoop(timestamp) {
   if (GameState.status === 'PLAYING') renderBlended(simClock.alpha, dt);
   else if (!covered) renderFrame(dt);
   if (touch) touch.render();
-  window.__otBooted = 1; // the boot watchdog in index.html stands down (0312)
   rafId = requestAnimationFrame(mainLoop);
 }
 
@@ -1653,6 +1652,7 @@ window.onload = () => {
   })).catch(() => {});
   if (rafId) cancelAnimationFrame(rafId);
   rafId = requestAnimationFrame(mainLoop);
+  window.__otBooted = 1; // the boot watchdog in index.html stands down (0312); not per frame: a hidden tab runs none
   // Zero-login identity (ticket 0090): silent, never blocks the title.
   // Identity and the RACER opener are their own lazy chunk (0285), fetched right after boot;
   // the opener listener lives here so a tap before the chunk lands still opens the panel.

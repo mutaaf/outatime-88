@@ -145,7 +145,7 @@ Depth over breadth: polish one moment until it sings before adding three.
 ```
 index.html          Markup: canvas, HUD, touch controls, start/garage/results modals (Tailwind classes)
                       Boot failure (0312): a <noscript> note and #bootNote, an inline-styled RELOAD banner an inline
-                      watchdog shows 10 s in unless main's mainLoop has set window.__otBooted (taken down if it boots late)
+                      watchdog shows 10 s in (once the tab is in view) unless main's boot set window.__otBooted (taken down if it boots late)
 guide/              Player guide (0261): static page at /outatime/guide/, its own Vite entry; NO script, ads or
                       analytics. Keep its facts true when gameplay changes (controls, numbers, modes)
 src/main.js         Entry: what the title needs on its first frame — JarvisAI assist modes ·
