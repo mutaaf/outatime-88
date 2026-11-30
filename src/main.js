@@ -1521,6 +1521,7 @@ function mainLoop(timestamp) {
   if (GameState.status === 'PLAYING') renderBlended(simClock.alpha, dt);
   else if (!covered) renderFrame(dt);
   if (touch) touch.render();
+  window.__otBooted = 1; // the boot watchdog in index.html stands down (0312)
   rafId = requestAnimationFrame(mainLoop);
 }
 

@@ -36,6 +36,15 @@
   <script async src="../ads/v1/ads.js" data-app="outatime" data-slots="title:banner:menu,postrace:interstitial:menu,bonus:rewarded:menu"></script>
 </head>
 <body class="on-title relative w-full h-full select-none overflow-hidden bg-slate-950">
+  <!-- Boot failure (ticket 0312): if main's first frame hasn't run 10 s in (scripts blocked, a
+       failed download, an old WebView), say so with a way out instead of leaving a dead PLAY.
+       Inline styles and an inline script: they must work when nothing under assets/ loaded.
+       main.js sets window.__otBooted on every frame; a late boot takes the banner down again. -->
+  <div id="bootNote" role="alert" style="display:none;position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;padding:6px 6px 6px 14px;border:2px solid #fbbf24;border-radius:12px;background:#0b0618;color:#fff;font:600 14px/1.3 system-ui,sans-serif">
+    <span>Still loading… check your connection, then reload.</span>
+    <button type="button" onclick="location.reload()" style="flex:none;min-width:44px;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#fbbf24;color:#0b0618;font:800 14px/1 system-ui,sans-serif;cursor:pointer">RELOAD</button>
+  </div>
+  <script>setTimeout(function () { var n = document.getElementById('bootNote'), t; if (!n || window.__otBooted) return; n.style.display = 'flex'; t = setInterval(function () { if (window.__otBooted) { n.style.display = 'none'; clearInterval(t); } }, 1000); }, 10000);</script>
 
   <!-- MAIN GAME CANVAS CONTAINER -->
   <div id="canvasContainer" class="relative w-full h-full overflow-hidden">
@@ -376,6 +385,8 @@
   <!-- ONE-TAP TITLE (ticket 0022): the car on the attract-mode road is the hero; tap anywhere
        to race. Everything else is a small icon. -->
   <div id="titleScreen" class="title-screen fixed inset-0 z-30 flex flex-col items-center justify-between text-center" role="dialog" aria-label="OUTATIME 88 title">
+    <!-- JavaScript off (ticket 0312): the one thing the title can still say. -->
+    <noscript><p id="noJsNote" role="alert" style="position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;margin:0;padding:12px 16px;border:2px solid #fbbf24;border-radius:12px;background:#0b0618;color:#fff;font:600 14px/1.3 system-ui,sans-serif">OUTATIME 88 needs JavaScript to run. Turn it on and reload.</p></noscript>
     <div class="title-top px-4">
       <h1 id="titleWordmark" class="wordmark justify-center text-5xl sm:text-7xl" aria-label="OUTATIME 88">
         <span class="wordmark-chrome">OUTATIME</span><span class="wordmark-88">88</span>
