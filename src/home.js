@@ -212,18 +212,21 @@ export function createHome(h) {
     const onTitle = S.status === 'TITLE' && !title.classList.contains('hidden');
     if ((!onResults && !onTitle) || blocking() || !navigator.getGamepads) { padPrev = null; return; }
     const pads = navigator.getGamepads();
-    let a = false, b = false;
+    let a = false, b = false, y = false;
     for (const p of pads) {
       if (!p) continue;
       a = a || !!(p.buttons[0] && p.buttons[0].pressed) || !!(p.buttons[9] && p.buttons[9].pressed);
       b = b || !!(p.buttons[1] && p.buttons[1].pressed);
+      y = y || !!(p.buttons[3] && p.buttons[3].pressed);
     }
-    if (a || b) setLastInput('pad'); // the grid's prompts name the pad's buttons (0111)
+    if (a || b || y) setLastInput('pad'); // the grid's prompts name the pad's buttons (0111)
     if (padPrev) {
       if (a && !padPrev.a) { if (onResults) clickIf('btnPlayAgain'); else h.play(); }
       else if (b && !padPrev.b && onResults) goHome();
+      // NEW VERSION (0315): Y on the title presses the reload pill (only while it offers one).
+      else if (y && !padPrev.y && onTitle && $('offlinePill') && $('offlinePill').classList.contains('is-update')) clickIf('offlinePill');
     }
-    padPrev = { a, b };
+    padPrev = { a, b, y };
   }
 
   // Gamepad in menus (0273): while a scoped menu is open and no race is driving, D-pad / stick

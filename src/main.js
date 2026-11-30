@@ -1559,6 +1559,8 @@ function startOffline(registerOffline, onOffline, offlineLabel) {
     pill.textContent = label;
     pill.classList.toggle('hidden', !label);
     pill.classList.toggle('is-ready', s.ready);
+    pill.classList.toggle('is-update', !!s.updateReady); // a 44 px action button (0315)
+    if (s.updateReady) pill.title = 'Reload to play the new version (gamepad: Y)';
     // The install / Add-to-Home-Screen hint is a lazy chunk, shown once everything is saved.
     if (s.ready && !offlineHintLoaded) {
       offlineHintLoaded = true;
