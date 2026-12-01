@@ -8,6 +8,7 @@
 import { RACE_DEPS, RS } from './main.js';
 import { RF, resumeHold } from './race-step.js';
 import { restartOpts } from './restart-opts.js';
+import { initNowPlaying } from './now-playing.js'; // the sheet's ♪ track line (0318), merged into this chunk
 
 // On the TV (0175) the paired phone is the pad and has its own menu.
 const onTv = () => document.body.classList.contains('tv-screen');
@@ -17,6 +18,7 @@ export function initRestart() {
   const sheet = document.getElementById('garageModal');
   if (!btn || !sheet) return;
   const G = RACE_DEPS.GameState;
+  initNowPlaying(G, RACE_DEPS.SoundEngine, RACE_DEPS.ERAS);
   const sync = () => btn.classList.toggle('hidden', sheet.classList.contains('hidden') || !restartOpts(G, onTv()));
   new MutationObserver(sync).observe(sheet, { attributes: true, attributeFilter: ['class'] });
   sync();
