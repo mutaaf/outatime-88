@@ -61,10 +61,15 @@ for (const vp of [{ width: 390, height: 844, touch: true }, { width: 1280, heigh
       expect(first.phase).toBe('RACING'); // never over the 3-2-1 lights
       expect(first.t).toBeGreaterThanOrEqual(1);
       expect(first.status).toBe('PLAYING');
-      await expect(page.locator('#announcerMain')).toHaveCSS('opacity', '1');
-      const box = await page.locator('#announcerMain').boundingBox();
+      // Seen on screen (one sync check, while it is the line showing): inside the viewport.
+      const box = await (await page.waitForFunction((n) => {
+        const el = document.getElementById('announcerMain');
+        if (document.getElementById('announcerText').textContent !== n || el.style.opacity !== '1') return false;
+        const r = el.getBoundingClientRect();
+        return { x: r.x, w: r.width };
+      }, NOTICE, { timeout: 5000 })).jsonValue();
       expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(vp.width);
+      expect(box.x + box.w).toBeLessThanOrEqual(vp.width);
 
       // A second race this session stays quiet (still capped).
       await page.evaluate(() => window.__OT.startRace({ mode: 'ARCADE' }));
@@ -121,7 +126,23 @@ test("the player's FRAME RATE 30 is kept and no battery notice is shown for it",
   expect((await notices(page)).length).toBe(0);
   // Charging never lifts the player's own cap.
   await page.evaluate(() => window.__battery(0.1, true));
-  await page.waitForTimeout(100);
   expect(await capMs(page)).toBeCloseTo(33.33, 1);
+  expect(problems).toEqual([]);
+});
+
+test('picking FRAME RATE 30 after a low-battery boot: no battery notice in the race', async ({ page }) => {
+  const problems = watchPage(page);
+  await setup(page, { battery: { level: 0.1, charging: false } });
+  await page.goto(`${APP}?debug`);
+  await gfxReady(page);
+  await expect.poll(() => page.evaluate(() => window.__OT.gfx().battery)).toBe(true);
+  await page.locator('#btnOpenSettings').click();
+  await page.locator('[data-setting="fps"] [data-value="30"]').click();
+  expect(await page.evaluate(() => window.__OT.gfx().battery)).toBe(false);
+  await page.locator('#btnSettingsDone').click();
+  await race(page);
+  await racing(page, { minTime: 3 });
+  expect(await capMs(page)).toBeCloseTo(33.33, 1);
+  expect((await notices(page)).length).toBe(0);
   expect(problems).toEqual([]);
 });

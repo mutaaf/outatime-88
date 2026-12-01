@@ -4,7 +4,7 @@
 import { Gfx } from './gfx.js';
 import { SaveStore } from '../save.js';
 import { GameState } from '../state.js';
-import { triggerAnnouncement } from '../main.js';
+import { announcer } from '../main.js';
 import { batterySaver } from '../frame-cap.js';
 
 const LABEL = { low: 'LOW', medium: 'MEDIUM', high: 'HIGH', ultra: 'ULTRA' };
@@ -38,7 +38,7 @@ function watchBattery(nav) {
   Promise.resolve().then(() => nav.getBattery()).then((b) => {
     const apply = () => {
       Gfx.setBattery(batterySaver(b));
-      Gfx.racing = Gfx.battery && !told ? tellBattery : null;
+      Gfx.racing = told ? null : tellBattery; // it checks Gfx.battery itself: FRAME RATE can change in Settings
     };
     apply();
     b.addEventListener('levelchange', apply);
@@ -47,10 +47,11 @@ function watchBattery(nav) {
 }
 
 function tellBattery() {
-  if (GameState.racePhase !== 'RACING' || !(GameState.raceTime >= 1)) return;
+  // Only on a free channel: a queued low-priority line goes stale behind race calls and is dropped.
+  if (!Gfx.battery || GameState.racePhase !== 'RACING' || !(GameState.raceTime >= 1) || announcer.isVisible()) return;
   told = true;
   Gfx.racing = null;
-  triggerAnnouncement('BATTERY LOW — 30 FPS', '', 2200, 1);
+  announcer.push('BATTERY LOW — 30 FPS', '', 2200, 1);
 }
 
 function gpuName() {
