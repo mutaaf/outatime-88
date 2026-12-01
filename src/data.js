@@ -81,6 +81,7 @@ export const WORLD_LEVELS = [
 export const ERAS = [
   {
     id: '2026',
+    trackTitle: 'CLOCK HOLLOW AFTER DARK', // the era score's invented name, shown on the pause sheet (0318)
     name: '2026 • CLOCK HOLLOW',
     presentDate: 'OCT 16 2026',
     destDate: 'OCT 26 1985',
@@ -100,6 +101,7 @@ export const ERAS = [
   },
   {
     id: '1985',
+    trackTitle: 'CEDAR RIDGE REDLINE',
     name: '1985 • CEDAR RIDGE',
     presentDate: 'OCT 26 1985',
     destDate: 'SEP 02 1885',
@@ -119,6 +121,7 @@ export const ERAS = [
   },
   {
     id: '1885',
+    trackTitle: 'SPURS AND SPARKPLUGS',
     name: '1885 • CANYON RAVINE',
     presentDate: 'SEP 02 1885',
     destDate: 'OCT 21 2015',
@@ -138,6 +141,7 @@ export const ERAS = [
   },
   {
     id: '2015',
+    trackTitle: 'SKYWAY HOVER LANE',
     name: '2015 • SKYWAY CLOCK HOLLOW',
     presentDate: 'OCT 21 2015',
     destDate: 'NOV 12 2088',
@@ -157,6 +161,7 @@ export const ERAS = [
   },
   {
     id: '2088',
+    trackTitle: 'CHROME RAIN ARCADE',
     name: '2088 • CYBER CLOCK HOLLOW',
     presentDate: 'NOV 12 2088',
     destDate: 'JUN 18 1955',
@@ -177,6 +182,7 @@ export const ERAS = [
   {
     // Appended (not inserted) so every existing era index stays put (ticket 0008).
     id: '1955',
+    trackTitle: 'CHECKERED FLOOR STOMP',
     name: '1955 • ATOMIC DINER STRIP',
     presentDate: 'JUN 18 1955',
     destDate: 'MAR 06 2061',
@@ -198,6 +204,7 @@ export const ERAS = [
     // Ticket 0155: a glass highway in low orbit. `gravity` scales airborne gravity (low-G jumps
     // float longer); `deck` recolours the 2D toy track as a see-through ribbon with neon edges.
     id: '2061',
+    trackTitle: 'ZERO-G GLASS DECK',
     name: '2061 • LOW ORBIT SKYWAY',
     presentDate: 'MAR 06 2061',
     destDate: 'OCT 16 2026',

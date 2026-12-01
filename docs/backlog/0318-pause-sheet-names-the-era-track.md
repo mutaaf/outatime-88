@@ -1,12 +1,12 @@
 ---
 id: 0318
 title: The pause sheet shows the era's own track name ("♪ NOW PLAYING") for the world you are in
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: content
 created: 2026-12-01
-pr:
+pr: 342
 ---
 
 ## Why
