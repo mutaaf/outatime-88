@@ -129,3 +129,57 @@ describe('governor under the 30 cap', () => {
     expect(gov.step).toBeLessThan(2);
   });
 });
+
+// Battery saver (ticket 0316): a low, unplugged battery caps AUTO at 30; never lifts a cap.
+import { batterySaver } from '../../src/frame-cap.js';
+import { Gfx } from '../../src/perf/gfx.js';
+
+describe('batterySaver', () => {
+  it('is true at 20% or less and not charging', () => {
+    expect(batterySaver({ level: 0.2, charging: false })).toBe(true);
+    expect(batterySaver({ level: 0.05, charging: false })).toBe(true);
+    expect(batterySaver({ level: 0, charging: false })).toBe(true);
+  });
+  it('is false above 20%, while charging, or with no battery reading', () => {
+    expect(batterySaver({ level: 0.21, charging: false })).toBe(false);
+    expect(batterySaver({ level: 0.1, charging: true })).toBe(false);
+    for (const b of [undefined, null, {}, { level: '0.1', charging: false }, { charging: false }]) expect(batterySaver(b)).toBe(false);
+  });
+});
+
+describe('Gfx battery cap', () => {
+  it('caps AUTO at 30 while low, and lifts it when the battery recovers', () => {
+    Gfx.setFps(undefined);
+    Gfx.setBattery(false);
+    expect(Gfx.capMs).toBe(0);
+    expect(Gfx.battery).toBe(false);
+    Gfx.setBattery(true);
+    expect(Gfx.capMs).toBeCloseTo(FPS_CAP_MS, 5);
+    expect(Gfx.battery).toBe(true);
+    // The gate now skips alternate 60 Hz frames.
+    const seq = [0, 1, 2, 3].map((i) => Gfx.skip(5000 + i * (1000 / 60)));
+    expect(seq).toEqual([false, true, false, true]);
+    Gfx.setBattery(false);
+    expect(Gfx.capMs).toBe(0);
+    expect(Gfx.skip(9000)).toBe(false);
+    expect(Gfx.skip(9001)).toBe(false);
+  });
+  it("never overrides the player's 30 FPS, and a recovering battery keeps it", () => {
+    Gfx.setFps('30');
+    Gfx.setBattery(true);
+    expect(Gfx.capMs).toBeCloseTo(FPS_CAP_MS, 5);
+    expect(Gfx.battery).toBe(false); // the player's choice caps, not the saver
+    Gfx.setBattery(false);
+    expect(Gfx.capMs).toBeCloseTo(FPS_CAP_MS, 5);
+    Gfx.setFps('auto');
+    expect(Gfx.capMs).toBe(0);
+  });
+  it('switching FRAME RATE back to AUTO on a low battery keeps the saver cap', () => {
+    Gfx.setBattery(true);
+    Gfx.setFps('30');
+    Gfx.setFps('auto');
+    expect(Gfx.capMs).toBeCloseTo(FPS_CAP_MS, 5);
+    expect(Gfx.battery).toBe(true);
+    Gfx.setBattery(false);
+  });
+});

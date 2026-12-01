@@ -11,6 +11,12 @@ export const FPS_SLACK_MS = 8; // half a 60 Hz frame: ±5 ms timestamp jitter ne
 /** 'auto' | '30' as the panel shows it; anything but '30' is AUTO. */
 export const fpsName = (v) => (String(v) === '30' ? '30' : 'auto');
 
+/**
+ * Battery saver (0316): true when a phone is at or below 20% and not charging. `b` is the
+ * Battery Status API's BatteryManager (Chromium only); anything missing or odd reads as false.
+ */
+export const batterySaver = (b) => !!b && !b.charging && typeof b.level === 'number' && b.level <= 0.2;
+
 /** The cap in ms for a saved value: 0 = no cap (AUTO). */
 export const fpsCapMs = (v) => (fpsName(v) === '30' ? FPS_CAP_MS : 0);
 

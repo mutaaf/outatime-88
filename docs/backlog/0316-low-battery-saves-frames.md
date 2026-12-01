@@ -1,7 +1,7 @@
 ---
 id: 0316
 title: A phone below 20% battery (not charging) drops AUTO frame rate to 30 and says so once
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: performance
