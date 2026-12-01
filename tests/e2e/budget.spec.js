@@ -122,6 +122,19 @@ test('the frame-fault card is its own tiny lazy chunk, fetched only on failure (
   expect(readFileSync(`${DIR}/${f[0]}`, 'utf8')).toContain('Something went wrong.');
 });
 
+test('the stretch-break line rides in the import-free results-focus chunk, not results-ui or main (0317)', () => {
+  const files = readdirSync(DIR);
+  const f = files.filter((x) => /^results-focus-.*\.js$/.test(x));
+  expect(f.length).toBe(1);
+  const src = readFileSync(`${DIR}/${f[0]}`, 'utf8');
+  expect(src).toContain('STRETCH BREAK');
+  expect(src).not.toMatch(/^import|__vite__mapDeps/); // an import() here put the preload map in results-ui (+130 B)
+  expect(gz(f[0])).toBeLessThan(1.6); // today ~1.33 kB: the dialog focus rules + the break nudge
+  expect(startup()).not.toContain(f[0]);
+  const ru = files.find((x) => /^results-ui-.*\.js$/.test(x));
+  expect(readFileSync(`${DIR}/${ru}`, 'utf8')).not.toContain('STRETCH BREAK');
+});
+
 test('the PAUSED tab title is its own tiny lazy chunk, fetched by race-late (0309)', () => {
   const files = readdirSync(DIR);
   const t = files.filter((f) => /^tab-title-.*\.js$/.test(f));
