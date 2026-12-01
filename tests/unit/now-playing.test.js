@@ -5,7 +5,7 @@ import { ERAS } from '../../src/data.js';
 import { nowPlaying } from '../../src/now-playing.js';
 
 const paused = (eraIndex = 0, extra = {}) => ({ status: 'PAUSED', mode: 'ARCADE', racePhase: 'RACING', eraIndex, ...extra });
-const ON = { muted: false, volume: 0.8 };
+const ON = { muted: false, volume: 0.8, musicMix: 0.7 };
 
 describe('era track titles', () => {
   it('every era has a non-empty, unique, upper-case title short enough for one line at 320 px', () => {
@@ -24,9 +24,12 @@ describe('nowPlaying', () => {
   it('names the current era on a paused race', () => {
     ERAS.forEach((e, i) => expect(nowPlaying(paused(i), ON, ERAS)).toBe(e.trackTitle));
   });
-  it('is empty with the sound muted or at zero volume', () => {
-    expect(nowPlaying(paused(), { muted: true, volume: 0.8 }, ERAS)).toBe('');
-    expect(nowPlaying(paused(), { muted: false, volume: 0 }, ERAS)).toBe('');
+  it('is empty with the sound muted or the master volume at zero', () => {
+    expect(nowPlaying(paused(), { muted: true, volume: 0.8, musicMix: 0.7 }, ERAS)).toBe('');
+    expect(nowPlaying(paused(), { muted: false, volume: 0, musicMix: 0.7 }, ERAS)).toBe('');
+  });
+  it('is empty with the MUSIC slider at zero (master and SFX still on)', () => {
+    expect(nowPlaying(paused(), { muted: false, volume: 0.8, musicMix: 0 }, ERAS)).toBe('');
   });
   it('is empty while racing, on the grid, after the line, in live rooms and on the title', () => {
     expect(nowPlaying(paused(0, { status: 'PLAYING' }), ON, ERAS)).toBe('');

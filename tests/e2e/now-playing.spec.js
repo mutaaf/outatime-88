@@ -40,6 +40,18 @@ for (const vp of [{ width: 1280, height: 720 }, { width: 320, height: 568 }]) {
     await expect(page.locator(LINE)).toBeHidden();
     await page.keyboard.press('KeyM');
     await expect(page.locator(LINE)).toBeVisible();
+    // MUSIC at 0 in Settings (opened from the sheet) hides it once Settings closes.
+    await page.locator('#btnSettingsFromGarage').click();
+    await expect(page.locator('#settingsModal')).toBeVisible();
+    await page.locator('#setMusic').fill('0');
+    await page.locator('#btnSettingsDone').click();
+    await expect(page.locator('#settingsModal')).toBeHidden();
+    await expect(page.locator('#btnResumeFromGarage')).toBeVisible();
+    await expect(page.locator(LINE)).toBeHidden();
+    await page.locator('#btnSettingsFromGarage').click();
+    await page.locator('#setMusic').fill('70');
+    await page.locator('#btnSettingsDone').click();
+    await expect(page.locator(LINE)).toBeVisible();
     // Resume, land in 1985: the next pause names that era's track.
     await page.locator('#btnResumeFromGarage').click();
     await expect.poll(() => page.evaluate(() => window.__OT.GameState.status)).toBe('PLAYING');
