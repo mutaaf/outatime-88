@@ -3,6 +3,9 @@
 // the boot bundle nothing.
 import { Gfx } from './gfx.js';
 import { SaveStore } from '../save.js';
+import { GameState } from '../state.js';
+import { announcer } from '../main.js';
+import { batterySaver } from '../frame-cap.js';
 
 const LABEL = { low: 'LOW', medium: 'MEDIUM', high: 'HIGH', ultra: 'ULTRA' };
 
@@ -21,8 +24,34 @@ export function bootGfx({ onQuality, debug = false }) {
   Gfx.onChange(syncNote);
   onQuality(Gfx.q);
   bindSettings();
+  watchBattery(globalThis.navigator);
   if (debug) overlay();
   return Gfx;
+}
+
+// Battery saver (0316): on a phone at or below 20% and unplugged, AUTO draws at 30 fps. Chromium
+// only (navigator.getBattery); read locally, never stored or sent. The first time it caps a race
+// this session, one line on the announcer says so, past GO (never over the 3-2-1).
+let told = false;
+function watchBattery(nav) {
+  if (!nav || typeof nav.getBattery !== 'function') return;
+  Promise.resolve().then(() => nav.getBattery()).then((b) => {
+    const apply = () => {
+      Gfx.setBattery(batterySaver(b));
+      Gfx.racing = told ? null : tellBattery; // it checks Gfx.battery itself: FRAME RATE can change in Settings
+    };
+    apply();
+    b.addEventListener('levelchange', apply);
+    b.addEventListener('chargingchange', apply);
+  }).catch(() => {});
+}
+
+function tellBattery() {
+  // Only on a free channel: a queued low-priority line goes stale behind race calls and is dropped.
+  if (!Gfx.battery || GameState.racePhase !== 'RACING' || !(GameState.raceTime >= 1) || announcer.isVisible()) return;
+  told = true;
+  Gfx.racing = null;
+  announcer.push('BATTERY LOW — 30 FPS', '', 2200, 1);
 }
 
 function gpuName() {

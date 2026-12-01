@@ -9,12 +9,14 @@
 // .particles, .layers and .glow directly (see AGENTS.md § Graphics tiers).
 import { probe, resolveTier, presetFor, lowerTier, readGfxCache, writeGfxCache, GFX_PREFS } from './capabilities.js';
 import { createGovernor, effectivePreset } from './governor.js';
-import { createFrameGate, fpsCapMs } from '../frame-cap.js';
+import { createFrameGate, fpsCapMs, FPS_CAP_MS } from '../frame-cap.js';
 
 const listeners = [];
 let gov = createGovernor();
 let preset = presetFor('medium');
 let capMs = 0; // FRAME RATE 30 (0302); kept across tier changes, which make a new governor
+let fpsPref; // the player's FRAME RATE (settings.fps)
+let lowBattery = false; // battery saver (0316): below 20%, not charging
 
 export const Gfx = {
   caps: null, pref: 'auto', tier: 'medium', source: 'probe', provisional: false,
@@ -24,11 +26,21 @@ export const Gfx = {
 
   /** Settings → FRAME RATE: '30' caps drawing at ~30 fps; anything else is AUTO (draw every frame). */
   setFps(v) {
-    capMs = fpsCapMs(v);
-    Gfx.skip = createFrameGate(capMs);
-    gov.capMs = capMs;
-    gov.reset();
+    fpsPref = v;
+    applyCap();
   },
+
+  /** Battery saver (0316): a low, unplugged battery caps AUTO at 30 too; it never lifts a cap. */
+  setBattery(low) {
+    lowBattery = !!low;
+    if (Gfx.capMs !== (fpsCapMs(fpsPref) || (lowBattery ? FPS_CAP_MS : 0))) applyCap();
+  },
+
+  /** True while the battery saver, not the player's choice, is what caps the frame rate. */
+  get battery() { return lowBattery && !fpsCapMs(fpsPref); },
+
+  /** Called at the top of every racing frame's sample() when set (the battery notice, 0316). */
+  racing: null,
 
   /** Probe once and resolve the tier for this visit. */
   init(pref = 'auto', win = globalThis) {
@@ -45,6 +57,7 @@ export const Gfx = {
 
   /** One frame interval while racing. Steps quality and, on 'auto', learns the device's tier. */
   sample(ms) {
+    if (Gfx.racing) Gfx.racing();
     const changed = gov.sample(ms);
     if (Gfx.pref === 'auto') {
       // Warm-up: the first few seconds of a provisional tier decide whether it sticks.
@@ -73,6 +86,13 @@ export const Gfx = {
   get capMs() { return capMs; },
   onChange(fn) { listeners.push(fn); },
 };
+
+function applyCap() {
+  capMs = fpsCapMs(fpsPref) || (lowBattery ? FPS_CAP_MS : 0);
+  Gfx.skip = createFrameGate(capMs);
+  gov.capMs = capMs;
+  gov.reset();
+}
 
 function applyTier(tier, source, provisional) {
   Gfx.tier = tier;
