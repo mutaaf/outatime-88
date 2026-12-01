@@ -1,12 +1,12 @@
 ---
 id: 0317
 title: After 30 minutes of play the results card suggests a stretch break (never mid-race)
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: accessibility
 created: 2026-12-01
-pr:
+pr: 341
 ---
 
 ## Why

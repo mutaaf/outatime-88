@@ -258,6 +258,10 @@ src/worker/compete.js   Seasons, track/class/friends boards, rank movement, riva
 src/compete-ui.js   Rank card after a run, rival line on the title, podium board rows
 src/results-ui.js   Results card text, initials/score posting, leaderboard modal, rival line — lazy chunk (0115),
                       preloaded after boot; main.js keeps the run rules and calls it via withResults()
+src/break-nudge.js  Stretch break (0317), pure: race time summed in memory for the tab (never saved); once per half hour the
+                      results card gets one polite line + SAVE & REST (= HOME) under its actions. Glue src/break-nudge-run.js is
+                      statically imported by src/results-focus.js (that chunk; an import() there costs results-ui ~130 B) and
+                      watches the same card (raceTime added as it opens)
 src/ghost-codec.js  Compact ghost traces (distance + lane at 5 Hz), shared with the Worker
 src/ghost.js        Ghost recorder (every race) and ghost racing on the HUD strip (0092)
 src/audio.js        SoundEngine (Web Audio synth: engine, SFX, music loop); UI hooks via setAudioHooks;

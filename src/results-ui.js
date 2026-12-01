@@ -179,7 +179,7 @@ export function createResultsUI({ run, raceGhostOf, coarsePointer }) {
     if (desc) desc.textContent = `${d.modifier.desc}. Same road for everyone today.`;
   }
 
-  const sameView = (a, b) => a.board === b.board && a.mode === b.mode && Boolean(a.track) === Boolean(b.track);
+  const sameView = (a, b) => a.board === b.board && a.mode === b.mode && !a.track === !b.track;
 
   function offlineAge(at) {
     if (!at) return 'YOUR LAST VISIT';
@@ -219,7 +219,7 @@ export function createResultsUI({ run, raceGhostOf, coarsePointer }) {
 
   async function loadBoard() {
     document.querySelectorAll('.board-tab').forEach((b) => {
-      b.setAttribute('aria-selected', String(sameView({ board: b.dataset.board, mode: b.dataset.mode, track: b.dataset.track }, boardView)));
+      b.setAttribute('aria-selected', sameView(b.dataset, boardView)); // reads board/mode/track; writes "true" / "false"
     });
     const status = $('boardStatus');
     if (status) status.textContent = 'LOADING…';

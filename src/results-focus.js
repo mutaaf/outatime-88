@@ -1,9 +1,11 @@
 // The results card as a dialog (ticket 0294), its own lazy chunk (fetched by src/results-ui.js) with
-// no imports, so neither results-ui nor home grow past their budgets. As the card opens it focuses
+// no imports but its own stretch-break glue (0317), so neither results-ui nor home grow past their budgets. As the card opens it focuses
 // PLAY AGAIN (the initials box keeps focus when it asked first), Tab and Shift+Tab loop on the card,
 // and HOME hands focus to the title's PLAY. data-auto marks the PLAY AGAIN the card focused until the
 // player moves focus: src/home.js then ignores Space (boost) on it. Not a focus-scope menu, so the
 // pad keeps its results rules (A / START again, B home).
+
+import { initBreakNudge } from './break-nudge-run.js';
 
 const MENUS = ['startModal', 'settingsModal', 'garageModal', 'carRevealOverlay', 'leaderboardModal', 'shareSheet'];
 const $ = (id) => document.getElementById(id);
@@ -42,4 +44,5 @@ export function initResultsFocus(S) {
   };
   new MutationObserver(sync).observe(modal, { attributes: true, attributeFilter: ['class'] });
   sync();
+  initBreakNudge(S); // the stretch-break line (0317) watches the same card
 }
