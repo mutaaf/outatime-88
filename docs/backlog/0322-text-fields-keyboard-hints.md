@@ -1,12 +1,12 @@
 ---
 id: 0322
 title: The initials and save-code fields tell phone keyboards what they are
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: accessibility
 created: 2026-12-02
-pr:
+pr: 349
 ---
 
 ## Why

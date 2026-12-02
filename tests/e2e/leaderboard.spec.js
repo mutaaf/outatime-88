@@ -72,6 +72,26 @@ test('first run asks for initials once, posts the run, then later runs post them
   expect(problems).toEqual([]);
 });
 
+test('Enter in the initials field posts the score, and the field asks for no autocorrect (0322)', async ({ page }) => {
+  const problems = watchPage(page);
+  const posts = await mockApi(page);
+  await page.goto(`${APP}?debug`);
+  await page.evaluate(() => window.__OT.startRace({ mode: 'ARCADE' }));
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { window.__OT.GameState.score = 4321; window.__OT.finishRun(); });
+  const field = page.locator('#initialsInput');
+  await expect(field).toBeVisible();
+  await expect(field).toHaveAttribute('autocorrect', 'off');
+  await expect(field).toHaveAttribute('autocomplete', 'off');
+  await expect(field).toHaveAttribute('enterkeyhint', 'send');
+  await field.fill('kai');
+  await field.press('Enter');
+  await expect(page.locator('#endRankText')).toContainText('#7 ALL-TIME');
+  expect(posts).toHaveLength(1);
+  expect(posts[0]).toMatchObject({ initials: 'KAI', score: 4321 });
+  expect(problems).toEqual([]);
+});
+
 test('the daily challenge plays today\'s level and posts to the DAILY board', async ({ page }) => {
   const posts = await mockApi(page);
   await page.addInitScript(() => localStorage.setItem('outatime_cruisn_88_save_v2', JSON.stringify({ bestScore: 1, initials: 'CLD', selectedLevel: 0 })));

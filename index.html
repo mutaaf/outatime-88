@@ -784,7 +784,7 @@
         <label for="saveCodeOut" class="set-label save-code-out hidden">Your save code</label>
         <textarea id="saveCodeOut" class="save-code save-code-out hidden" readonly rows="3" spellcheck="false"></textarea>
         <label for="saveCodeIn" class="set-label">Paste a save code</label>
-        <textarea id="saveCodeIn" class="save-code" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="saveBackupHelp" placeholder="OT88.1…"></textarea>
+        <textarea id="saveCodeIn" class="save-code" rows="2" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" enterkeyhint="done" aria-describedby="saveBackupHelp" placeholder="OT88.1…"></textarea>
         <button id="btnSaveRestore" type="button" class="set-btn mt-2">↩ RESTORE FROM CODE</button>
         <div id="saveRestoreConfirm" class="save-confirm hidden" role="group" aria-labelledby="saveRestoreAsk">
           <p id="saveRestoreAsk" class="set-status"></p>
@@ -995,7 +995,7 @@
         <div id="endBoardBox" class="end-board">
           <form id="initialsForm" class="hidden flex items-center justify-center gap-2" autocomplete="off">
             <label for="initialsInput" class="font-arcade text-[10px] font-bold text-cyan-300">YOUR INITIALS</label>
-            <input id="initialsInput" name="initials" maxlength="3" inputmode="text" autocapitalize="characters" spellcheck="false"
+            <input id="initialsInput" name="initials" maxlength="3" inputmode="text" autocapitalize="characters" spellcheck="false" autocomplete="off" autocorrect="off" enterkeyhint="send"
               class="w-20 h-11 text-center rounded-lg bg-slate-900 border-2 border-cyan-400 font-arcade text-lg font-black tracking-[0.3em] text-white uppercase" aria-label="Three-letter initials" />
             <button id="btnSubmitScore" type="submit" class="min-h-[44px] px-3 rounded-lg hw-badge text-slate-950 font-arcade text-xs font-black">POST</button>
           </form>
