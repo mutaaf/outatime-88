@@ -58,7 +58,7 @@
   width: 8.5ch; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #475569; background: #020617;
   color: #ffd000; font-family: 'Press Start 2P', monospace; font-size: 16px; letter-spacing: .2em; text-transform: uppercase;
 }
-.live-name-input { width: 6.5ch; min-height: 40px; font-size: 14px; }
+.live-name-input { width: 6.5ch; min-height: 40px; font-size: 16px; } /* < 16 px zooms on focus in iOS (0319) */
 
 .live-body { display: grid; gap: 14px; grid-template-columns: 1fr; align-content: start; min-height: 0; flex: 1 1 auto; overflow: auto; overscroll-behavior: contain; }
 /* The head and the READY bar never scroll away: only the middle of the card does. */

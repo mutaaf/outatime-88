@@ -14,6 +14,10 @@ const $ = (id) => document.getElementById(id);
 const pad = $('pad');
 const cleanCode = (s) => { const c = String(s || '').trim().toUpperCase(); return /^[BCDFGHJKLMNPQRSTVWXZ]{4}$/.test(c) ? c : null; };
 const show = (state) => { pad.dataset.state = state; };
+// Zoomed in on the code screen (0319): keep the page pinchable until it is back to 1x, or driving stays zoomed.
+const vv = window.visualViewport;
+const onZoom = () => document.documentElement.classList.toggle('pad-zoomed', !!vv && vv.scale > 1.01);
+if (vv) { vv.addEventListener('resize', onZoom); onZoom(); }
 const haptics = createHaptics({ settings: () => ({ haptics: true, hapticStrength: 1 }) });
 
 const ERRORS = {

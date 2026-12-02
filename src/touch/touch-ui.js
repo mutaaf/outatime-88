@@ -543,10 +543,15 @@ export function createTouchControls({ doc = document, win = window, settings: S,
   layer.addEventListener('lostpointercapture', (e) => { if (slotFor(e.pointerId)) endPointer(e, true); });
   layer.addEventListener('contextmenu', (e) => e.preventDefault());
   // iOS: no pinch-zoom, double-tap zoom, rubber-band scroll or edge-swipe while racing.
-  const guard = (e) => { if (active && !editing && (e.touches ? e.touches.length : 1) && layer.contains(e.target)) e.preventDefault(); };
+  // A page zoomed in a menu (0319) must be able to pinch back out mid-race, so nothing blocks the gesture until it is 1x.
+  const vv = win.visualViewport;
+  let zoomed = false;
+  const onZoom = () => { zoomed = !!vv && vv.scale > 1.01; root.classList.toggle('tc-zoomed', zoomed); };
+  if (vv) { vv.addEventListener('resize', onZoom); onZoom(); }
+  const guard = (e) => { if (active && !editing && !zoomed && (e.touches ? e.touches.length : 1) && layer.contains(e.target)) e.preventDefault(); };
   layer.addEventListener('touchstart', guard, { passive: false });
   layer.addEventListener('touchmove', guard, { passive: false });
-  doc.addEventListener('gesturestart', (e) => { if (active) e.preventDefault(); });
+  doc.addEventListener('gesturestart', (e) => { if (active && !zoomed && doc.body.classList.contains('race-on')) e.preventDefault(); }); // menus stay zoomable (0319)
   doc.addEventListener('dblclick', (e) => { if (active && layer.contains(e.target)) e.preventDefault(); });
   // Leaving the app hides the page; system gestures and dialogs cancel the pointers themselves.
   doc.addEventListener('visibilitychange', () => { if (doc.hidden) releaseAll(); });
