@@ -1,12 +1,12 @@
 ---
 id: 0322
 title: The initials and save-code fields tell phone keyboards what they are
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: accessibility
 created: 2026-12-02
-pr:
+pr: 349
 ---
 
 ## Why
@@ -25,10 +25,10 @@ on `#saveCodeIn` add `autocorrect="off" enterkeyhint="done"`. Confirm pressing E
 submits `#initialsForm` (it already does through the form). No JS change expected.
 
 ## Acceptance criteria
-- [ ] `#initialsInput` has `autocorrect=off`, `autocomplete=off`, `enterkeyhint=send`
-- [ ] `#saveCodeIn` has `autocorrect=off` and `enterkeyhint=done`
-- [ ] Enter in the initials field still posts the score (existing e2e stays green)
-- [ ] No size change to main bundle beyond the HTML bytes
+- [x] `#initialsInput` has `autocorrect=off`, `autocomplete=off`, `enterkeyhint=send`
+- [x] `#saveCodeIn` has `autocorrect=off` and `enterkeyhint=done`
+- [x] Enter in the initials field still posts the score (existing e2e stays green)
+- [x] No size change to main bundle beyond the HTML bytes
 
 ## Test plan
 Unit or e2e attribute assertion on the elements above (the HTML is static, so one
