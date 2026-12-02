@@ -11,13 +11,16 @@ test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true
 const scale = (page) => page.evaluate(() => window.visualViewport.scale);
 const touchAction = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s)].map((e) => getComputedStyle(e).touchAction), sel);
 
-// Two fingers 40 px apart at (x, y) spread to 260 px apart, in small steps like a real pinch.
-async function pinchOut(page, x, y) {
+// Two fingers 40 px apart at (x, y) spread to 260 px apart (or back: pinchIn), in small steps like a real pinch.
+const pinchOut = (page, x, y) => pinch(page, x, y, 40, 260);
+const pinchIn = (page, x, y) => pinch(page, x, y, 260, 40);
+async function pinch(page, x, y, from, to) {
   const cdp = await page.context().newCDPSession(page);
   const pts = (d) => [{ x: x - d / 2, y, id: 1 }, { x: x + d / 2, y, id: 2 }]
     .map((p) => ({ ...p, radiusX: 8, radiusY: 8, force: 1 }));
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pts(40) });
-  for (let d = 60; d <= 260; d += 20) {
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pts(from) });
+  const step = to > from ? 20 : -20;
+  for (let d = from + step; step > 0 ? d <= to : d >= to; d += step) {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pts(d) });
     await page.waitForTimeout(16);
   }
@@ -77,7 +80,49 @@ test('pad page: the code screen zooms, the controller surface locks gestures', a
   await page.goto(`${APP}pad.html`);
   await expect(page.locator('#padCodeIn')).toBeVisible();
   expect(await touchAction(page, 'body, .pad-join .pad-cta')).toEqual(['manipulation', 'manipulation']);
-  expect(await touchAction(page, '#padDrive, #padGas, #padBrake, #padWheel, #padStart')).toEqual(['none', 'none', 'none', 'none', 'none']);
   await pinchOut(page, 195, 420);
   expect(await scale(page)).toBeGreaterThan(1.2);
+  await pinchIn(page, 195, 422);
+  await pinchIn(page, 195, 422);
+  expect(await scale(page)).toBeLessThanOrEqual(1.01);
+  await page.evaluate(() => { document.getElementById('pad').dataset.state = 'drive'; });
+  expect(await touchAction(page, '#padDrive, #padGas, #padBrake, #padWheel, #padStart')).toEqual(['none', 'none', 'none', 'none', 'none']);
+});
+
+test('a page zoomed on the title can be pinched back out mid-race, then the race locks again', async ({ page }) => {
+  await page.addInitScript((key) => {
+    if (!sessionStorage.getItem('seeded')) {
+      localStorage.setItem(key, JSON.stringify({ bestScore: 5000, controls: { coachSeen: true } }));
+      sessionStorage.setItem('seeded', '1');
+    }
+  }, SAVE_KEY);
+  await page.goto(`${APP}?debug`);
+  await touchReady(page);
+  await pinchOut(page, 195, 300);
+  expect(await scale(page)).toBeGreaterThan(1.2);
+  await page.evaluate(() => window.__OT.startRace());
+  await page.waitForFunction(() => document.body.classList.contains('race-on'));
+  await expect.poll(() => touchAction(page, '#gameCanvas')).toEqual(['pinch-zoom']);
+  // CDP touch points are screen (visual viewport) pixels, so the screen centre is always on the page.
+  for (let i = 0; i < 4 && (await scale(page)) > 1.01; i++) await pinchIn(page, 195, 422);
+  expect(await scale(page)).toBeLessThanOrEqual(1.01);
+  await expect.poll(() => touchAction(page, '#gameCanvas')).toEqual(['none']);
+  expect((await touchAction(page, '#gameCanvas, .tc-layer, .tc-layer .tc-btn')).every((v) => v === 'none')).toBe(true);
+});
+
+test('text fields are at least 16 px, so focusing one never zooms the page on iOS', async ({ page }) => {
+  await page.goto(APP);
+  const small = await page.evaluate(() => [...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select')]
+    .filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16).map((e) => e.id || e.className));
+  expect(small).toEqual([]);
+});
+
+test('pad page: zoomed on the code screen, driving can pinch back out, then locks', async ({ page }) => {
+  await page.goto(`${APP}pad.html`);
+  await pinchOut(page, 195, 420);
+  expect(await scale(page)).toBeGreaterThan(1.2);
+  await page.evaluate(() => { document.getElementById('pad').dataset.state = 'drive'; });
+  for (let i = 0; i < 4 && (await scale(page)) > 1.01; i++) await pinchIn(page, 195, 422);
+  expect(await scale(page)).toBeLessThanOrEqual(1.01);
+  expect(await touchAction(page, 'body, #padRotate, #padGas')).toEqual(['none', 'none', 'none']);
 });

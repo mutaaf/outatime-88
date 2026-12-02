@@ -17,6 +17,8 @@ html, body { overscroll-behavior: none; }
 }
 .touch-ui .tc-layer { display: block; }
 .tc-layer * { touch-action: none; }
+/* A page zoomed in a menu stays pinchable in a race until it is back to 1x (0319; touch-ui.js sets tc-zoomed). */
+.tc-zoomed body.race-on, .tc-zoomed body.race-on *, .tc-zoomed #gameCanvas, .tc-zoomed .tc-layer, .tc-zoomed .tc-layer * { touch-action: pinch-zoom; }
 .tc-layer > * { position: absolute; left: 0; top: 0; will-change: translate; }
 .tc-hidden { display: none !important; }
 
@@ -153,7 +155,7 @@ html, body { overscroll-behavior: none; }
   font-family: 'Orbitron', sans-serif; color: #e2e8f0;
 }
 .tc-panel-card {
-  width: min(760px, 100%); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  width: min(760px, 100%); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y pinch-zoom;
   border-radius: 24px; padding: 16px; background: linear-gradient(160deg, rgba(15, 23, 42, 0.98), rgba(8, 8, 24, 0.98));
   border: 2px solid #00f0ff; box-shadow: 0 0 40px rgba(0, 240, 255, 0.25);
 }
