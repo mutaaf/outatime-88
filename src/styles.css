@@ -7,6 +7,10 @@
   --hw-yellow: #ffd000;
   --bttf-cyan: #00f0ff;
   --bttf-magenta: #ff007f;
+  /* Dark-only game (0321): native controls and scrollbars render dark; the scrolling menus get a
+     neon thumb on a clear track (inherited, so every scroller picks it up). */
+  color-scheme: dark;
+  scrollbar-color: rgba(0, 240, 255, 0.4) transparent;
 }
 * {
   box-sizing: border-box;
