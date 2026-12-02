@@ -1,12 +1,12 @@
 ---
 id: 0320
 title: Home-screen long-press offers DAILY, ENDLESS and THIS WEEK shortcuts
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: player-feel
 created: 2026-12-02
-pr:
+pr: 346
 ---
 
 ## Why
@@ -23,9 +23,9 @@ Week's board. Deep links never start a race without a tap, so nothing else chang
 `src/offline.js` / `sw.js` serve those URLs offline (query strings on a navigation).
 
 ## Acceptance criteria
-- [ ] The manifest has 3 `shortcuts`, each `url` inside `scope`, each matching a param `parseDeepLink` accepts
-- [ ] Each shortcut URL loads offline (service worker installed, network off) to the right screen
-- [ ] Manifest still passes the existing manifest/offline specs; no new hosts; names are our own words
+- [x] The manifest has 3 `shortcuts`, each `url` inside `scope`, each matching a param `parseDeepLink` accepts
+- [x] Each shortcut URL loads offline (service worker installed, network off) to the right screen
+- [x] Manifest still passes the existing manifest/offline specs; no new hosts; names are our own words
 
 ## Test plan
 Unit test parses the manifest and feeds each `url` search to `parseDeepLink`; extend the
