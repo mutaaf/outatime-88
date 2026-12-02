@@ -45,6 +45,9 @@ test('a finished race counts: RACES 1 after the race, still 1 after a reload', a
   await page.waitForFunction(() => window.__OT.GameState.status === 'TITLE');
 
   await openStats(page);
+  // The panel redraws after an async import, and the first open's five cells are still in the
+  // DOM, so wait for the fresh count before reading (CI read the stale RACES 0).
+  await expect(page.locator('#statsList > div', { hasText: 'RACES' }).locator('dd')).toHaveText('1');
   v = await values(page);
   expect(v.RACES).toBe('1');
   expect(Number(v['BEST CHAIN'])).toBeGreaterThanOrEqual(7); // a near-miss in the roll-out can add to it
