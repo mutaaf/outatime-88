@@ -22,7 +22,7 @@ test('the page declares a dark colour scheme and the menus a neon scrollbar', as
   await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'dark');
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('dark');
   // A native control inherits it, so the UA paints sliders and fields in their dark form.
-  expect(await page.evaluate(() => getComputedStyle(document.querySelector('#settingsModal input, input')).colorScheme)).toBe('dark');
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('#settingsModal input[type="range"]')).colorScheme)).toBe('dark');
 
   await page.locator('#btnOpenSettings').click();
   await expect(page.locator('#settingsModal')).toBeVisible();
@@ -38,8 +38,18 @@ test('the page declares a dark colour scheme and the menus a neon scrollbar', as
   await page.locator('#btnOpenGarageFromTitle').click();
   await expect(page.locator('#garageModal')).toBeVisible();
   const garage = await scroller(page, '#garageModal');
+  expect(garage.scrolls).toBe(true);
   expect(garage.scheme).toBe('dark');
   expect(garage.bar).not.toBe('auto');
+  // An ad frame (Marquee injects them into the menu slots) keeps the default scheme: a dark frame
+  // around a light ad document would get an opaque white backdrop instead of staying see-through.
+  expect(await page.evaluate(() => {
+    const f = document.createElement('iframe');
+    document.getElementById('titleAd').appendChild(f);
+    const s = getComputedStyle(f).colorScheme;
+    f.remove();
+    return s;
+  })).toBe('normal');
   expect(problems).toEqual([]);
 });
 
