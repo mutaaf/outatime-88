@@ -22,6 +22,7 @@ describe('manifest shortcuts (ticket 0320)', () => {
   });
 
   it('keeps every url inside scope and every icon on disk', () => {
+    expect(list.length).toBeGreaterThan(0);
     const scope = new URL(manifest.scope, ORIGIN).href;
     for (const s of list) {
       expect(at(s.url).href.startsWith(scope), s.url).toBe(true);
