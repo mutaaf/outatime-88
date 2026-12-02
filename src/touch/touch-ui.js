@@ -546,7 +546,7 @@ export function createTouchControls({ doc = document, win = window, settings: S,
   const guard = (e) => { if (active && !editing && (e.touches ? e.touches.length : 1) && layer.contains(e.target)) e.preventDefault(); };
   layer.addEventListener('touchstart', guard, { passive: false });
   layer.addEventListener('touchmove', guard, { passive: false });
-  doc.addEventListener('gesturestart', (e) => { if (active) e.preventDefault(); });
+  doc.addEventListener('gesturestart', (e) => { if (active && doc.body.classList.contains('race-on')) e.preventDefault(); }); // menus stay zoomable (0319)
   doc.addEventListener('dblclick', (e) => { if (active && layer.contains(e.target)) e.preventDefault(); });
   // Leaving the app hides the page; system gestures and dialogs cancel the pointers themselves.
   doc.addEventListener('visibilitychange', () => { if (doc.hidden) releaseAll(); });
