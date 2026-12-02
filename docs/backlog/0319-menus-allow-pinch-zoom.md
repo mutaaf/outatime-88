@@ -1,12 +1,12 @@
 ---
 id: 0319
 title: Menus can be pinch-zoomed; only the racing surface locks the gesture
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: accessibility
 created: 2026-12-02
-pr:
+pr: 345
 ---
 
 ## Why
