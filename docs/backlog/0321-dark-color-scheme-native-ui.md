@@ -1,12 +1,12 @@
 ---
 id: 0321
 title: Declare color-scheme dark so scrollbars and native controls match the neon UI
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: player-feel
 created: 2026-12-02
-pr:
+pr: 348
 ---
 
 ## Why

@@ -7,7 +7,14 @@
   --hw-yellow: #ffd000;
   --bttf-cyan: #00f0ff;
   --bttf-magenta: #ff007f;
+  /* Dark-only game (0321): native controls and scrollbars render dark; the scrolling menus get a
+     neon thumb on a clear track (inherited, so every scroller picks it up). */
+  color-scheme: dark;
+  scrollbar-color: color-mix(in srgb, var(--bttf-cyan) 40%, transparent) transparent;
 }
+/* Ad frames (Marquee, menu slots) host light documents: a dark frame over a light page gets an
+   opaque white backdrop in Chromium, so frames keep the default scheme and stay see-through. */
+iframe { color-scheme: normal; }
 * {
   box-sizing: border-box;
   user-select: none;

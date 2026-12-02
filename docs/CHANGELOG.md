@@ -248,3 +248,4 @@ One line per shipped change, newest last: `YYYY-MM-DD · #<ticket> · <player-fa
 2026-12-01 · 0318 · Pause a race and the sheet now names the music of the era you are in ("♪ CLOCK HOLLOW AFTER DARK", "♪ SPURS AND SPARKPLUGS"…), each era its own invented title; it updates after a warp and hides when the sound is muted
 2026-12-02 · 0319 · On a phone you can now pinch-zoom the title, settings, garage, leaderboard and results (and the TV controller's code screen) to read them bigger; a running race still locks every gesture so steering never zooms the page
 2026-12-02 · 0320 · Installed the game? Long-press its home-screen icon for one-tap DAILY CHALLENGE, ENDLESS HIGHWAY and THIS WEEK'S BOARD shortcuts; they open the right screen even offline, and never start a race without your tap
+2026-12-02 · 0321 · Menus now scroll with a neon cyan thumb on a clear track instead of a white system scrollbar, and the game's sliders and fields draw in their dark style
