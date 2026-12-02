@@ -249,4 +249,4 @@ One line per shipped change, newest last: `YYYY-MM-DD · #<ticket> · <player-fa
 2026-12-02 · 0319 · On a phone you can now pinch-zoom the title, settings, garage, leaderboard and results (and the TV controller's code screen) to read them bigger; a running race still locks every gesture so steering never zooms the page
 2026-12-02 · 0320 · Installed the game? Long-press its home-screen icon for one-tap DAILY CHALLENGE, ENDLESS HIGHWAY and THIS WEEK'S BOARD shortcuts; they open the right screen even offline, and never start a race without your tap
 2026-12-02 · 0321 · Menus now scroll with a neon cyan thumb on a clear track instead of a white system scrollbar, and the game's sliders and fields draw in their dark style
-2026-12-02 · 0322 · Typing your initials on a phone no longer autocorrects them into a word, and the keyboard's return key reads SEND (DONE on the save-code box)
+2026-12-02 · 0322 · Typing your initials on a phone no longer autocorrects them into a word, and the keyboard's return key reads SEND; pasted save codes aren't autocorrected either

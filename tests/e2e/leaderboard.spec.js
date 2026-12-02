@@ -77,7 +77,6 @@ test('Enter in the initials field posts the score, and the field asks for no aut
   const posts = await mockApi(page);
   await page.goto(`${APP}?debug`);
   await page.evaluate(() => window.__OT.startRace({ mode: 'ARCADE' }));
-  await page.waitForTimeout(500);
   await page.evaluate(() => { window.__OT.GameState.score = 4321; window.__OT.finishRun(); });
   const field = page.locator('#initialsInput');
   await expect(field).toBeVisible();
