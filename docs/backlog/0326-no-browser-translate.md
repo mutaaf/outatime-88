@@ -1,12 +1,12 @@
 ---
 id: 0326
 title: Tell browsers not to auto-translate the game
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: tech-health
 created: 2026-12-03
-pr:
+pr: 356
 ---
 
 ## Why
