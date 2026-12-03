@@ -208,6 +208,10 @@ src/career-stats.js Career stats (0278), pure, its own import-free chunk: bestCh
 src/lap-split.js    Lap split (0286), pure: SaveStore.data.bestLaps { [levelIndex]: [best lap 1, 2, 3] } (default {}; junk reads
                       as no best), the "LAP n ▼ -0.42" text and fold. Glue src/lap-split-run.js is its own lazy chunk fetched by
                       race-late: it watches GameState.lapSplits grow (race-flow untouched), announces at priority 3 (over the LAP n/3 call), saves at the finish
+src/era-chrome.js   Era-coloured browser bar (0327), pure: eraThemeColor(G) = the era's ERA_PALETTES horizon on GRID / PLAYING /
+                      PAUSED / CONTINUE, #05050d (index.html's value) otherwise, null (hold) while warpFxTimer > 0. Glue
+                      src/era-chrome-run.js (eraFrame, change-only setAttribute on meta[name=theme-color]) is merged into the
+                      restart-race chunk, which race-late fetches and calls once a frame: race-late is at its 3 kB limit
 src/race-late.js    Race-late chunk (0233): what the race step first needs well after the lights, the opt-in lane guide
                       (src/lane-guide.js, 0219) and the arrival stretch (src/arrival.js). race-step.js import()s it as soon as it runs
                       and null-checks both until it lands; put cold, after-GO race code here, not in race-step

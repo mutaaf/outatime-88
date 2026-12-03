@@ -145,6 +145,20 @@ test('the PAUSED tab title is its own tiny lazy chunk, fetched by race-late (030
   expect(readFileSync(`${DIR}/${late}`, 'utf8')).toContain(t[0]); // race-late fetches it
 });
 
+test('the era-coloured browser bar rides in the restart-race chunk race-late fetches, not main (0327)', () => {
+  const files = readdirSync(DIR);
+  const rr = files.filter((f) => /^restart-race-.*\.js$/.test(f));
+  expect(rr.length).toBe(1);
+  expect(readFileSync(`${DIR}/${rr[0]}`, 'utf8')).toContain('meta[name="theme-color"]');
+  expect(gz(rr[0])).toBeLessThan(1.5); // today ~1.0 kB: RESTART RACE, NOW PLAYING and the era bar glue
+  expect(startup()).not.toContain(rr[0]);
+  const late = files.find((f) => /^race-late-.*\.js$/.test(f));
+  expect(readFileSync(`${DIR}/${late}`, 'utf8')).toContain(rr[0]); // race-late fetches it
+  for (const f of files.filter((x) => /\.js$/.test(x) && !rr.includes(x))) {
+    expect(readFileSync(`${DIR}/${f}`, 'utf8')).not.toContain('meta[name="theme-color"]'); // nowhere else
+  }
+});
+
 test('the rival radio is its own small lazy chunk, fetched by race-late (0277)', () => {
   const files = readdirSync(DIR);
   const radio = files.filter((f) => /^radio-run-.*\.js$/.test(f));
