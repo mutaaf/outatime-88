@@ -1,7 +1,7 @@
 ---
 id: 0326
 title: Tell browsers not to auto-translate the game
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: tech-health
