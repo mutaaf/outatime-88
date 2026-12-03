@@ -252,3 +252,4 @@ One line per shipped change, newest last: `YYYY-MM-DD · #<ticket> · <player-fa
 2026-12-02 · 0322 · Typing your initials on a phone no longer autocorrects them into a word, and the keyboard's return key reads SEND; pasted save codes aren't autocorrected either
 2026-12-03 · 0323 · On a phone, a title button you tapped no longer stays glowing as if it were still selected; hover glows now show only with a mouse, and keyboard and pad focus still light up
 2026-12-03 · 0324 · In phone landscape with the browser toolbar showing, the share card's picture and its COPY LINK and SAVE IMAGE buttons now fit on screen instead of running below the fold
+2026-12-03 · 0325 · If the race couldn't download (a dropped connection), the title now says so and tapping PLAY again starts the race once you're back online, no reload needed

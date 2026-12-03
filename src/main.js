@@ -66,6 +66,9 @@ function loadRaceStep() {
     m.useGhost(ghost); // ghost racing (0092) is its own chunk too (0306)
     m.useFlow(flow);
     if (m.LiveTrafficMethods) Object.assign(LiveTraffic, m.LiveTrafficMethods);
+    if (!RS.hz) loadHazards(); // it imports the race step, so a failed boot load failed it too (0325)
+    const n = document.getElementById('bootNote');
+    if (n && n.dataset.race) { n.style.display = 'none'; delete n.dataset.race; } // the 0325 note, now spent
     return (raceStep = Object.assign({}, m, flow));
   }, (e) => { raceStepLoad = null; throw e; });
   return raceStepLoad;
@@ -73,7 +76,8 @@ function loadRaceStep() {
 loadRaceStep().catch(() => {});
 // Endless hazards, fuel, NOS heat, the Patrol and checkpoints (0186): a lazy chunk after the race
 // step; the race step calls it through RS.hz once it is in.
-setTimeout(() => { import('./hazard-run.js').then((m) => { RS.hz = m; m.reset(); }, () => {}); }, 0);
+function loadHazards() { import('./hazard-run.js').then((m) => { if (!RS.hz) { RS.hz = m; m.reset(); } }, () => {}); }
+setTimeout(loadHazards, 0);
 // Race-time actions that main still triggers (keys, touch, co-pilot, the debug hook) run in the
 // race step; before it lands (no race can be on yet) they do nothing.
 const raceCall = (name) => (...args) => (raceStep ? raceStep[name](...args) : undefined);
@@ -96,7 +100,13 @@ function startNewRace(opts) {
     return raceStep.startNewRace(opts);
   }
   startWanted = opts;
-  startWait = startWait || loadRaceStep().then((m) => { startWait = null; return startWanted === NO_START ? null : m.startNewRace(startWanted); });
+  // A failed load (0325) clears the wait too, so the next tap loads again; index.html's RELOAD note
+  // says so (and hides once the race step is in, whichever start loads it).
+  startWait = startWait || loadRaceStep().then((m) => { startWait = null; return startWanted === NO_START ? null : m.startNewRace(startWanted); }, () => {
+    startWait = null;
+    const n = document.getElementById('bootNote');
+    if (n) { n.dataset.race = 1; n.firstElementChild.textContent = 'The race couldn’t load. Check your connection, then tap PLAY again.'; n.style.display = 'flex'; }
+  });
   return startWait;
 }
 
