@@ -77,3 +77,30 @@ test('a broken challenge link is ignored', async ({ page }) => {
   await expect(page.locator('#btnStartRace')).toBeVisible();
   await expect(page.locator('#challengeBanner')).toBeHidden();
 });
+
+test.describe('phone landscape with the browser toolbar showing (0324)', () => {
+  // 844x390 minus an ~80 px toolbar: the visible viewport a landscape phone really has.
+  test.use({ viewport: { width: 844, height: 310 } });
+
+  test('the share card image and its buttons fit the visible viewport', async ({ page }) => {
+    const problems = watchPage(page);
+    await page.addInitScript(() => { delete Navigator.prototype.share; delete Navigator.prototype.canShare; });
+    await finishFirst(page);
+    await page.locator('#btnShare').click();
+    await expect(page.locator('#shareSheet')).toBeVisible();
+    await page.locator('#shareSheetImg').evaluate((i) => (i.complete && i.naturalWidth ? null : new Promise((r) => { i.onload = r; })));
+    for (const sel of ['#shareSheetImg', '#btnShareCopy', '#btnShareSave']) {
+      const box = await page.locator(sel).boundingBox();
+      expect(box, sel).not.toBe(null);
+      expect(box.y, sel).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height, sel).toBeLessThanOrEqual(310);
+    }
+    // The shipped CSS caps it by the visible viewport. (The source keeps a 100vh fallback, but
+    // every browser in the build target has dvh, so the minifier drops it: no bare 100vh ships.)
+    const hrefs = await page.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.href));
+    const css = (await Promise.all(hrefs.map((h) => page.request.get(h).then((r) => r.text())))).join('\n');
+    expect(css).toContain('max-height:calc(100dvh - 110px)');
+    expect(css).not.toMatch(/[^.\d]100vh/);
+    expect(problems).toEqual([]);
+  });
+});

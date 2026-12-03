@@ -1,7 +1,7 @@
 ---
 id: 0324
 title: The landscape share card sizes to the visible viewport (dvh), not the browser's large one
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: player-feel
