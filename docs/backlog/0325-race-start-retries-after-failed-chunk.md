@@ -1,12 +1,12 @@
 ---
 id: 0325
 title: PLAY works again after the race chunk failed to download (a failed start no longer sticks)
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: tech-health
 created: 2026-12-03
-pr:
+pr: 355
 ---
 
 ## Why
