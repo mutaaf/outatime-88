@@ -96,7 +96,10 @@ function startNewRace(opts) {
     return raceStep.startNewRace(opts);
   }
   startWanted = opts;
-  startWait = startWait || loadRaceStep().then((m) => { startWait = null; return startWanted === NO_START ? null : m.startNewRace(startWanted); });
+  // A failed load (0325) clears the wait too, so the next tap loads again; index.html's RELOAD note says so.
+  const note = document.getElementById('bootNote');
+  startWait = startWait || loadRaceStep().then((m) => { startWait = null; note.style.display = 'none'; return startWanted === NO_START ? null : m.startNewRace(startWanted); },
+    (e) => { startWait = null; note.style.display = 'flex'; throw e; });
   return startWait;
 }
 
