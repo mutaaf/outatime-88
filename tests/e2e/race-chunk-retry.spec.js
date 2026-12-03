@@ -23,6 +23,7 @@ test('the race chunk fails to load, then PLAY works again once the network is ba
   // that reload is already spent (or offline.js never loaded): the failure reaches the start.
   await page.addInitScript(() => window.addEventListener('vite:preloadError', (e) => e.stopImmediatePropagation()));
   await bootedTitle(page);
+  await expect.poll(() => asked).toBeGreaterThan(0); // the boot prefetch asked (and failed)
   let loads = 0;
   page.on('load', () => { loads++; });
 
@@ -30,6 +31,7 @@ test('the race chunk fails to load, then PLAY works again once the network is ba
   const before = asked;
   await page.locator(PLAY).click();
   await expect(page.locator(NOTE)).toBeVisible();
+  await expect(page.locator(NOTE)).toContainText('tap PLAY again');
   await expect.poll(() => asked).toBeGreaterThan(before);
   expect(await page.evaluate(() => window.__OT.GameState.status)).toBe('TITLE');
   await expect(page.locator(PLAY)).toBeVisible();
@@ -40,8 +42,10 @@ test('the race chunk fails to load, then PLAY works again once the network is ba
   await racing(page);
   await expect(page.locator(NOTE)).toBeHidden();
   expect(loads).toBe(0); // no reload: the same page started the race
+  // Endless hazards (hazard-run imports the race step, so its boot load failed too) are in.
+  await page.waitForFunction(() => Boolean(window.__OT.hazard('BRIDGE')));
   // Only the aborted chunk requests may have logged; nothing else went wrong.
-  expect(problems.filter((p) => !/race-step|Failed to fetch dynamically imported module|Failed to load resource|net::ERR_FAILED/.test(p))).toEqual([]);
+  expect(problems.filter((p) => !/race-step|Failed to fetch dynamically imported module|net::ERR_FAILED/.test(p))).toEqual([]);
 });
 
 test('two quick taps during a slow load start exactly one race', async ({ page }) => {
