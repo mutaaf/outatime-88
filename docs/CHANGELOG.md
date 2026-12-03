@@ -254,3 +254,4 @@ One line per shipped change, newest last: `YYYY-MM-DD · #<ticket> · <player-fa
 2026-12-03 · 0324 · In phone landscape with the browser toolbar showing, the share card's picture and its COPY LINK and SAVE IMAGE buttons now fit on screen instead of running below the fold
 2026-12-03 · 0325 · If the race couldn't download (a dropped connection), the title now says so and tapping PLAY again starts the race once you're back online, no reload needed
 2026-12-03 · 0326 · Chrome and Edge no longer offer to translate the game, so names, the HUD and your initials stay exactly as written (the player guide can still be translated)
+2026-12-03 · 0327 · On phones, the browser's top bar now glows in the colour of the era you've warped into, and goes back to dark on the title screen
