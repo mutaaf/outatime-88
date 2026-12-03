@@ -25,9 +25,9 @@ describe('browsers do not auto-translate the game (ticket 0326)', () => {
     expect(src).not.toMatch(/notranslate/);
   });
 
-  it('the built pages keep the opt-out', () => {
-    for (const f of ['dist/outatime/index.html', 'dist/outatime/pad.html']) {
-      if (existsSync(f)) check(f);
-    }
+  // `npm test` runs before the build in the gate, so with no dist/ this shows as skipped, never as a pass.
+  const BUILT = ['dist/outatime/index.html', 'dist/outatime/pad.html'];
+  it.skipIf(!BUILT.every((f) => existsSync(f)))('the built pages keep the opt-out', () => {
+    BUILT.forEach(check);
   });
 });
