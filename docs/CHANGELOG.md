@@ -250,3 +250,4 @@ One line per shipped change, newest last: `YYYY-MM-DD · #<ticket> · <player-fa
 2026-12-02 · 0320 · Installed the game? Long-press its home-screen icon for one-tap DAILY CHALLENGE, ENDLESS HIGHWAY and THIS WEEK'S BOARD shortcuts; they open the right screen even offline, and never start a race without your tap
 2026-12-02 · 0321 · Menus now scroll with a neon cyan thumb on a clear track instead of a white system scrollbar, and the game's sliders and fields draw in their dark style
 2026-12-02 · 0322 · Typing your initials on a phone no longer autocorrects them into a word, and the keyboard's return key reads SEND; pasted save codes aren't autocorrected either
+2026-12-03 · 0323 · On a phone, a title button you tapped no longer stays glowing as if it were still selected; hover glows now show only with a mouse, and keyboard and pad focus still light up
