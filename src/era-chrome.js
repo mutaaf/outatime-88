@@ -4,8 +4,8 @@
 // title, the results and anything else it is the page's own #05050d. One attribute write per
 // change, never per frame; held through the warp flash so the bar changes after it, with no
 // animation (a single colour step, so reduced motion and the flash budget need nothing more).
-// Pure (tests/unit/era-chrome.test.js); the glue is src/era-chrome-run.js, its own tiny chunk
-// fetched by the lazy race-late chunk. Never part of main.
+// Pure (tests/unit/era-chrome.test.js); the glue is src/era-chrome-run.js, merged into the
+// restart-race chunk that the lazy race-late chunk fetches. Never part of main.
 
 export const DEFAULT_THEME = '#05050d'; // index.html's static value
 const RACING = new Set(['GRID', 'PLAYING', 'PAUSED', 'CONTINUE']);

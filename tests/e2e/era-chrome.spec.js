@@ -2,6 +2,8 @@
 // you warped into, and is the page's own #05050d again on the title. Change-only writes.
 import { test, expect } from '@playwright/test';
 import { APP, watchPage, nextFrames, racing } from './helpers.js';
+import { ERAS } from '../../src/data.js';
+import { ERA_PALETTES } from '../../src/era-palettes.js';
 
 const DEFAULT = '#05050d';
 
@@ -21,17 +23,14 @@ for (const vp of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
   test(`a warp tints the browser bar with the new era; the title puts it back (${vp.width}x${vp.height})`, async ({ page }) => {
     const problems = watchPage(page);
     await page.setViewportSize(vp);
-    // Count every write to the meta's content.
-    await page.addInitScript(() => {
-      window.__themeWrites = 0;
-      const set = Element.prototype.setAttribute;
-      Element.prototype.setAttribute = function (k, v) {
-        if (k === 'content' && this.getAttribute && this.getAttribute('name') === 'theme-color') window.__themeWrites++;
-        return set.call(this, k, v);
-      };
-    });
     await page.goto(`${APP}?debug`);
     await page.evaluate(() => window.__OT.ready());
+    // Count every write to the meta's content, however it is written (same-value writes too).
+    await page.evaluate(() => {
+      window.__themeWrites = 0;
+      new MutationObserver((l) => { window.__themeWrites += l.length; })
+        .observe(document.querySelector('meta[name="theme-color"]'), { attributes: true, attributeFilter: ['content'] });
+    });
     expect(await theme(page)).toBe(DEFAULT);
     await page.evaluate(() => window.__OT.startRace({ mode: 'ARCADE' }));
     await racing(page);
@@ -39,17 +38,17 @@ for (const vp of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
     await nextFrames(page, 3);
 
     // The era the race started in (2026 on the first campaign track): its horizon glow.
+    const horizon = (i) => ERA_PALETTES[ERAS[i].id].horizon;
     const start = await page.evaluate(() => window.__OT.GameState.eraIndex);
-    await expect.poll(() => theme(page)).not.toBe(DEFAULT);
+    await expect.poll(() => theme(page)).toBe(horizon(start));
     const first = await theme(page);
-    expect(first).toMatch(/^#[0-9a-f]{6}$/i);
 
     await warp(page);
-    expect(await page.evaluate(() => window.__OT.GameState.eraIndex)).not.toBe(start);
-    // Held through the warp flash, then the new era's colour.
+    const fx = await page.evaluate(() => ({ era: window.__OT.GameState.eraIndex, t: window.__OT.GameState.warpFxTimer, c: document.querySelector('meta[name="theme-color"]').getAttribute('content') }));
+    expect(fx.era).not.toBe(start);
+    if (fx.t > 0.1) expect(fx.c).toBe(first); // held through the warp flash…
     await expect.poll(() => page.evaluate(() => window.__OT.GameState.warpFxTimer)).toBeLessThanOrEqual(0);
-    await expect.poll(() => theme(page)).not.toBe(first);
-    expect(await theme(page)).toMatch(/^#[0-9a-f]{6}$/i);
+    await expect.poll(() => theme(page)).toBe(horizon(fx.era)); // …then the new era's colour
     const writes = await page.evaluate(() => window.__themeWrites);
     await nextFrames(page, 20);
     expect(await page.evaluate(() => window.__themeWrites)).toBe(writes); // change-only: no per-frame write

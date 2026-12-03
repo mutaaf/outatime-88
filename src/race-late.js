@@ -13,7 +13,7 @@ loadRadio(); // fetched with this chunk, long before a race passes its first 4 s
 let lap = null;
 import('./lap-split-run.js').then((m) => { lap = m; }, () => {}); // long before the first lap is done
 let chrome = null; // the browser bar takes the era colour (0327), its glue merged into the restart-race chunk
-import('./restart-race.js').then((m) => { m.initRestart(); chrome = m; }, () => {}); // the pause sheet's RESTART RACE (0292)
+import('./restart-race.js').then((m) => { chrome = m; m.initRestart(); }, () => {}); // the pause sheet's RESTART RACE (0292)
 let units = null;
 import('./units.js').then((m) => { units = m; }, () => {}); // MPH | KM/H (0293): GameState.kmh, the HUD caption
 let title = null;
