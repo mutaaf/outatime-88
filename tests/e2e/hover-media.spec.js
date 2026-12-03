@@ -29,10 +29,14 @@ test.describe('on a phone', () => {
     const resting = await badge(page, TAPPED);
 
     // SOUND toggles in place (no sheet covers it), so two taps leave everything as it was except
-    // the phone's sticky `:hover`, which stays on the icon until the next tap somewhere else.
+    // the phone's sticky `:hover`. Whether a synthetic tap leaves it stuck differs between Chromium
+    // builds, so a pointer is also parked on the icon: `:hover` then matches for certain, and on a
+    // device that can't hover it must not light anything.
     await page.locator(TAPPED).tap();
     await page.locator(TAPPED).tap();
-    expect(await page.evaluate((sel) => document.querySelector(sel).matches(':hover'), TAPPED)).toBe(true);
+    const box = await page.locator(TAPPED).boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await expect.poll(() => page.evaluate((sel) => document.querySelector(sel).matches(':hover'), TAPPED)).toBe(true);
     expect(await badge(page, TAPPED)).toEqual(resting);
     expect(problems).toEqual([]);
   });
