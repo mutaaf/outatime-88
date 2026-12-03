@@ -12,15 +12,17 @@ const loadRadio = () => import('./radio-run.js').then((m) => { radio = m; }, () 
 loadRadio(); // fetched with this chunk, long before a race passes its first 4 s
 let lap = null;
 import('./lap-split-run.js').then((m) => { lap = m; }, () => {}); // long before the first lap is done
-import('./restart-race.js').then((m) => m.initRestart(), () => {}); // the pause sheet's RESTART RACE (0292)
+let chrome = null; // the browser bar takes the era colour (0327), its glue merged into the restart-race chunk
+import('./restart-race.js').then((m) => { chrome = m; m.initRestart(); }, () => {}); // the pause sheet's RESTART RACE (0292)
 let units = null;
 import('./units.js').then((m) => { units = m; }, () => {}); // MPH | KM/H (0293): GameState.kmh, the HUD caption
 let title = null;
 import('./tab-title.js').then((m) => { title = m.createTabTitle(document); }, () => {}); // ⏸ PAUSED in the tab (0309)
-/** Once per frame from main's loop (race-step padPause): the pad START pause (0271), the radio, lap splits, units, the tab title. */
+/** Once per frame from main's loop (race-step padPause): the pad START pause (0271), the radio, lap splits, units, the tab title, the era bar colour. */
 export function frame(G, I) {
   padFrame(G, I);
   if (title) title.frame(G);
+  if (chrome) chrome.eraFrame(G);
   if (units) units.unitsFrame();
   if (lap) lap.lapFrame();
   if (radio) radio.radioFrame();

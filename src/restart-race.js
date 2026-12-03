@@ -9,6 +9,7 @@ import { RACE_DEPS, RS } from './main.js';
 import { RF, resumeHold } from './race-step.js';
 import { restartOpts } from './restart-opts.js';
 import { initNowPlaying } from './now-playing.js'; // the sheet's ♪ track line (0318), merged into this chunk
+export { eraFrame } from './era-chrome-run.js'; // the era-coloured browser bar (0327), merged into this chunk: race-late has no room for another import()
 
 // On the TV (0175) the paired phone is the pad and has its own menu.
 const onTv = () => document.body.classList.contains('tv-screen');

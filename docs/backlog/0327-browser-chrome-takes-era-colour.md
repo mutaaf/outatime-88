@@ -1,12 +1,12 @@
 ---
 id: 0327
 title: The phone's browser bar takes the colour of the era you warped into
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: player-feel
 created: 2026-12-03
-pr:
+pr: 357
 ---
 
 ## Why
@@ -28,12 +28,12 @@ change per warp with no animation, so no extra gating beyond not firing during t
 flash frames (set it after the flash).
 
 ## Acceptance criteria
-- [ ] After a warp to an era, `meta[name=theme-color]` content equals that era's chosen
+- [x] After a warp to an era, `meta[name=theme-color]` content equals that era's chosen
       palette colour; going back to the title restores `#05050d`
-- [ ] Colours come from `ERA_PALETTES` (no second palette table) and every era resolves
-- [ ] The meta is written only when the value changes (no per-frame DOM write)
-- [ ] Startup JS budget unchanged (the module is a lazy chunk; `budget.spec.js` green)
-- [ ] No console errors at 390x844 and 1280x720
+- [x] Colours come from `ERA_PALETTES` (no second palette table) and every era resolves
+- [x] The meta is written only when the value changes (no per-frame DOM write)
+- [x] Startup JS budget unchanged (the module is a lazy chunk; `budget.spec.js` green)
+- [x] No console errors at 390x844 and 1280x720
 
 ## Test plan
 Unit test for the era -> colour pure function (every era id maps to a valid `#rrggbb`,
