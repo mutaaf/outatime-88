@@ -8,12 +8,16 @@ import { join } from 'node:path';
 const cssFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
   e.isDirectory() ? cssFiles(join(dir, e.name)) : e.name.endsWith('.css') ? [join(dir, e.name)] : []);
 
+const jsFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+  e.isDirectory() ? jsFiles(join(dir, e.name)) : e.name.endsWith('.js') ? [join(dir, e.name)] : []);
+const HTML = ['index.html', 'pad.html', 'guide/index.html'];
+
 /** Declarations using `100vh` that are not followed by the same property using `100dvh`. */
 function bareFullVh(css) {
   const decls = css.replace(/\/\*[\s\S]*?\*\//g, '').split(/[;{}]/).map((d) => d.trim()).filter((d) => d.includes(':'));
   const bad = [];
   decls.forEach((d, i) => {
-    if (!/(^|[^\w.])100vh\b/.test(d)) return;
+    if (!/(^|[\s(,:])100vh\b/.test(d)) return;
     const prop = d.slice(0, d.indexOf(':')).trim();
     const next = decls[i + 1] || '';
     const ok = next.slice(0, next.indexOf(':')).trim() === prop && /\b100dvh\b/.test(next)
@@ -29,12 +33,25 @@ describe('full-height sizes follow the visible viewport (0324)', () => {
     expect(bareFullVh('.a { max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px); }')).toEqual([]);
     expect(bareFullVh('.a { height: 100vh; max-height: 100dvh; }')).toEqual(['height: 100vh']);
     expect(bareFullVh('.a { height: 100dvh; } .b { height: 58vh; }')).toEqual([]);
+    expect(bareFullVh('.a { transform: translateY(-100vh); }')).toEqual([]);
   });
 
   it('no stylesheet in src has a 100vh without its dvh twin right after it', () => {
-    const files = [...cssFiles('src'), 'index.html'];
-    const found = files.flatMap((f) => bareFullVh(readFileSync(f, 'utf8')).map((d) => `${f}: ${d}`));
+    const found = cssFiles('src').flatMap((f) => bareFullVh(readFileSync(f, 'utf8')).map((d) => `${f}: ${d}`));
+    // Inline CSS in the three pages: <style> blocks and style="" attributes.
+    for (const f of HTML) {
+      const html = readFileSync(f, 'utf8');
+      const inline = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g), ...html.matchAll(/style="([^"]*)"/g)].map((m) => `x{${m[1]}}`);
+      found.push(...inline.flatMap((css) => bareFullVh(css).map((d) => `${f}: ${d}`)));
+    }
     expect(found).toEqual([]);
+  });
+
+  it('no Tailwind screen-height class or 100vh string in markup or scripts', () => {
+    // Tailwind's h-screen / min-h-screen / max-h-screen and h-[100vh] compile to a bare 100vh.
+    const files = [...HTML, ...jsFiles('src')];
+    const bad = files.filter((f) => /\b(min-|max-)?h-screen\b|\[100vh\]|['"`]100vh/.test(readFileSync(f, 'utf8')));
+    expect(bad).toEqual([]);
   });
 
   it('the landscape share card image is capped by the visible viewport', () => {

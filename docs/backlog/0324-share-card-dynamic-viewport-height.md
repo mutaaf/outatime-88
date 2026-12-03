@@ -24,10 +24,10 @@ fallback for browsers without `dvh`. Check the other full-height shells
 viewport; change only where a `vh` is used. CSS only.
 
 ## Acceptance criteria
-- [ ] At 844x390 landscape with a simulated 80 px browser toolbar (viewport 844x310), the share
+- [x] At 844x390 landscape with a simulated 80 px browser toolbar (viewport 844x310), the share
       image's bottom and the share buttons are fully inside the visible viewport
-- [ ] At 390x844 portrait and 1280x720 the share card is pixel-identical to before
-- [ ] The `100vh` fallback line is present before the `dvh` one
+- [x] At 390x844 portrait and 1280x720 the share card is pixel-identical to before (by construction: the change is inside the `max-height: 520px` landscape block; screenshots checked)
+- [x] The `100vh` fallback line is present before the `dvh` one
 
 ## Test plan
 Add an assertion to the existing share spec (or a tiny new one): open the share card at

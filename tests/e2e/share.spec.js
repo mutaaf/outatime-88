@@ -88,7 +88,9 @@ test.describe('phone landscape with the browser toolbar showing (0324)', () => {
     await finishFirst(page);
     await page.locator('#btnShare').click();
     await expect(page.locator('#shareSheet')).toBeVisible();
-    await page.locator('#shareSheetImg').evaluate((i) => (i.complete && i.naturalWidth ? null : new Promise((r) => { i.onload = r; })));
+    await page.waitForFunction(() => { const i = document.getElementById('shareSheetImg'); return i.complete && i.naturalWidth > 0; }, null, { timeout: 8000 });
+    // Headless Chromium has no toolbar, so 100vh equals 100dvh here: these boxes guard the
+    // short-landscape layout; the dvh unit itself is proved below and in viewport-units.test.js.
     for (const sel of ['#shareSheetImg', '#btnShareCopy', '#btnShareSave']) {
       const box = await page.locator(sel).boundingBox();
       expect(box, sel).not.toBe(null);
