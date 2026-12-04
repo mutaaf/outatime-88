@@ -256,3 +256,4 @@ One line per shipped change, newest last: `YYYY-MM-DD · #<ticket> · <player-fa
 2026-12-03 · 0326 · Chrome and Edge no longer offer to translate the game, so names, the HUD and your initials stay exactly as written (the player guide can still be translated)
 2026-12-03 · 0327 · On phones, the browser's top bar now glows in the colour of the era you've warped into, and goes back to dark on the title screen
 2026-12-04 · 0328 · On iPhone, the ringer/silent switch no longer silences the game: music and engine play whenever the game's sound is on, and a muted game leaves your own music alone
+2026-12-04 · 0329 · Pausing a race now says PAUSED at the top of the sheet (and to screen readers), so an accidental tap on pause no longer looks like the car shop; the Garage from the title still says THE GARAGE
