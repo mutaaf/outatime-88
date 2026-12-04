@@ -10,7 +10,7 @@ import './home.css';
 import { HOME_IDLE_MS, PITCH, homeHooks, isFirstVisit, noteNewsSeen } from './home-hooks.js';
 import { ROSTER, ROAD_CFG } from './data.js';
 import { frameTitle } from './title-frame.js';
-import { InputState, setLastInput } from './input.js';
+import { InputState, setLastInput, readPads } from './input.js';
 import { scopeFocus, menuOpen, inTopMenu, tabNavigating, topMenu, tabbables, nextTab, visible } from './focus-scope.js';
 import { createNav, resetNav, readNav, padMenuStep } from './pad-nav.js';
 
@@ -211,7 +211,7 @@ export function createHome(h) {
     const onResults = shown('gameOverModal') && S.status === 'GAMEOVER';
     const onTitle = S.status === 'TITLE' && !title.classList.contains('hidden');
     if ((!onResults && !onTitle) || blocking() || !navigator.getGamepads) { padPrev = null; return; }
-    const pads = navigator.getGamepads();
+    const pads = readPads(); // never throws: a blocked API was an error every frame (0331)
     let a = false, b = false, y = false;
     for (const p of pads) {
       if (!p) continue;
@@ -255,9 +255,7 @@ export function createHome(h) {
     const menu = over || (S.status !== 'PLAYING' && navigator.getGamepads ? topMenu() : null);
     if (!menu) { resetNav(nav); if (marked) mark(null); return false; }
     if (InputState.padCapture) { resetNav(nav); return true; } // Settings is waiting for a pad button (0298)
-    let pads = null;
-    try { pads = navigator.getGamepads(); } catch { /* blocked */ }
-    const act = padMenuStep(readNav(pads, InputState.padPreview), dt, nav);
+    const act = padMenuStep(readNav(readPads(), InputState.padPreview), dt, nav);
     if (!act) return true;
     const a = document.activeElement;
     const inside = !!a && a !== menu && menu.contains(a);
