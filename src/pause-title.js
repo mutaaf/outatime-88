@@ -1,8 +1,9 @@
 // The pause sheet says PAUSED (0329). The sheet that opens over a paused race is #garageModal, so
 // without this it read THE GARAGE and a player who tapped pause by accident saw a car shop. Over a
 // paused solo race the heading reads PAUSED and the dialog is named "Paused"; anywhere else (the
-// title, Events, the results) it is THE GARAGE again. This glue merges into the restart-race chunk
-// (it imports it statically), so main and the race step carry nothing for it. Change-driven only:
+// title, Events, the results) it is THE GARAGE again. It merges into the garage-ui chunk, which
+// main's openGarageModal awaits before it shows the sheet, so even the first pause of a session
+// reads PAUSED; main and the race step carry nothing for it. Change-driven only:
 // one MutationObserver on the sheet's class, no per-frame work.
 
 const PAUSED = { text: 'PAUSED', label: 'Paused' };

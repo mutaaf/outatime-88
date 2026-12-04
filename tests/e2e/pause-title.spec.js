@@ -1,7 +1,7 @@
 // Ticket 0329: the sheet that opens over a paused race is headed PAUSED (and is named "Paused" for
 // screen readers); opened from the title it is still THE GARAGE. Restored on close.
 import { test, expect } from '@playwright/test';
-import { APP, watchPage, racing, nextFrames } from './helpers.js';
+import { APP, watchPage, racing } from './helpers.js';
 
 const HEAD = '#garageTitle';
 
@@ -19,10 +19,7 @@ for (const vp of [{ width: 1280, height: 720 }, { width: 390, height: 844 }, { w
     await page.evaluate(() => window.__OT.ready());
     await page.evaluate(() => window.__OT.startRace({ mode: 'ARCADE' }));
     await racing(page);
-    // The heading's glue rides the race-late chunk's restart-race import.
-    await page.waitForFunction(() => performance.getEntriesByType('resource').some((e) => /\/restart-race-[^/]*\.js/.test(e.name)));
-    await nextFrames(page, 3);
-
+    // No waiting for late chunks: the very first pause of the session already reads PAUSED.
     await pause(page);
     const dialog = page.locator('#garageModal');
     await expect(page.locator(HEAD)).toHaveText('PAUSED');
@@ -54,3 +51,15 @@ for (const vp of [{ width: 1280, height: 720 }, { width: 390, height: 844 }, { w
     expect(problems).toEqual([]);
   });
 }
+
+test('the first pause reads PAUSED even before the late race chunks arrive', async ({ page }) => {
+  // Hold back the restart-race chunk (race-late's last import): the heading must not depend on it.
+  await page.route(/\/restart-race-[^/]*\.js/, () => {});
+  await page.goto(`${APP}?debug`);
+  await page.evaluate(() => window.__OT.ready());
+  await page.evaluate(() => window.__OT.startRace({ mode: 'ARCADE' }));
+  await racing(page);
+  await pause(page);
+  await expect(page.locator(HEAD)).toHaveText('PAUSED');
+  await expect(page.locator('#garageModal')).toHaveAccessibleName(/^paused$/i);
+});

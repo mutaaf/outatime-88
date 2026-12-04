@@ -220,7 +220,7 @@ src/restart-opts.js RESTART RACE (0292), pure: restartOpts(G, tv) = the startNew
                       chunk fetched by race-late: shows #btnRestartRace (static markup) on the pause sheet, re-arms the raced ghost
                       (RS.lastGhost, set by race-flow) and calls RF.startNewRace; nothing of the abandoned attempt is recorded
 src/pause-title.js  Pause sheet heading (0329): sheetTitle(G, open) = PAUSED/"Paused" over a paused solo race, else THE GARAGE/"Garage";
-                      initPauseTitle sets #garageTitle and #garageModal's aria-label on each sheet class change. Merged into restart-race
+                      initPauseTitle sets #garageTitle and #garageModal's aria-label on each sheet class change. Merged into garage-ui
 src/units.js        Speed units (0293): Settings → Units MPH | KM/H (settings.units; unset = the device language), display only.
                       Its own lazy chunk fetched by race-late (unitsFrame once a frame sets GameState.kmh, the HUD
                       caption and the meter's aria-valuetext) and read by the panel; race-flow passes hudView.spd, results/warp read kmh
