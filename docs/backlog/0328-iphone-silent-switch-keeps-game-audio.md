@@ -1,12 +1,12 @@
 ---
 id: 0328
 title: On iPhone the ringer switch no longer silences the game's music and engine
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: player-feel
 created: 2026-12-04
-pr:
+pr: 359
 ---
 
 ## Why
