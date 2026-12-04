@@ -62,7 +62,7 @@ test('PACE 60% survives a reload, slows a solo race and shows the chip; the dail
   await page.evaluate(() => window.__OT.startRace());
   await racing(page);
   await expect(page.locator('#hudPace')).toBeVisible();
-  await expect(page.locator('#hudPace')).toHaveText('60%');
+  await expect(page.locator('#hudPace')).toHaveText('Pace 60%');
   const rate = await clockRate(page);
   expect(rate).toBeGreaterThan(0);
   expect(rate).toBeLessThan(0.66);
@@ -80,12 +80,12 @@ test('PACE 60% survives a reload, slows a solo race and shows the chip; the dail
 test('a run below 100% says PRACTICE PACE and posts nothing; 100% and the daily still post', async ({ page }) => {
   const problems = watchPage(page);
   const posts = await mockApi(page);
-  await seed(page, { initials: 'CLD', settings: { pace: '80' } });
+  await seed(page, { settings: { pace: '80' } }); // no initials yet: a 100% run would ask for them
   await page.goto(`${APP}?debug`);
 
   await page.evaluate(() => window.__OT.startRace({ mode: 'ARCADE' }));
   await racing(page);
-  await expect(page.locator('#hudPace')).toHaveText('80%');
+  await expect(page.locator('#hudPace')).toHaveText('Pace 80%');
   await page.evaluate(() => { window.__OT.GameState.score = 4321; window.__OT.finishRun(); });
   await expect(page.locator('#endRankText')).toHaveText('PRACTICE PACE — NOT POSTED');
   await expect(page.locator('#initialsForm')).toBeHidden();
@@ -96,6 +96,9 @@ test('a run below 100% says PRACTICE PACE and posts nothing; 100% and the daily 
   await expect.poll(() => page.evaluate(() => Boolean(window.__OT.GameState.daily))).toBe(true);
   await racing(page);
   await page.evaluate(() => { window.__OT.GameState.score = 2222; window.__OT.finishRun(); });
+  await expect(page.locator('#initialsForm')).toBeVisible(); // the form a practice run never offered
+  await page.locator('#initialsInput').fill('cld');
+  await page.locator('#btnSubmitScore').click();
   await expect(page.locator('#endRankText')).toContainText('ALL-TIME');
   expect(posts).toHaveLength(1);
   expect(posts[0]).toMatchObject({ score: 2222, mode: 'DAILY' });
@@ -114,18 +117,20 @@ test('a run below 100% says PRACTICE PACE and posts nothing; 100% and the daily 
   expect(problems).toEqual([]);
 });
 
-for (const vp of [{ width: 390, height: 844, touch: true }, { width: 1280, height: 720, touch: false }]) {
-  test.describe(`${vp.width}x${vp.height}`, () => {
+// The ticket's two sizes, plus the tight ones: 320 portrait, 568x320 landscape and LARGE HUD at 390.
+for (const vp of [{ width: 390, height: 844, touch: true }, { width: 1280, height: 720, touch: false }, { width: 320, height: 568, touch: true },
+  { width: 568, height: 320, touch: true }, { width: 390, height: 844, touch: true, hud: 'large' }]) {
+  test.describe(`${vp.width}x${vp.height}${vp.hud ? ` ${vp.hud} HUD` : ''}`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height }, hasTouch: vp.touch, isMobile: vp.touch });
 
     test('the pace chip sits in the time block, readable, clear of every other HUD panel', async ({ page }) => {
       const problems = watchPage(page);
-      await seed(page, { settings: { pace: '80' } });
+      await seed(page, { settings: { pace: '80', hud: vp.hud || 'normal' } });
       await page.goto(`${APP}?debug`);
       await page.evaluate(() => window.__OT.startRace({ mode: 'ARCADE' }));
       await racing(page);
       const chip = page.locator('#hudPace');
-      await expect(chip).toHaveText('80%');
+      await expect(chip).toHaveText('Pace 80%'); // "Pace" is for screen readers only
       const geo = await page.evaluate((panels) => {
         const el = document.getElementById('hudPace');
         const r = el.getBoundingClientRect();
@@ -138,6 +143,8 @@ for (const vp of [{ width: 390, height: 844, touch: true }, { width: 1280, heigh
           onScreen: r.left >= 0 && r.right <= innerWidth && r.width > 0,
           overlaps: panels.filter((p) => p !== '#hudTimes' && document.querySelector(p).getClientRects().length && hit(r, box(p))),
           overlapsTime: hit(r, box('#hudTime')),
+          // The chip widens the time block: the block itself must stay clear of its neighbours too.
+          blockOverlaps: panels.filter((p) => p !== '#hudTimes' && document.querySelector(p).getClientRects().length && hit(t, box(p))),
         };
       }, HUD_PANELS);
       expect(geo.size).toBeGreaterThanOrEqual(10);
@@ -145,6 +152,7 @@ for (const vp of [{ width: 390, height: 844, touch: true }, { width: 1280, heigh
       expect(geo.onScreen).toBe(true);
       expect(geo.overlaps).toEqual([]);
       expect(geo.overlapsTime).toBe(false);
+      expect(geo.blockOverlaps).toEqual([]);
       expect(problems).toEqual([]);
     });
   });

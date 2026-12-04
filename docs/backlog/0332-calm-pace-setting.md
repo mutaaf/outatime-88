@@ -33,6 +33,9 @@ the results card says "PRACTICE PACE — NOT POSTED" and does not post to the le
 medals are saved as normal. The HUD shows a small "80%" chip beside the timer while it is on.
 Keep `main.js` to the one-line scale and the chip's hook; put the rest in a lazy module.
 
+Shipped note: the practice skip lives in main's run getter (`postableRun`), not in `src/results-ui.js`,
+which had ~34 B of its 6 kB budget left. The 3D view's effects still animate on wall-clock time.
+
 ## Acceptance criteria
 - [ ] Default is 100 and a fresh save changes nothing; an old save without the key loads
 - [ ] At 60%, the same fixed seed and the same input script cover the same distance in about 1/0.6 of the wall time (unit test on the scaled clock) and reach identical sim state per step

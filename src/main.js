@@ -1523,7 +1523,7 @@ function frame(timestamp) {
   if (playing !== raceOn) document.body.classList.toggle('race-on', raceOn = playing);
   // PACE (0332): a solo race can run at 80% or 60% of real time; any stepped frame below 100 makes the run practice.
   const pace = playing ? paceFor(SaveStore.data.settings, GameState, TV_MODE) : 1;
-  if (pace !== paceShown && paceChip) { paceShown = pace; paceChip.textContent = `${pace * 100}%`; paceChip.hidden = pace === 1; }
+  if (pace !== paceShown && paceChip) { paceShown = pace; paceChip.lastChild.textContent = `${pace * 100}%`; paceChip.hidden = pace === 1; }
   if (stepping) {
     if (pace < 1 && RS.currentRun) RS.currentRun.practice = true;
     const steps = simClock.advance(frameSeconds * pace);

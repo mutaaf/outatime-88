@@ -310,6 +310,8 @@ export function createResultsUI({ run, raceGhostOf, coarsePointer }) {
     const card = $('endRankCard');
     if (card) card.textContent = '';
     form.classList.add('hidden');
+    // run.get() stays after the rank line is cleared: for a practice-pace run (0332) main's getter writes
+    // PRACTICE PACE — NOT POSTED there and returns null.
     const current = run.get();
     if (!current || current.score <= 0) { run.set(null); return; }
     const saved = normalizeInitials(SaveStore.data.initials);

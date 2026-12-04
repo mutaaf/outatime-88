@@ -461,6 +461,7 @@ body.input-pad .steer-hint .hint-pad { display: inline; }
 .hud-clock { font-size: calc(clamp(11px, 2vmin, 20px) * var(--hk)); font-weight: 800; color: #fcd34d; }
 .hud-clock.hidden { display: none; }
 /* PACE chip (0332): shown beside the race time while a solo race runs below 100%. No `display` here, so [hidden] hides it. */
+.hud-pace b { font-weight: inherit; }
 .hud-pace { font-size: calc(clamp(10px, 1.7vmin, 16px) * var(--hk)); font-weight: 800; color: #a5f3fc; letter-spacing: 0.04em; }
 .gap { flex: none; min-width: 0; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 8px; border-radius: 9999px;
   font-size: calc(clamp(10px, 1.7vmin, 17px) * var(--hk)); font-weight: 800; background: rgba(2, 6, 23, 0.8); }
