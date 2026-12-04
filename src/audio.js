@@ -63,6 +63,7 @@ export const SoundEngine = {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) {
+        this.session(); // before the context exists, so its first sound already plays in it
         const ctx = new AudioCtx();
         this.ctx = ctx;
         this.masterGain = ctx.createGain();
@@ -107,8 +108,18 @@ export const SoundEngine = {
    *  resumes it: its own statechange calls this, so a suspend anywhere else is undone at once. */
   wake(away = this.away) {
     const c = this.ctx, s = c?.state;
+    if (c) this.session(); // mute, un-mute and the way back from an interruption all pass here
     if ((this.away = away) || this.muted || document.hidden) { if (s === 'running') c.suspend().catch(() => {}); }
     else if (s === 'suspended' || s === 'interrupted') c.resume().catch(() => {});
+  },
+  /** The iPhone ringer switch mutes Safari's default 'ambient' audio session; 'playback' (iOS 17+)
+   *  ignores it, so a ringer-off phone still hears the game. Sound OFF hands it back ('auto') so a
+   *  muted game never takes the focus from the player's own music (0328). Writes only on a change. */
+  session() {
+    try {
+      const a = navigator.audioSession, t = this.muted ? 'auto' : 'playback';
+      if (a && a.type !== t) a.type = t;
+    } catch (e) { /* no AudioSession here: nothing to do */ }
   },
   setMuted(muteVal) {
     this.muted = Boolean(muteVal);

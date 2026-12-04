@@ -212,3 +212,86 @@ describe('sound wakes after an interruption (ticket 0212)', () => {
     expect(ctx.state).toBe('running');
   });
 });
+
+describe('the iPhone ringer switch does not silence the game (ticket 0328)', () => {
+  let on, session;
+  const fire = (type) => (on[type] || []).forEach((f) => f({ type }));
+  beforeEach(() => {
+    on = {};
+    const listen = (type, f) => { (on[type] ||= []).push(f); };
+    vi.stubGlobal('document', { hidden: false, addEventListener: listen });
+    session = { type: 'auto', set: [] };
+    // Record every assignment, like Safari's AudioSession (iOS 17+), and read back what was set.
+    const audioSession = {
+      get type() { return session.type; },
+      set type(v) { session.set.push(v); session.type = v; },
+    };
+    vi.stubGlobal('navigator', { audioSession });
+    vi.stubGlobal('window', {
+      AudioContext: class extends FakeAudioContext {
+        constructor() { super(); created.push(this); session.atCreate = session.type; }
+        resume() { return this.move('running'); }
+        suspend() { return this.move('suspended'); }
+        move(to) { if (this.state !== to) { this.state = to; this.onstatechange?.(); } return Promise.resolve(); }
+      },
+      setInterval: () => 1, clearInterval: () => {}, addEventListener: listen,
+    });
+  });
+  const flush = () => new Promise((r) => setTimeout(r, 0));
+
+  it('the first unlock asks for the playback session, before the context exists', async () => {
+    const { SoundEngine } = await import('../../src/audio.js');
+    SoundEngine.wake(); // the title before any gesture: no context, nothing claimed
+    expect(session.set).toEqual([]);
+    SoundEngine.init();
+    expect(session.atCreate).toBe('playback');
+    expect(session.type).toBe('playback');
+  });
+
+  it('sound OFF gives the audio focus back (auto); sound ON takes playback again', async () => {
+    const { SoundEngine } = await import('../../src/audio.js');
+    SoundEngine.init();
+    SoundEngine.setMuted(true);
+    expect(session.type).toBe('auto');
+    SoundEngine.setMuted(false);
+    expect(session.type).toBe('playback');
+    SoundEngine.setVolume(0); // the volume slider at zero mutes too
+    expect(session.type).toBe('auto');
+    SoundEngine.setVolume(0.5);
+    expect(session.type).toBe('playback');
+  });
+
+  it('a player who starts muted never claims playback', async () => {
+    const { SoundEngine } = await import('../../src/audio.js');
+    SoundEngine.setMuted(true); // the saved choice, applied before the first gesture
+    expect(session.set).toEqual([]); // no context yet: nothing claimed
+    SoundEngine.init();
+    fire('pointerup');
+    expect(session.set).not.toContain('playback');
+  });
+
+  it('is re-applied when the context comes back from an interruption (0212)', async () => {
+    const { SoundEngine } = await import('../../src/audio.js');
+    SoundEngine.init();
+    const ctx = created[0];
+    session.type = 'auto'; // defensive: whatever moved it, the way back sets it again
+    ctx.state = 'interrupted';
+    fire('pointerup');
+    await flush();
+    expect(ctx.state).toBe('running');
+    expect(session.type).toBe('playback');
+  });
+
+  it('only writes when the type changes, and a throwing or missing API is harmless', async () => {
+    const { SoundEngine } = await import('../../src/audio.js');
+    SoundEngine.init();
+    for (let i = 0; i < 5; i++) fire('pointerup');
+    expect(session.set).toEqual(['playback']);
+    vi.stubGlobal('navigator', { get audioSession() { throw new Error('nope'); } });
+    expect(() => { SoundEngine.setMuted(true); SoundEngine.setMuted(false); }).not.toThrow();
+    vi.stubGlobal('navigator', { audioSession: { get type() { return 'auto'; }, set type(v) { throw new Error('NotAllowed'); } } });
+    expect(() => fire('pointerup')).not.toThrow();
+    vi.stubGlobal('navigator', {});
+    expect(() => { SoundEngine.setMuted(true); fire('keydown'); SoundEngine.setMuted(false); }).not.toThrow();
+  });
+});
