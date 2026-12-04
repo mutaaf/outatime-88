@@ -274,7 +274,7 @@ describe('the iPhone ringer switch does not silence the game (ticket 0328)', () 
     const { SoundEngine } = await import('../../src/audio.js');
     SoundEngine.init();
     const ctx = created[0];
-    session.type = 'auto'; // iOS reset the session during a call
+    session.type = 'auto'; // defensive: whatever moved it, the way back sets it again
     ctx.state = 'interrupted';
     fire('pointerup');
     await flush();
