@@ -1,12 +1,12 @@
 ---
 id: 0330
 title: Events: the "SELECT WORLD TOUR TRACK" heading stops wrapping into two crushed columns on phones
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: player-feel
 created: 2026-12-04
-pr:
+pr: 361
 ---
 
 ## Why
@@ -25,10 +25,10 @@ minimum text size (0267/0268 floor) and keep the colours. `index.html` and, if n
 the Tailwind-style class list only; no JS.
 
 ## Acceptance criteria
-- [ ] At 320x568 and 360x640 the two labels never share a line and never wrap mid-phrase into more than one line each
-- [ ] At 1280x720 the row still reads as one tidy line
-- [ ] Text stays at or above the 10px floor and meets 4.5:1 contrast on the panel
-- [ ] The existing menu overlap/size audits stay green
+- [x] At 320x568 and 360x640 the two labels never share a line and never wrap mid-phrase into more than one line each
+- [x] At 1280x720 the row still reads as one tidy line
+- [x] Text stays at or above the 10px floor and meets 4.5:1 contrast on the panel
+- [x] The existing menu overlap/size audits stay green
 
 ## Test plan
 Extend the menus layout spec (or `touch-layouts.spec.js`): open Events at 320x568 and

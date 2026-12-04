@@ -505,9 +505,9 @@
 
       <!-- World Tour Levels / Campaign Selector -->
       <div class="my-2.5">
-        <div class="flex items-center justify-between mb-1">
-          <span class="text-[10px] font-arcade font-bold text-orange-400 uppercase tracking-wider">🌍 SELECT WORLD TOUR TRACK</span>
-          <span class="text-[10px] font-arcade text-cyan-300">PROGRESSIVE WAVE DIFFICULTY (WAVE 1 ➔ ∞)</span>
+        <div class="flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2 mb-1">
+          <span id="trackHeading" class="text-[10px] font-arcade font-bold text-orange-400 uppercase tracking-wider">🌍 SELECT WORLD TOUR TRACK</span>
+          <span id="trackNote" class="text-[10px] font-arcade text-cyan-300">TRACKS GET HARDER EACH WAVE</span>
         </div>
         <div id="levelSelectGrid" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
           <!-- Populated dynamically by JS -->
