@@ -50,6 +50,7 @@ import { dailySpec, mulberry32, utcDay } from './daily.js';
 // Missions themselves are race-only (race chunks import src/missions.js, 0306); the title only needs its line.
 import { recordMissions, titleMissionLine } from './mission-day.js';
 import { createOnboarding, isNewPlayer } from './onboarding.js';
+import { paceFor } from './calm-pace.js';
 import { initSettings, toggleTilt, recenterTilt, currentDifficulty, refreshSettingsPanel, settingsOpen, openSettings, registerControlsEditor } from './settings-ui.js';
 import { carParams, isOwned, unlockProgress, recordRace, ensureGarage, CAR_SPECS } from './cars.js';
 import { LIVE } from './worker/live-rules.js';
@@ -704,7 +705,7 @@ function closeEventsPanel() {
 // Traffic draws from this; a daily run swaps in a date-seeded RNG so everyone meets the
 // same rivals. Visual FX keep Math.random (they don't change the race).
 RS.trafficRand = Math.random;
-RS.currentRun = null; // { tokenPromise, t0, mode, level }
+RS.currentRun = null; // { tokenPromise, t0, mode, level, practice (0332) }
 
 export function todaysDaily() { return dailySpec(utcDay(Date.now())); }
 
@@ -714,9 +715,18 @@ let resultsUi = null;
 let resultsLoading = null;
 function loadResultsUi() {
   if (!resultsLoading) resultsLoading = import('./results-ui.js').then(({ createResultsUI }) => (resultsUi = createResultsUI({
-    run: { get: () => RS.currentRun, set: (r) => { RS.currentRun = r; } }, raceGhostOf, coarsePointer,
+    run: { get: postableRun, set: (r) => { RS.currentRun = r; } }, raceGhostOf, coarsePointer,
   }))).catch((e) => { resultsLoading = null; throw e; }); // a failed fetch is retried next time
   return resultsLoading;
+}
+/** The run the results card may post. A practice-pace run (0332: any step below 100%) posts nothing and
+ *  the card says why; results-ui reads the run only after it clears that line (and is at its budget). */
+function postableRun() {
+  const r = RS.currentRun;
+  if (!r || !r.practice) return r;
+  const el = document.getElementById('endRankText');
+  if (el) el.textContent = 'PRACTICE PACE — NOT POSTED';
+  return null;
 }
 /** Runs fn with the results UI: now if it has loaded, else as soon as it lands (offline: fallback). */
 export function withResults(fn, fallback) {
@@ -1477,6 +1487,8 @@ function renderBlended(alpha, frameDt) {
 }
 
 const garageModalEl = document.getElementById('garageModal');
+const paceChip = document.getElementById('hudPace'); // the HUD's "80%" chip beside the race time (0332)
+let paceShown = 1;
 const TV_MODE = /[?&](screen=tv|tv)(&|=?$|=&)/.test(location.search); // ticket 0175
 
 // A throw in one frame costs that frame, not the session (0313): the next frame is booked first.
@@ -1509,8 +1521,12 @@ function frame(timestamp) {
   if (gfx) { if (playing && !held) gfx.sample(frameSeconds * 1000); else gfx.hold(); }
   const stepping = playing && !held;
   if (playing !== raceOn) document.body.classList.toggle('race-on', raceOn = playing);
+  // PACE (0332): a solo race can run at 80% or 60% of real time; any stepped frame below 100 makes the run practice.
+  const pace = playing ? paceFor(SaveStore.data.settings, GameState, TV_MODE) : 1;
+  if (pace !== paceShown && paceChip) { paceShown = pace; paceChip.textContent = `${pace * 100}%`; paceChip.hidden = pace === 1; }
   if (stepping) {
-    const steps = simClock.advance(frameSeconds);
+    if (pace < 1 && RS.currentRun) RS.currentRun.practice = true;
+    const steps = simClock.advance(frameSeconds * pace);
     for (let i = 0; i < steps && GameState.status === 'PLAYING'; i++) {
       snapshotView();
       raceStep.updateGame(simClock.step);

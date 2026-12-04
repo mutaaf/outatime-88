@@ -79,7 +79,7 @@
       </div>
       <div id="hudTimes" class="hud-times" data-hud-rect>
         <span id="hudGapAhead" class="gap gap-ahead"></span>
-        <span class="hud-clockbox"><span id="hudTime" class="hud-time">0:00.0</span><span id="hudClockWrap" class="hud-clock">⏱ <b id="hudClock">48</b></span></span>
+        <span class="hud-clockbox"><span id="hudTime" class="hud-time">0:00.0</span><span id="hudPace" class="hud-pace" title="Race pace (Settings)" hidden>80%</span><span id="hudClockWrap" class="hud-clock">⏱ <b id="hudClock">48</b></span></span>
         <span id="hudGapBehind" class="gap gap-behind"></span>
       </div>
       <div id="hudSpeedCard" class="hud-card hud-speed" data-hud-rect>
@@ -927,6 +927,13 @@
           <button type="button" data-value="normal">NORMAL</button>
           <button type="button" data-value="hard">HARD</button>
         </div>
+        <div class="set-label">Pace</div>
+        <div class="seg" data-setting="pace" role="group" aria-label="Race pace" aria-describedby="setPaceNote">
+          <button type="button" data-value="100">100%</button>
+          <button type="button" data-value="80">80%</button>
+          <button type="button" data-value="60">60%</button>
+        </div>
+        <div id="setPaceNote" class="set-status mt-1.5">Slows the whole race down to give you more time. Below 100% is practice: progress, flux and medals count, the leaderboard doesn't. Live races, TV mode and the daily always run at 100%.</div>
         <div class="set-label">Rivals</div>
         <div class="seg" data-setting="rivals" role="group" aria-label="Rivals" aria-describedby="setRivalsNote">
           <button type="button" data-value="pack">CLOSE PACK</button>

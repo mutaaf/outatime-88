@@ -1,12 +1,12 @@
 ---
 id: 0332
 title: Settings → PACE: slow the whole race to 80% or 60% for players who need more time (practice, not ranked)
-status: ready
+status: shipped
 priority: P2
 size: M
 lens: accessibility
 created: 2026-12-04
-pr:
+pr: 364
 ---
 
 ## Why
