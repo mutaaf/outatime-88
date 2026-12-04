@@ -1,12 +1,12 @@
 ---
 id: 0331
 title: A blocked Gamepad API (embedded page, strict privacy mode) no longer throws on every frame
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: tech-health
 created: 2026-12-04
-pr:
+pr: 363
 ---
 
 ## Why

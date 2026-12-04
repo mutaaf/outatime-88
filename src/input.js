@@ -77,6 +77,13 @@ export function setLastInput(kind) {
   if (typeof document !== 'undefined' && document.body) document.body.classList.toggle('input-pad', kind === 'pad');
 }
 
+const NO_PADS = Object.freeze([]);
+/** The Gamepad API's pad list, or an empty one: never throws (0331). getGamepads() throws a
+ *  SecurityError when Permissions Policy blocks it (an iframe without `gamepad`, privacy modes). */
+export function readPads() {
+  try { return (typeof navigator !== 'undefined' && navigator.getGamepads && navigator.getGamepads()) || NO_PADS; } catch (e) { return NO_PADS; }
+}
+
 /** A pad went away: drop back to the keyboard/touch words unless another pad is still in. */
 export function padGone() {
   if (InputState.lastInput !== 'pad') return;
