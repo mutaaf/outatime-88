@@ -639,6 +639,7 @@ export function loadGarageUI() {
           document.getElementById('titleTotalWarps').textContent = `⚡ ${SaveStore.data.fluxCoins}`;
         },
         reducedMotion: () => GameState.reducedMotion,
+        game: GameState, // the sheet's PAUSED heading (0329, src/pause-title.js)
         preview3d: () => (view3d ? loadCarPreview().then((m) => ({ createCarPreview: m.createCarPreview, rich: gfxQ.tier !== 'low' })) : null),
       });
       return garageUI;

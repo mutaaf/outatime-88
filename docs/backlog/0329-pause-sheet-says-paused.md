@@ -1,12 +1,12 @@
 ---
 id: 0329
 title: The pause sheet says PAUSED, not just "THE GARAGE"
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: player-feel
 created: 2026-12-04
-pr:
+pr: 360
 ---
 
 ## Why
@@ -27,11 +27,11 @@ and close code (`src/home.js` / `src/garage-ui.js`, find where the sheet opens),
 the longer or shorter word needs it.
 
 ## Acceptance criteria
-- [ ] Pausing a solo race shows a heading with the text PAUSED; opening the garage from the title shows THE GARAGE
-- [ ] After RESUME and a second pause the heading is PAUSED again; after quitting to the title and opening the garage it is THE GARAGE
-- [ ] The dialog's accessible name matches the visible heading
-- [ ] Fits at 320x568, 390x844 and 1280x720 with no wrapping or overlap
-- [ ] No per-frame work added
+- [x] Pausing a solo race shows a heading with the text PAUSED; opening the garage from the title shows THE GARAGE
+- [x] After RESUME and a second pause the heading is PAUSED again; after quitting to the title and opening the garage it is THE GARAGE
+- [x] The dialog's accessible name matches the visible heading
+- [x] Fits at 320x568, 390x844 and 1280x720 with no wrapping or overlap
+- [x] No per-frame work added
 
 ## Test plan
 e2e: start a race, press Escape, assert the heading text PAUSED and the dialog's accessible

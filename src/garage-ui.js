@@ -6,6 +6,7 @@ import { CAR_SPECS, isOwned, unlockProgress, ensureGarage } from './cars.js';
 import { STATS, STAT_LABELS, displayStats, buyCar } from './car-shop.js';
 import { createTurntable } from './car-art.js';
 import './garage.css';
+import { initPauseTitle } from './pause-title.js'; // PAUSED over a paused race (0329)
 
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -341,6 +342,8 @@ export function createGarageUI(deps) {
   }
 
   bind();
+  // Every sheet open awaits this chunk (main's openGarageModal), so the heading is right from the first pause.
+  initPauseTitle(deps.game);
   // Whoever hides the garage (resume, race start, Esc), the turntable stops drawing.
   if (typeof MutationObserver === 'function') {
     new MutationObserver(() => {
