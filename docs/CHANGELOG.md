@@ -259,3 +259,4 @@ One line per shipped change, newest last: `YYYY-MM-DD · #<ticket> · <player-fa
 2026-12-04 · 0329 · Pausing a race now says PAUSED at the top of the sheet (and to screen readers), so an accidental tap on pause no longer looks like the car shop; the Garage from the title still says THE GARAGE
 2026-12-04 · 0330 · On phones the EVENTS track heading and its note get a line each, and the note now reads TRACKS GET HARDER EACH WAVE
 2026-12-04 · 0331 · When a browser or an embedding page blocks game controllers, the game no longer floods the console with an error every frame; menus and races play exactly as before
+2026-12-04 · 0332 · Settings → PACE slows a solo race to 80% or 60% for players who need more time; a slowed run is practice and isn't posted to the leaderboard

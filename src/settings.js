@@ -23,6 +23,7 @@ export const SETTINGS_DEFAULTS = Object.freeze({
   motion: 'auto',         // 'auto' follows the OS; 'reduce' always calms shakes and flashes; 'full'
   cameraFx: 'full',       // camera shake + FOV push-in only (0216, src/camera-fx.js): 'full' | 'gentle' | 'off'
   difficulty: 'normal',   // 'easy' | 'normal' | 'hard'
+  pace: '100',            // race clock: '100' | '80' | '60' % of real time, solo races only; below 100 is practice (0332, src/calm-pace.js)
   rivals: 'pack',         // rival catch-up: 'pack' (close pack) | 'fair' (fair field, 0211; not in rooms/dailies)
   graphics: 'auto',       // 'auto' (device-picked tier, src/perf/) | 'low' | 'medium' | 'high' | 'ultra'
   steer: '',              // steering mode (src/steermode.js): '' = this device's natural one
@@ -42,7 +43,7 @@ const CHOICES = {
   motion: ['auto', 'reduce', 'full'], difficulty: Object.keys(DIFFICULTY), graphics: ['auto', 'low', 'medium', 'high', 'ultra'],
   steer: ['', 'keys', 'mouse', 'stick', 'dpad', 'tilt'], assist: ['', 'off', 'assist', 'auto'],
   musicStyle: ['auto', 'synthwave', 'street'], hud: ['normal', 'large'], rivals: ['pack', 'fair'],
-  cameraFx: ['full', 'gentle', 'off'], nos: ['hold', 'toggle'],
+  cameraFx: ['full', 'gentle', 'off'], nos: ['hold', 'toggle'], pace: ['100', '80', '60'],
 };
 const clamp01 = (v, d) => (Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : d);
 

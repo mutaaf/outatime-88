@@ -1,12 +1,12 @@
 ---
 id: 0332
 title: Settings → PACE: slow the whole race to 80% or 60% for players who need more time (practice, not ranked)
-status: ready
+status: shipped
 priority: P2
 size: M
 lens: accessibility
 created: 2026-12-04
-pr:
+pr: 364
 ---
 
 ## Why
@@ -32,6 +32,9 @@ the results card says "PRACTICE PACE — NOT POSTED" and does not post to the le
 (client-side skip in `src/results-ui.js`; do not touch `src/worker/`), but progress, flux and
 medals are saved as normal. The HUD shows a small "80%" chip beside the timer while it is on.
 Keep `main.js` to the one-line scale and the chip's hook; put the rest in a lazy module.
+
+Shipped note: the practice skip lives in main's run getter (`postableRun`), not in `src/results-ui.js`,
+which had ~34 B of its 6 kB budget left. The 3D view's effects still animate on wall-clock time.
 
 ## Acceptance criteria
 - [ ] Default is 100 and a fresh save changes nothing; an old save without the key loads
