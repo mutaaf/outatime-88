@@ -85,7 +85,7 @@ export const MAX_COINS = 1e9;
  * A decoded save made safe to load: the checksum is not a secret, so a hand-edited code can say
  * anything. Any top-level field whose kind differs from the fresh save's (a list where an object
  * goes, null where a number goes) falls back to its default, and coins are a whole number in
- * 0..MAX_COINS. Fields the fresh save does not know are kept (a newer build's), as load() does.
+ * 0..MAX_COINS. The browser's storagePersist answer is dropped (per device). Fields the fresh save does not know are kept (a newer build's), as load() does.
  */
 export function sanitizeSave(data, base) {
   const kind = (v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v);
@@ -95,6 +95,9 @@ export function sanitizeSave(data, base) {
     out[k] = v;
   }
   out.fluxCoins = Math.min(MAX_COINS, Math.max(0, Math.floor(Number(out.fluxCoins) || 0)));
+  // The browser's keep-the-save answer (0336) belongs to the device that made the code, not this
+  // one: a restored save is asked afresh after its next race here.
+  delete out.storagePersist;
   return out;
 }
 
