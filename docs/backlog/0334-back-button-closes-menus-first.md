@@ -1,12 +1,12 @@
 ---
 id: 0334
 title: Browser Back / the Android back gesture closes an open title menu instead of leaving the game
-status: ready
+status: shipped
 priority: P2
 size: M
 lens: player-feel
 created: 2026-12-05
-pr:
+pr: 367
 ---
 
 ## Why

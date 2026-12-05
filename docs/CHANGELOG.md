@@ -261,3 +261,4 @@ One line per shipped change, newest last: `YYYY-MM-DD · #<ticket> · <player-fa
 2026-12-04 · 0331 · When a browser or an embedding page blocks game controllers, the game no longer floods the console with an error every frame; menus and races play exactly as before
 2026-12-04 · 0332 · Settings → PACE slows a solo race to 80% or 60% for players who need more time; a slowed run is practice and isn't posted to the leaderboard
 2026-12-05 · 0333 · Escape now closes the EVENTS screen and the RACE FRIENDS menu and puts focus back on their button, instead of opening the Garage on top
+2026-12-05 · 0334 · On a phone the back gesture (or the browser's Back) now closes an open title menu (EVENTS, SETTINGS, RANKS, RACE FRIENDS, one layer at a time) instead of dropping you out of the game
