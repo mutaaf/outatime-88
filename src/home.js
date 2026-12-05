@@ -309,8 +309,12 @@ export function createHome(h) {
     const m = r && !r.hidden && r.querySelector('[data-view="menu"]');
     return m && !m.hidden ? r : null;
   };
-  const titleMenu = () => S.status === 'TITLE' && (BASE.some(shown) || !!liveMenu());
+  // Panels over (or swapped in for) Settings count too: STEERING & BUTTONS hides Settings first.
+  const titleMenu = () => S.status === 'TITLE' && (BASE.some(shown) || !!liveMenu() || !!overPanel());
+  // A reload (or a restored tab) keeps history.state: an old menu entry is not ours any more.
+  if (history.state && history.state.otMenu) { try { history.replaceState(null, ''); } catch { /* sandboxed */ } }
   function syncMenuEntry() {
+    if (skipPop) return; // a step back is still on its way: the popstate below re-syncs once it lands
     if (titleMenu()) {
       if (!menuEntry) { try { history.pushState({ otMenu: 1 }, ''); menuEntry = true; } catch { /* sandboxed */ } }
       return;
@@ -321,18 +325,21 @@ export function createHome(h) {
     else raceEntry(); // left for a race (the race's own pushes already turn it into otRace)
   }
   for (const id of BASE) { const el = $(id); if (el) new MutationObserver(syncMenuEntry).observe(el, { attributes: true, attributeFilter: ['class'] }); }
-  // RACE FRIENDS is a lazy chunk that adds #liveRoot to <body> when first opened.
-  const watchLive = () => {
-    const r = $('liveRoot');
-    if (!r) return false;
-    new MutationObserver(syncMenuEntry).observe(r, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+  // Lazy panels join <body> later: RACE FRIENDS (#liveRoot), the racer panel, the controls panel
+  // (added and removed). Each is watched once it exists; additions/removals re-sync.
+  const watched = new Set();
+  const LAZY = [['liveRoot', 'hidden', true], ['racerModal', 'class', false]];
+  function watchLazy() {
+    for (const [id, attr, subtree] of LAZY) {
+      const el = watched.has(id) ? null : $(id);
+      if (!el) continue;
+      watched.add(id);
+      new MutationObserver(syncMenuEntry).observe(el, { attributes: true, attributeFilter: [attr], subtree });
+    }
     syncMenuEntry();
-    return true;
-  };
-  if (!watchLive()) {
-    const mo = new MutationObserver(() => { if (watchLive()) mo.disconnect(); });
-    mo.observe(document.body, { childList: true });
   }
+  new MutationObserver(watchLazy).observe(document.body, { childList: true });
+  watchLazy();
   function closeTopMenu() {
     const over = overPanel();
     const top = topMenu();
@@ -345,8 +352,14 @@ export function createHome(h) {
   window.addEventListener('popstate', () => {
     if (skipPop) {
       skipPop = false;
-      if (restoreUrl && location.href !== restoreUrl) { try { history.replaceState(history.state, '', restoreUrl); } catch { /* sandboxed */ } }
+      try {
+        if (restoreUrl && location.href !== restoreUrl) history.replaceState(history.state, '', restoreUrl);
+        // A race that started before the step back landed (Garage → RACE with the race cached) took
+        // over the entry we just stepped off: give it its own again, so Back mid-race still pauses.
+        if (S.status !== 'TITLE' && !(history.state && history.state.otRace)) history.pushState({ otRace: 1 }, '');
+      } catch { /* sandboxed */ }
       restoreUrl = null;
+      syncMenuEntry(); // a menu that opened meanwhile (Settings → STEERING & BUTTONS) gets its entry now
       return;
     }
     if (menuEntry) {

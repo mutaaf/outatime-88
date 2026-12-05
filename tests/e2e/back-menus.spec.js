@@ -120,3 +120,54 @@ for (const opts of [PHONE, { viewport: { width: 1280, height: 720 } }]) {
     await ctx.close();
   });
 }
+
+test('Garage → RACE (the race code already cached) still gives the race its own entry', async ({ browser }) => {
+  const { ctx, page, problems } = await open(browser, { viewport: { width: 1280, height: 720 } });
+  for (let i = 0; i < 2; i++) {
+    await page.locator('#btnOpenGarageFromTitle').click();
+    await expect(page.locator('#garageModal')).toBeVisible();
+    await page.locator('#btnResumeFromGarage').click();
+    await expect.poll(() => status(page)).toBe('PLAYING');
+    await page.waitForTimeout(300); // let any step back land
+    await back(page);
+    await expect.poll(() => status(page), { message: `race ${i + 1}: Back mid-race pauses` }).toBe('PAUSED');
+    expect(new URL(page.url()).pathname).toBe('/outatime/');
+    await page.locator('#garageModal [data-home]:visible, #settingsModal [data-home]:visible').first().click();
+    await expectOnTitle(page);
+    await page.waitForTimeout(300);
+  }
+  await expectLeaves(page);
+  expect(problems).toEqual([]);
+  await ctx.close();
+});
+
+test('a reload with a menu open leaves no stale menu entry: the next race still pauses on Back', async ({ browser }) => {
+  const { ctx, page, problems } = await open(browser, { viewport: { width: 1280, height: 720 } });
+  await page.locator('#btnOpenEvents').click();
+  await expect(page.locator('#startModal')).toBeVisible();
+  await page.reload();
+  await page.waitForFunction(() => window.__OT && window.__OT.home() && document.querySelector('#homeHooks')?.childElementCount > 0);
+  expect(await page.evaluate(() => !!(history.state && history.state.otMenu))).toBe(false);
+  await page.evaluate(() => window.__OT.startRace({ mode: 'INFINITE', quick: true }));
+  await expect.poll(() => status(page)).toBe('PLAYING');
+  await back(page);
+  await expect.poll(() => status(page)).toBe('PAUSED');
+  expect(problems).toEqual([]);
+  await ctx.close();
+});
+
+test('Settings → STEERING & BUTTONS on a phone: Back closes the controls panel, not the game', async ({ browser }) => {
+  const { ctx, page, problems } = await open(browser);
+  await page.locator('#btnOpenSettings').click();
+  await expect(page.locator('#settingsModal')).toBeVisible();
+  const opener = page.locator('#btnOpenControls');
+  test.skip(!(await opener.isVisible()), 'no controls panel on this device');
+  await opener.click();
+  await expect(page.locator('#tcPanel')).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(300);
+  await back(page);
+  await expect(page.locator('#tcPanel')).toHaveCount(0);
+  await expectOnTitle(page);
+  expect(problems).toEqual([]);
+  await ctx.close();
+});
