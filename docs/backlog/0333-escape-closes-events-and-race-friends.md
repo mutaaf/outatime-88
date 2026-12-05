@@ -1,12 +1,12 @@
 ---
 id: 0333
 title: Escape closes the Events screen and the Race Friends menu (it opens the Garage on top today)
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: accessibility
 created: 2026-12-05
-pr:
+pr: 366
 ---
 
 ## Why

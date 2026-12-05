@@ -589,6 +589,13 @@ export function createLive(hooks) {
       const n = /^Digit([1-7])$/.exec(e.code);
       if (trayOpen && n) { emote(Number(n[1])); e.preventDefault(); e.stopImmediatePropagation(); }
     }, true);
+    // Escape closes the menu (0333); without this main's global Escape opened the Garage on top.
+    // Lobby, race and results keep whatever Escape did before.
+    addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || view !== 'menu') return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      closeMenu();
+    }, true);
     root.querySelector('.live-code-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const input = root.querySelector('#liveCodeInput');
@@ -640,7 +647,7 @@ export function createLive(hooks) {
     const act = b.dataset.act;
     hooks.unlockAudio();
     const mine = room && room.players.find((p) => p.id === me);
-    if (act === 'close') { show('off'); hooks.leaveLive(); }
+    if (act === 'close') closeMenu();
     else if (act === 'create') createRoom();
     else if (act === 'again') raceAgain();
     else if (act === 'quick') quickRace();
@@ -709,6 +716,15 @@ export function createLive(hooks) {
     if (!ok) { invite(ui.root.querySelector('#liveInvite')); return; }
     btn.classList.add('done');
     setTimeout(() => btn.classList.remove('done'), 1600);
+  }
+
+  // The button that opened the menu gets focus back when it closes (0333), as the focus-scoped menus do.
+  let opener = null;
+  function closeMenu() {
+    show('off'); hooks.leaveLive();
+    const o = opener;
+    opener = null;
+    if (o && o.isConnected && o.getClientRects().length) o.focus({ preventScroll: true });
   }
 
   function show(v) {
@@ -906,7 +922,11 @@ export function createLive(hooks) {
     debugSend: (m) => !!sock && sock.send(m),
     /** Quick chat (also the e2e hook): emote 1–7. */
     emote,
-    openMenu() { show('menu'); },
+    openMenu() {
+      const a = document.activeElement;
+      opener = a && a !== document.body && !ui.root.contains(a) ? a : null;
+      show('menu');
+    },
     join: (c) => { const ok = cleanCode(c); if (ok) connect(ok); return !!ok; },
     frame,
     update,
