@@ -45,7 +45,30 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
       await expect(page.locator('#garageModal'), 'Escape on the title still opens the Garage').toBeVisible();
       await page.keyboard.press('Escape');
       await expect(page.locator('#garageModal')).toBeHidden();
+
+      // A held Escape: its auto-repeats must not fall through and toggle the Garage.
+      await page.locator(menu.opener).click();
+      await expect(page.locator(menu.modal)).toBeVisible();
+      await page.evaluate(() => {
+        window.__garageOpens = 0;
+        const g = document.getElementById('garageModal');
+        new MutationObserver(() => { if (!g.classList.contains('hidden')) window.__garageOpens++; })
+          .observe(g, { attributes: true, attributeFilter: ['class'] });
+      });
+      await page.keyboard.down('Escape');
+      for (let i = 0; i < 4; i++) await page.keyboard.down('Escape'); // repeat: true
+      await page.keyboard.up('Escape');
+      await expect(page.locator(menu.modal), `${menu.name}: a held Escape closes it`).toBeHidden();
+      await expect(page.locator('#garageModal')).toBeHidden();
+      expect(await page.evaluate(() => window.__garageOpens), `${menu.name}: a held Escape never opens the Garage`).toBe(0);
     }
+
+    // Escape while typing a room code still closes RACE FRIENDS, not the Garage on top.
+    await page.locator('#btnOpenLive').click();
+    await page.locator('#liveCodeInput').fill('GM');
+    await page.locator('#liveCodeInput').press('Escape');
+    await expect(page.locator('#liveRoot')).toBeHidden();
+    await expect(page.locator('#garageModal')).toBeHidden();
     expect(problems).toEqual([]);
     await ctx.close();
   });

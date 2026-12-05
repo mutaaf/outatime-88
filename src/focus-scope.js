@@ -50,9 +50,15 @@ export const tabNavigating = () => tabbing;
 
 const outside = (el, a) => (a && a !== document.body && a.isConnected && !el.contains(a) ? a : null);
 
+// An Escape that closed a menu: its auto-repeats are swallowed until the key comes up, so a
+// held Escape never falls through to main's Garage toggle under the closed menu (0333).
+let escHeld = false;
+const onKeyUp = (e) => { if (e.key === 'Escape') escHeld = false; };
+
 function onKey(e) {
   const top = open[open.length - 1];
   if (e.key === 'Tab') tabbing = true;
+  if (e.key === 'Escape' && e.repeat && escHeld) { e.preventDefault(); e.stopImmediatePropagation(); return; }
   if (!top) return;
   // A panel that isn't scoped here (the racer panel over Settings) has focus: leave Tab to it.
   const a = document.activeElement;
@@ -65,6 +71,7 @@ function onKey(e) {
   } else if (e.key === 'Escape' && top.onEscape) {
     e.preventDefault();
     e.stopImmediatePropagation();
+    escHeld = true;
     top.onEscape();
   }
 }
@@ -86,6 +93,7 @@ export function scopeFocus(el, { canRestore = () => true, onEscape = null } = {}
   const scope = { el, onEscape, opener: null };
   if (!keysBound) {
     window.addEventListener('keydown', onKey, true);
+    window.addEventListener('keyup', onKeyUp, true);
     window.addEventListener('pointerdown', onPointer, true);
     document.addEventListener('focusin', onFocus, true);
     document.addEventListener('focusout', onBlur, true);
