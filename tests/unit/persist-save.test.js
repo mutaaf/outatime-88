@@ -85,3 +85,62 @@ describe('shouldAsk / persistLine', () => {
     expect(persistLine(null)).toBeNull();
   });
 });
+
+describe('wireKeepSave (the results card listener)', () => {
+  // Node has no DOM: a stand-in card, Element and navigator.storage are enough for the rules.
+  class FakeEl { constructor(button) { this.button = button; } closest(sel) { return sel === 'button' && this.button ? this : null; } }
+  const card = () => {
+    const l = {};
+    return { addEventListener: (type, fn, capture) => { l.type = type; l.fn = fn; l.capture = capture; }, l };
+  };
+  const setup = (persistImpl = async () => true) => {
+    vi.stubGlobal('Element', FakeEl);
+    const s = storage(persistImpl);
+    vi.stubGlobal('navigator', { storage: s });
+    return s;
+  };
+
+  it('listens for clicks in the capture phase (runs before a button hides the card)', async () => {
+    const { wireKeepSave } = await import('../../src/persist-save.js');
+    setup();
+    const c = card();
+    wireKeepSave(c, { data: {}, save() {} });
+    expect(c.l.type).toBe('click');
+    expect(c.l.capture).toBe(true);
+    vi.unstubAllGlobals();
+  });
+
+  it('a click off a button never asks; the first button click asks once, a second does not', async () => {
+    const { wireKeepSave } = await import('../../src/persist-save.js');
+    const s = setup();
+    const c = card();
+    const store = { data: {}, save: vi.fn() };
+    wireKeepSave(c, store);
+    c.l.fn({ target: new FakeEl(false) });
+    expect(s.persist).not.toHaveBeenCalled();
+    c.l.fn({ target: new FakeEl(true) });
+    c.l.fn({ target: new FakeEl(true) });
+    await vi.waitFor(() => expect(store.data[FIELD]).toBe('granted'));
+    expect(s.persist).toHaveBeenCalledTimes(1);
+    expect(store.save).toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it('reads the live save at click time (a racer switch replaces store.data)', async () => {
+    const { wireKeepSave } = await import('../../src/persist-save.js');
+    setup();
+    const c = card();
+    const store = { data: { [FIELD]: 'denied' }, save() {} };
+    wireKeepSave(c, store);
+    store.data = {}; // another racer's save, never asked
+    c.l.fn({ target: new FakeEl(true) });
+    await vi.waitFor(() => expect(store.data[FIELD]).toBe('granted'));
+    vi.unstubAllGlobals();
+  });
+
+  it('no card or no store: nothing is wired and nothing throws', async () => {
+    const { wireKeepSave } = await import('../../src/persist-save.js');
+    expect(() => wireKeepSave(null, { data: {} })).not.toThrow();
+    expect(() => wireKeepSave(card(), null)).not.toThrow();
+  });
+});
