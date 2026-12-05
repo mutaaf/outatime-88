@@ -1,13 +1,26 @@
 ---
 id: 0335
 title: Enforce "our own origin only" in the browser with a Content-Security-Policy header
-status: ready
+status: proposed
 priority: P2
 size: M
 lens: tech-health
 created: 2026-12-05
 pr:
 ---
+
+## Blocked: needs the operator (Builder, 2026-12-05)
+The owner-approved Marquee loader (AGENTS.md § Invariants 3, the one exception) fetches
+`https://pagead2.googlesyndication.com` from `mutaafaziz.com/ads/v1/ads.js`, and Google ads
+then load scripts and frames from more Google hosts. The "no host other than our own origin"
+policy below would silently block the title / postrace / bonus ads in production. The e2e
+suite stubs the loader, so CI would stay green while ad income stops. Before this is ready again
+the operator must choose one: (a) list the Google ad hosts in `script-src` / `frame-src` /
+`img-src` / `connect-src` (Google's AdSense CSP guidance), (b) ship CSP only on `pad.html` and
+`guide/` (no ads there), or (c) accept that a CSP ends the Marquee ads. Also, index.html has two
+inline scripts and an inline `onclick` in the boot-failure note (0312), which has to work when
+nothing under `assets/` loaded, so moving them into a module defeats it. They need a hash
+(`'sha256-…'`) or a same-origin classic script under `public/`.
 
 ## Why
 Invariant 3 says the game talks to our own origin only (no trackers, no third-party

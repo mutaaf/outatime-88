@@ -117,6 +117,15 @@ describe('save backup code', () => {
     expect(JSON.parse(storage.getItem(KEY)).fluxCoins).toBe(77);
   });
 
+  it('drops the other device\'s keep-the-save answer (0336), so this browser is asked afresh', async () => {
+    const { freshSaveData } = await import('../../src/save.js');
+    const r = decodeSave(encodeSave({ fluxCoins: 5, storagePersist: 'granted' }));
+    expect(r.ok).toBe(true);
+    const safe = sanitizeSave(r.data, freshSaveData());
+    expect(safe).not.toHaveProperty('storagePersist');
+    expect(safe.fluxCoins).toBe(5);
+  });
+
   it('restores an old-shape save through load()\'s normal repair', async () => {
     // A pre-0001/0071 save: no garage or career, the legacy livery id, no settings object.
     const old = { bestScore: 31337, fluxCoins: 990, unlockedLevel: 5, selectedLevel: 3, livery: 'STARK_MK88', upgrades: { engine: 4 } };

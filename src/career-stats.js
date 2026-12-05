@@ -50,3 +50,12 @@ export function statRows(save) {
   const s = careerStats(save);
   return [['RACES', shortNum(s.races)], ['WINS', shortNum(s.wins)], ['WARPS', shortNum(s.warps)], ['BEST CHAIN', shortNum(s.bestChain)], ['DISTANCE', milesText(s.distance)]];
 }
+
+/** Keep the save (0336): the sheet's quiet line for the browser's stored answer (`storagePersist`,
+ *  src/persist-save.js), or null (never asked, no API, an error). */
+export function persistLine(save) {
+  const v = save && save.storagePersist;
+  if (v === 'granted') return { text: 'SAVE PROTECTED', tone: 'on' };
+  if (v === 'denied') return { text: 'SAVE MAY BE CLEARED BY THE BROWSER', tone: 'denied' };
+  return null;
+}

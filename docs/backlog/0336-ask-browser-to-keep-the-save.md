@@ -1,12 +1,12 @@
 ---
 id: 0336
 title: Ask the browser to keep the save once you have earned something
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: tech-health
 created: 2026-12-05
-pr:
+pr: 369
 ---
 
 ## Why
@@ -31,11 +31,11 @@ Settings → career stats sheet may show a quiet "SAVE PROTECTED" / "SAVE MAY BE
 THE BROWSER" line using the result.
 
 ## Acceptance criteria
-- [ ] `persist()` is called at most once per install and only after a race has finished or an item was bought
-- [ ] Missing API, a rejected promise and a throwing `persist` cause no console error and no behaviour change
-- [ ] The call is made from a user-gesture handler, not at boot (no request during the first 10 s of the title)
-- [ ] The line in the stats sheet matches the stored result and meets the 24 px target and contrast floors
-- [ ] Main bundle budget unchanged (load the module lazily if it would breach `check:budget`)
+- [x] `persist()` is called at most once per install and only after a race has finished or an item was bought
+- [x] Missing API, a rejected promise and a throwing `persist` cause no console error and no behaviour change
+- [x] The call is made from a user-gesture handler, not at boot (no request during the first 10 s of the title)
+- [x] The line in the stats sheet matches the stored result and meets the 24 px target and contrast floors
+- [x] Main bundle budget unchanged (load the module lazily if it would breach `check:budget`)
 
 ## Test plan
 Unit test with a stubbed `navigator.storage` (resolve true, resolve false, reject, absent)

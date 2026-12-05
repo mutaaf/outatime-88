@@ -132,7 +132,7 @@ export function createResultsUI({ run, raceGhostOf, coarsePointer }) {
   }
 
   // The card is a dialog (0294): focus, Tab and HOME glue in its own small chunk (src/results-focus.js).
-  import('./results-focus.js').then((m) => m.initResultsFocus(GameState)).catch(() => {});
+  import('./results-focus.js').then((m) => m.initResultsFocus(GameState, SaveStore)).catch(() => {});
 
   /** Everything on the results card after the finish order: medal, ghost, score, stats, initials. */
   function showResults({ lvl, result, newCarNames, verdict, ghostInitials, scoreSheet }) {
