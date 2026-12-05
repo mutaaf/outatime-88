@@ -262,3 +262,4 @@ One line per shipped change, newest last: `YYYY-MM-DD · #<ticket> · <player-fa
 2026-12-04 · 0332 · Settings → PACE slows a solo race to 80% or 60% for players who need more time; a slowed run is practice and isn't posted to the leaderboard
 2026-12-05 · 0333 · Escape now closes the EVENTS screen and the RACE FRIENDS menu and puts focus back on their button, instead of opening the Garage on top
 2026-12-05 · 0334 · On a phone the back gesture (or the browser's Back) now closes an open title menu (EVENTS, SETTINGS, RANKS, RACE FRIENDS, one layer at a time) instead of dropping you out of the game
+2026-12-05 · 0336 · After your first finished race the game asks your browser, once, to keep your save (coins, cars, best times) safe from automatic clean-up; Settings → Career stats shows SAVE PROTECTED or that the browser may still clear it

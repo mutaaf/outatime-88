@@ -351,8 +351,16 @@ export function createPanel(ctx) {
   // Its own import-free chunk, shared with race-flow (a static import would grow main's preload map).
   function renderStats() {
     const sec = $('setStats');
-    import('./career-stats.js').then(({ statRows }) => { if (sec) sec.hidden = false; fillStats(statRows(SaveStore.data)); })
+    import('./career-stats.js').then(({ statRows, persistLine }) => { if (sec) sec.hidden = false; fillStats(statRows(SaveStore.data)); fillPersist(persistLine(SaveStore.data)); })
       .catch(() => { if (sec) sec.hidden = true; }); // never an empty heading
+  }
+  // Keep the save (0336): one quiet line with what the browser answered; hidden until it was asked.
+  function fillPersist(line) {
+    const el = $('statsPersist');
+    if (!el) return;
+    el.hidden = !line;
+    el.textContent = line ? line.text : '';
+    if (line) el.dataset.status = line.tone; else delete el.dataset.status;
   }
   function fillStats(rows) {
     const dl = $('statsList');
