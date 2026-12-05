@@ -280,18 +280,82 @@ export function createHome(h) {
   // A race start adds one entry (the touch kit adds the same one); Back pops it: from the
   // results that's home, mid-race it's the pause menu (and the entry is put back).
   let skipPop = false;
+  let restoreUrl = null; // the URL a skipped pop must keep (a live room's ?room=, set over a menu entry)
+  let menuEntry = false; // a title menu's history entry is ours and on top (0334)
   let titleUp = !title.classList.contains('hidden');
+  // A race starting from a menu takes over the menu's entry instead of stacking one on it.
+  const raceEntry = () => {
+    try {
+      if (history.state && history.state.otMenu) { history.replaceState({ otRace: 1 }, ''); menuEntry = false; }
+      else if (!(history.state && history.state.otRace)) history.pushState({ otRace: 1 }, '');
+    } catch { /* sandboxed */ }
+  };
   new MutationObserver(() => {
     const up = !title.classList.contains('hidden');
     if (up === titleUp) return; // our own class edits (has-hooks) land here too
     titleUp = up;
     if (up) { newsCounted = false; renderTitle(); return; }
-    if (S.status !== 'TITLE' && !(history.state && history.state.otRace)) {
-      try { history.pushState({ otRace: 1 }, ''); } catch { /* sandboxed */ }
-    }
+    if (S.status !== 'TITLE') raceEntry();
   }).observe(title, { attributes: true, attributeFilter: ['class'] });
+
+  // ---------- Back closes a title menu (0334) ----------
+  // A menu opened from the title pushes one entry (however many layers stack on it); Back pops
+  // it and closes the top layer through its own close button, putting the entry back while a
+  // menu is still open. Closed any other way, the entry is stepped back over, so Back from the
+  // bare title leaves the game as before. A menu already open at boot (a deep link) pushes nothing.
+  const BASE = ['startModal', 'settingsModal', 'leaderboardModal', 'garageModal'];
+  const liveMenu = () => {
+    const r = $('liveRoot');
+    const m = r && !r.hidden && r.querySelector('[data-view="menu"]');
+    return m && !m.hidden ? r : null;
+  };
+  const titleMenu = () => S.status === 'TITLE' && (BASE.some(shown) || !!liveMenu());
+  function syncMenuEntry() {
+    if (titleMenu()) {
+      if (!menuEntry) { try { history.pushState({ otMenu: 1 }, ''); menuEntry = true; } catch { /* sandboxed */ } }
+      return;
+    }
+    if (!menuEntry) return;
+    menuEntry = false;
+    if (S.status === 'TITLE') { skipPop = true; restoreUrl = location.href; history.back(); }
+    else raceEntry(); // left for a race (the race's own pushes already turn it into otRace)
+  }
+  for (const id of BASE) { const el = $(id); if (el) new MutationObserver(syncMenuEntry).observe(el, { attributes: true, attributeFilter: ['class'] }); }
+  // RACE FRIENDS is a lazy chunk that adds #liveRoot to <body> when first opened.
+  const watchLive = () => {
+    const r = $('liveRoot');
+    if (!r) return false;
+    new MutationObserver(syncMenuEntry).observe(r, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+    syncMenuEntry();
+    return true;
+  };
+  if (!watchLive()) {
+    const mo = new MutationObserver(() => { if (watchLive()) mo.disconnect(); });
+    mo.observe(document.body, { childList: true });
+  }
+  function closeTopMenu() {
+    const over = overPanel();
+    const top = topMenu();
+    const live = liveMenu();
+    const c = over ? over.querySelector('[data-racer-close], [data-act="done"]')
+      : top && CLOSE[top.id] ? $(CLOSE[top.id]) : live && live.querySelector('[data-act="close"]');
+    if (c) c.click();
+  }
+
   window.addEventListener('popstate', () => {
-    if (skipPop) { skipPop = false; return; }
+    if (skipPop) {
+      skipPop = false;
+      if (restoreUrl && location.href !== restoreUrl) { try { history.replaceState(history.state, '', restoreUrl); } catch { /* sandboxed */ } }
+      restoreUrl = null;
+      return;
+    }
+    if (menuEntry) {
+      menuEntry = false;
+      if (S.status !== 'TITLE') return;
+      closeTopMenu();
+      if (titleMenu()) { try { history.pushState({ otMenu: 1 }, ''); menuEntry = true; } catch { /* sandboxed */ } }
+      return;
+    }
     if (S.status === 'GAMEOVER') { clearTimeout(idleTimer); h.goHome(); }
     else if (S.status === 'LIVE_DONE') h.leaveLive();
     else if ((S.status === 'PLAYING' || S.status === 'PAUSED') && !h.touchActive()) {

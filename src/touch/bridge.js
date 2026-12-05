@@ -113,9 +113,11 @@ export function connectTouch(game) {
     if (!lateLoad) { respawnCooldown = 0; InputState.lookZoom = 1; }
     // Inside the tap that started the race: browser bars away on Android phones.
     if (!lateLoad && controls.isActive()) maybeFullscreen(cfg().fullscreen !== false);
-    if (!history.state || !history.state.otRace) {
-      try { history.pushState({ otRace: 1 }, ''); } catch (e) { /* sandboxed */ }
-    }
+    // A race started from a title menu takes over the menu's entry (src/home.js, 0334).
+    try {
+      if (history.state && history.state.otMenu) history.replaceState({ otRace: 1 }, '');
+      else if (!history.state || !history.state.otRace) history.pushState({ otRace: 1 }, '');
+    } catch (e) { /* sandboxed */ }
     apply();
     controls.relayout();
     // Live races can't pause (everyone shares one clock), so the guide waits for your first
