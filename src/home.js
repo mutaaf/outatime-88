@@ -306,7 +306,9 @@ export function createHome(h) {
   // Each menu takes focus when it opens, keeps Tab inside and hands focus back on close, but
   // never to a button while racing (a pause sheet closing leaves focus on nothing).
   const notRacing = () => S.status !== 'PLAYING';
-  for (const id of ['startModal', 'settingsModal', 'garageModal', 'carRevealOverlay']) scopeFocus($(id), { canRestore: notRacing });
+  for (const id of ['settingsModal', 'garageModal', 'carRevealOverlay']) scopeFocus($(id), { canRestore: notRacing });
+  // Escape closes EVENTS (0333); without it main's global Escape opened the Garage on top.
+  scopeFocus($('startModal'), { canRestore: notRacing, onEscape: () => $('btnCloseEvents').click() });
   scopeFocus($('leaderboardModal'), { canRestore: notRacing, onEscape: () => $('btnCloseLeaderboard').click() });
   scopeFocus($('shareSheet'), { canRestore: notRacing, onEscape: () => $('btnShareClose').click() });
   // With no menu open, Enter/Space on a button a keyboard player reached with Tab presses that
