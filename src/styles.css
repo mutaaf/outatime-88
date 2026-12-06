@@ -283,6 +283,8 @@ body.input-pad .steer-hint .hint-pad { display: inline; }
 @media (min-width: 700px) and (min-height: 430.02px) and (max-height: 599.98px) and (orientation: landscape) {
   .title-mid > .offline-pill { position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); translate: -50% 0; }
 }
+/* A friend's challenge takes the hook cards' place under 600 px tall, as on every other title layout (0337). */
+@media (max-height: 599.98px) and (orientation: landscape) { .title-screen:has(#challengeBanner:not(.hidden)) .home-hooks { display: none; } }
 @media (prefers-reduced-motion: reduce) { .play-cta, .steer-hint { animation: none; } }
 /* Leaderboard (ticket 0025) */
 .board-tab {

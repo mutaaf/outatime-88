@@ -24,19 +24,29 @@ const measure = (page) => page.evaluate((ids) => {
 
 const overlaps = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
 
-for (const width of [1280, 1024]) {
-  test(`the title's corner menu stays on screen at ${width} wide from 480 to 760 px tall (0337)`, async ({ page }) => {
+// Fresh profile (the first-visit pitch), a returning player (the taller hook cards) and a friend's
+// challenge banner above PLAY: the stack each one draws.
+const RETURNING_SAVE = { onboarded: true, bestScore: 42000, fluxCoins: 600, endless: { bestDistance: 3880, bestTier: 2, runs: 6 } };
+const CASES = [];
+for (const width of [1280, 1024]) for (const who of ['first visit', 'returning', 'challenge']) CASES.push({ width, who });
+
+for (const { width, who } of CASES) {
+  test(`the title's corner menu stays on screen at ${width} wide from 480 to 760 px tall (${who}, 0337)`, async ({ page }) => {
     test.slow();
     const problems = watchPage(page);
     await page.setViewportSize({ width, height: 720 });
-    await page.goto(`${APP}?view=2d`);
-    await expect(page.locator('#btnStartRace')).toBeVisible();
+    if (who !== 'first visit') await page.addInitScript((s) => localStorage.setItem('outatime_cruisn_88_save_v2', s), JSON.stringify(RETURNING_SAVE));
+    await page.goto(`${APP}?debug&view=2d`);
+    // home.js is lazy: wait for it to draw the pitch or the cards, or the sweep measures a shorter stack.
+    await page.waitForFunction(() => window.__OT && window.__OT.home());
+    await expect(page.locator(who === 'first visit' ? '.home-pitch li' : '#homeHooks .home-hook').first()).toBeVisible();
+    if (who === 'challenge') await page.evaluate(() => { document.getElementById('challengeText').textContent = 'BEAT ACE · 1:23.4'; document.getElementById('challengeTrack').textContent = 'NEON STRIP'; document.getElementById('challengeBanner').classList.remove('hidden'); });
     await expect(page.locator('#btnOpenSettings')).toBeVisible();
     for (const pillForm of ['none', 'update']) {
-      // The service worker is blocked in tests, so dress the pill the way main's offline hook does.
+      // The service worker is blocked in tests, so dress the pill the way main's offline hook does (src/offline.js).
       await page.evaluate((form) => {
         const p = document.getElementById('offlinePill');
-        p.textContent = form === 'none' ? '' : 'NEW VERSION — TAP TO RELOAD';
+        p.textContent = form === 'none' ? '' : '🔄 NEW VERSION — TAP TO RELOAD';
         p.classList.toggle('hidden', form === 'none');
         p.classList.toggle('is-update', form === 'update');
       }, pillForm);
@@ -44,7 +54,7 @@ for (const width of [1280, 1024]) {
         await page.setViewportSize({ width, height });
         await nextFrames(page, 2);
         const m = await measure(page);
-        const at = `${width}x${height}, pill ${pillForm}`;
+        const at = `${width}x${height}, ${who}, pill ${pillForm}`;
         for (const i of ICONS.map((s) => m.icons.find((x) => x.s === s))) {
           expect(i.h, `${i.s} rendered at ${at}`).toBeGreaterThan(0);
           expect(i.t, `${i.s} top at ${at}`).toBeGreaterThanOrEqual(0);

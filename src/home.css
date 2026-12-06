@@ -61,6 +61,8 @@
   .hook-text small { font-size: 10px; letter-spacing: 0.02em; }
 }
 @media (min-width: 701px) and (max-width: 1100px) { .home-hooks { grid-template-columns: repeat(2, minmax(0, 17rem)); } }
+/* Short landscape windows (0337): one row of two cards, so the stack fits over the corner icons down to 480 px tall. */
+@media (min-width: 701px) and (max-width: 1100px) and (max-height: 599.98px) and (orientation: landscape) { .home-hook:nth-child(n + 3) { display: none; } }
 /* Phones on their side: one card is all the height there is room for. */
 @media (max-height: 460px) {
   .home-hooks { grid-template-columns: minmax(0, 20rem); }
