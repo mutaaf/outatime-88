@@ -36,6 +36,11 @@ const rect = (page, sel) => page.evaluate((s) => {
   const r = document.querySelector(s).getBoundingClientRect();
   return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height };
 }, sel);
+// Both rects in one evaluate, so a late rank-card fill can't shift layout between the two reads.
+const rects = (page, a, b) => page.evaluate(([x, y]) => [x, y].map((s) => {
+  const r = document.querySelector(s).getBoundingClientRect();
+  return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height };
+}), [a, b]);
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 const scrollModal = async (page, to) => {
   await page.evaluate((t) => { const m = document.getElementById('gameOverModal'); m.scrollTop = t === 'end' ? m.scrollHeight : 0; }, to);
@@ -74,7 +79,7 @@ for (const vp of [{ width: 1366, height: 600 }, { width: 1280, height: 720 }, { 
         await scrollModal(page, 'top');
         await page.evaluate((s) => document.querySelector(s).scrollIntoView({ block: 'nearest' }), sel);
         await settle(page);
-        const [bar, el] = [await rect(page, '.end-actions'), await rect(page, sel)];
+        const [bar, el] = await rects(page, '.end-actions', sel);
         expect(el.bottom, `${sel} on screen`).toBeLessThanOrEqual(vp.height);
         expect(overlaps(bar, el), `${sel} under the strip: ${JSON.stringify({ bar, el })}`).toBe(false);
       }
@@ -82,7 +87,7 @@ for (const vp of [{ width: 1366, height: 600 }, { width: 1280, height: 720 }, { 
       await scrollModal(page, 'top');
       await page.locator('#btnSubmitScore').focus();
       await settle(page);
-      expect(overlaps(await rect(page, '.end-actions'), await rect(page, '#btnSubmitScore'))).toBe(false);
+      expect(overlaps(...(await rects(page, '.end-actions', '#btnSubmitScore')))).toBe(false);
       expect(problems).toEqual([]);
     });
   }
