@@ -12,6 +12,8 @@ export const offline = {
   persisted: false,   // the browser promised not to evict our storage
   online: typeof navigator === 'undefined' ? true : navigator.onLine !== false,
   updateReady: false, // a new version took over this open page (0315): the title offers a reload
+  saveData: false,    // Data Saver is on and nothing is saved yet (0339): the precache waits for a tap
+  optedIn: false,     // the player tapped to save under Data Saver: show 0% until the worker reports
 };
 
 const emit = () => listeners.forEach((fn) => { try { fn(offline); } catch { /* listener bug */ } });
@@ -23,13 +25,19 @@ export const isOffline = () => typeof navigator !== 'undefined' && navigator.onL
 /** A controller change is an update only on a page that already had one (a first install isn't). */
 export const isUpdate = (had, now) => Boolean(had && now);
 
+/** The browser's Data Saver (0339): Chromium's navigator.connection.saveData; absent elsewhere. */
+export function wantsSaveData(nav = typeof navigator === 'undefined' ? null : navigator) {
+  try { return Boolean(nav && nav.connection && nav.connection.saveData === true); } catch { return false; }
+}
+
 /** Pill text for the title / settings. */
 export function offlineLabel(s = offline) {
   if (s.updateReady) return '🔄 NEW VERSION — TAP TO RELOAD';
   if (!s.supported) return '';
+  if (s.saveData) return '✈️ SAVE DATA ON · TAP FOR OFFLINE';
   if (s.ready) return s.online ? '✈️ READY FOR OFFLINE' : '✈️ PLAYING OFFLINE';
-  if (!s.total) return '';
-  return `⬇️ SAVING FOR OFFLINE ${Math.min(99, Math.floor((s.done / s.total) * 100))}%`;
+  if (!s.total && !s.optedIn) return '';
+  return `⬇️ SAVING FOR OFFLINE ${Math.min(99, Math.floor(((s.done | 0) / (s.total || 1)) * 100))}%`;
 }
 
 function apply(msg) {
@@ -65,8 +73,18 @@ async function askStatus(reg) {
   if (sw) sw.postMessage({ type: 'ot-sw-status' });
 }
 
+let optIn = null;
+
+/** A tap on the title pill: reload onto a new version (0315), or save for offline under Data Saver (0339). */
+export function offlineTap() {
+  if (offline.updateReady) location.reload();
+  else if (offline.saveData && optIn) optIn();
+}
+
 /**
- * Register the service worker (production builds only; `?nosw` opts out for tests).
+ * Register the service worker (production builds only; `?nosw` opts out for tests). Under Data
+ * Saver (0339) a browser with no worker yet waits: the ~3.6 MB precache starts on a tap on the
+ * pill, or when Data Saver is switched off. A worker installed earlier is never dropped.
  * @param {string} base the app's base URL
  */
 export function registerOffline(base) {
@@ -111,6 +129,25 @@ export function registerOffline(base) {
   // Offline, register() can't fetch sw.js to check for an update and rejects, but the worker
   // installed on the last visit still runs the page: ask it, don't give up.
   const ask = () => sw.ready.then(askStatus).catch(() => {});
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    optIn = null;
+    if (offline.saveData) { offline.saveData = false; offline.optedIn = true; emit(); }
+    register(sw, base, ask);
+  };
+  if (sw.controller || !wantsSaveData()) { start(); emit(); return; }
+  optIn = start;
+  const conn = navigator.connection;
+  if (conn && conn.addEventListener) conn.addEventListener('change', () => { if (!wantsSaveData()) start(); });
+  // No worker controls this page, but one may be installed (a hard reload): keep it running.
+  const wait = () => { if (!started) { offline.saveData = true; emit(); } };
+  Promise.resolve().then(() => sw.getRegistration(base)).then((reg) => (reg ? start() : wait()), wait);
+  emit();
+}
+
+function register(sw, base, ask) {
   sw.register(`${base}sw.js`, { scope: base }).then((reg) => {
     if (!reg) { offline.supported = false; emit(); return; } // blocked (automation, policies)
     askStatus(reg); ask();
@@ -120,7 +157,6 @@ export function registerOffline(base) {
       else { offline.supported = false; emit(); }
     }).catch(() => {});
   });
-  emit();
 }
 
 // For tests (?debug): the live status.

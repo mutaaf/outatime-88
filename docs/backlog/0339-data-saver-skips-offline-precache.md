@@ -1,12 +1,12 @@
 ---
 id: 0339
 title: Browser Data Saver is respected, so the 3.6 MB offline precache waits for a tap instead of running on mobile data
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: performance
 created: 2026-12-06
-pr:
+pr: 375
 ---
 
 ## Why
