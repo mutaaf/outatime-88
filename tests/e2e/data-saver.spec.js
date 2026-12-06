@@ -58,18 +58,42 @@ for (const [w, h] of [[1280, 720], [390, 844]]) {
 
 test('Data Saver switched off mid-session starts the offline save by itself', async ({ page }) => {
   test.setTimeout(90_000);
-  watchPage(page);
+  const problems = watchPage(page);
   await stubConnection(page, true);
+  const sw = swRequests(page);
   await page.goto(`${APP}?debug`);
   const pill = page.locator('#offlinePill');
   await expect(pill).toHaveText(/SAVE DATA ON/, { timeout: 20_000 });
+  await page.waitForLoadState('networkidle');
+  expect(sw).toEqual([]);
   await page.evaluate(() => window.__setSaveData(false));
   await expect(pill).toHaveText(/READY FOR OFFLINE/, { timeout: 40_000 });
+  expect(await registered(page)).toBe(true);
+  expect(problems).toEqual([]);
+});
+
+test('a gamepad saves for offline with Y on the title', async ({ page }) => {
+  test.setTimeout(90_000);
+  const problems = watchPage(page);
+  await page.addInitScript(() => {
+    const pad = { connected: true, index: 0, id: 'test pad', mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+    window.__pad = pad;
+    navigator.getGamepads = () => [pad];
+  });
+  await stubConnection(page, true);
+  await page.goto(`${APP}?debug`);
+  await page.waitForFunction(() => window.__OT.home());
+  const pill = page.locator('#offlinePill');
+  await expect(pill).toHaveText(/SAVE DATA ON/, { timeout: 20_000 });
+  await expect(pill).toHaveAttribute('title', /gamepad: Y/);
+  await page.evaluate(() => { window.__pad.buttons[3].pressed = true; });
+  await expect(pill).toHaveText(/READY FOR OFFLINE/, { timeout: 40_000 });
+  expect(problems).toEqual([]);
 });
 
 test('a worker saved before Data Saver was turned on is kept and still reports ready', async ({ page }) => {
   test.setTimeout(90_000);
-  watchPage(page);
+  const problems = watchPage(page);
   await page.addInitScript(() => { if (sessionStorage.getItem('ds-on')) Object.defineProperty(Navigator.prototype, 'connection', { configurable: true, get: () => ({ saveData: true, addEventListener() {} }) }); });
   await page.goto(`${APP}?debug`);
   const pill = page.locator('#offlinePill');
@@ -79,4 +103,5 @@ test('a worker saved before Data Saver was turned on is kept and still reports r
   expect(await page.evaluate(() => navigator.connection.saveData)).toBe(true);
   await expect(pill).toHaveText(/READY FOR OFFLINE/, { timeout: 20_000 });
   expect(await registered(page)).toBe(true);
+  expect(problems).toEqual([]);
 });

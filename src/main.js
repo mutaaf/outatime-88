@@ -1588,7 +1588,7 @@ function startOffline({ registerOffline, onOffline, offlineLabel, offlineTap }) 
     pill.classList.toggle('is-update', !!s.updateReady); // a 44 px action button (0315)
     pill.classList.toggle('is-optin', s.saveData); // 0339: also a 44 px button
     if (s.updateReady) pill.title = 'Reload to play the new version (gamepad: Y)';
-    else if (s.saveData) pill.title = 'Data Saver is on: tap to save the game (~4 MB) for offline play';
+    else if (s.saveData) pill.title = 'Data Saver is on: tap to save the game (~4 MB) for offline play (gamepad: Y)';
     else if (!s.ready) pill.title = '';
     // The install / Add-to-Home-Screen hint is a lazy chunk, shown once everything is saved.
     if (s.ready && !offlineHintLoaded) {

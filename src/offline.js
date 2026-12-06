@@ -134,8 +134,12 @@ export function registerOffline(base) {
     if (started) return;
     started = true;
     optIn = null;
-    if (offline.saveData) { offline.saveData = false; offline.optedIn = true; emit(); }
-    register(sw, base, ask);
+    const opted = offline.saveData;
+    if (opted) { offline.saveData = false; offline.optedIn = true; emit(); }
+    // A tap that can't reach sw.js (no network) offers the opt-in again rather than using it up.
+    register(sw, base, ask, opted && (() => {
+      started = false; optIn = start; offline.optedIn = false; offline.saveData = true; emit();
+    }));
   };
   if (sw.controller || !wantsSaveData()) { start(); emit(); return; }
   optIn = start;
@@ -147,13 +151,14 @@ export function registerOffline(base) {
   emit();
 }
 
-function register(sw, base, ask) {
+function register(sw, base, ask, retry) {
   sw.register(`${base}sw.js`, { scope: base }).then((reg) => {
     if (!reg) { offline.supported = false; emit(); return; } // blocked (automation, policies)
     askStatus(reg); ask();
   }).catch(() => {
     sw.getRegistration(base).then((reg) => {
       if (reg) ask();
+      else if (retry) retry();
       else { offline.supported = false; emit(); }
     }).catch(() => {});
   });

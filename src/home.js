@@ -223,8 +223,8 @@ export function createHome(h) {
     if (padPrev) {
       if (a && !padPrev.a) { if (onResults) clickIf('btnPlayAgain'); else h.play(); }
       else if (b && !padPrev.b && onResults) goHome();
-      // NEW VERSION (0315): Y on the title presses the reload pill (only while it offers one).
-      else if (y && !padPrev.y && onTitle && $('offlinePill') && $('offlinePill').classList.contains('is-update')) clickIf('offlinePill');
+      // NEW VERSION (0315) / SAVE DATA ON (0339): Y on the title presses the pill (only while it offers a tap).
+      else if (y && !padPrev.y && onTitle && $('offlinePill') && /\bis-(update|optin)\b/.test($('offlinePill').className)) clickIf('offlinePill');
     }
     padPrev = { a, b, y };
   }

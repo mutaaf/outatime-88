@@ -99,6 +99,32 @@ describe('Data Saver holds the offline precache (0339)', () => {
     expect(mod.offline.saveData).toBe(false);
   });
 
+  it('a tap that cannot reach sw.js (offline) offers the opt-in again instead of using it up', async () => {
+    const w = fakeWorld({ saveData: true });
+    mod = await import('../../src/offline.js');
+    mod.registerOffline('/outatime/');
+    await flush();
+    w.sw.register.mockImplementationOnce(async () => { throw new TypeError('offline'); });
+    mod.offlineTap();
+    await flush(); await flush();
+    expect(mod.offline.supported).toBe(true);
+    expect(mod.offline.saveData).toBe(true);
+    expect(mod.offlineLabel()).toBe('✈️ SAVE DATA ON · TAP FOR OFFLINE');
+    mod.offlineTap(); // back online: the next tap registers
+    expect(w.sw.register).toHaveBeenCalledTimes(2);
+    expect(mod.offline.saveData).toBe(false);
+  });
+
+  it('a failed registration lookup still offers the opt-in', async () => {
+    const w = fakeWorld({ saveData: true });
+    w.sw.getRegistration.mockImplementation(async () => { throw new Error('denied'); });
+    mod = await import('../../src/offline.js');
+    mod.registerOffline('/outatime/');
+    await flush();
+    expect(w.sw.register).not.toHaveBeenCalled();
+    expect(mod.offline.saveData).toBe(true);
+  });
+
   it('the NEW VERSION tap still reloads', async () => {
     fakeWorld({ saveData: false });
     mod = await import('../../src/offline.js');
