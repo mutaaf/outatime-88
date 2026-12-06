@@ -1570,16 +1570,15 @@ function frame(timestamp) {
 const loadOffline = () => import('./offline.js');
 function registerServiceWorker() {
   if (!import.meta.env.PROD) return;
-  loadOffline().then(({ registerOffline, onOffline, offlineLabel }) => startOffline(registerOffline, onOffline, offlineLabel)).catch(() => {});
+  loadOffline().then(startOffline).catch(() => {});
 }
-function startOffline(registerOffline, onOffline, offlineLabel) {
+function startOffline({ registerOffline, onOffline, offlineLabel, offlineTap }) {
   registerOffline(import.meta.env.BASE_URL);
   const pill = document.getElementById('offlinePill');
-  let st = null;
   // NEW VERSION (0315): a tap or Enter on the pill reloads onto the new deploy, never by itself.
-  if (pill) pill.addEventListener('click', () => { if (st && st.updateReady) location.reload(); });
+  // SAVE DATA ON (0339): a tap starts the offline download Data Saver held back.
+  if (pill) pill.addEventListener('click', offlineTap);
   onOffline((s) => {
-    st = s;
     document.documentElement.classList.toggle('is-offline', !s.online);
     if (!pill) return;
     const label = offlineLabel(s);
@@ -1587,7 +1586,10 @@ function startOffline(registerOffline, onOffline, offlineLabel) {
     pill.classList.toggle('hidden', !label);
     pill.classList.toggle('is-ready', s.ready);
     pill.classList.toggle('is-update', !!s.updateReady); // a 44 px action button (0315)
+    pill.classList.toggle('is-optin', s.saveData); // 0339: also a 44 px button
     if (s.updateReady) pill.title = 'Reload to play the new version (gamepad: Y)';
+    else if (s.saveData) pill.title = 'Data Saver is on: tap to save the game (~4 MB) for offline play (gamepad: Y)';
+    else if (!s.ready) pill.title = '';
     // The install / Add-to-Home-Screen hint is a lazy chunk, shown once everything is saved.
     if (s.ready && !offlineHintLoaded) {
       offlineHintLoaded = true;
