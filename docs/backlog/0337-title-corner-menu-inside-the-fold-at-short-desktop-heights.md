@@ -1,12 +1,12 @@
 ---
 id: 0337
 title: Title corner menu (EVENTS, RANKS, GARAGE, SOUND, SETTINGS) is cut off by the window edge between 521 and 599 px tall
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: accessibility
 created: 2026-12-06
-pr:
+pr: 371
 ---
 
 ## Why
@@ -38,10 +38,10 @@ wordmark, PLAY CTA, and chips gap) so the corner row keeps `max(10px, safe-area)
 Prefer one shared breakpoint constant in a comment over three copies of the number. No JS.
 
 ## Acceptance criteria
-- [ ] At 1280 wide and every height from 480 to 760 in steps of 10, each of `#btnOpenEvents`, `#btnOpenLeaderboard`, `#btnOpenGarageFromTitle`, `#btnMuteStartModal`, `#btnOpenSettings` has its whole rect inside the viewport
-- [ ] The hero car is not covered by the PLAY button, nor the hook cards by the corner row, at 1280x560 and 1024x560 (screenshot checked)
-- [ ] 1280x720 and 1366x768 title layouts are pixel-identical to today (screenshot diff)
-- [ ] 390x844 and 844x390 unchanged
+- [x] At 1280 wide and every height from 480 to 760 in steps of 10, each of `#btnOpenEvents`, `#btnOpenLeaderboard`, `#btnOpenGarageFromTitle`, `#btnMuteStartModal`, `#btnOpenSettings` has its whole rect inside the viewport
+- [x] The hero car is not covered by the PLAY button, nor the hook cards by the corner row, at 1280x560 and 1024x560 (screenshot checked)
+- [x] 1280x720 and 1366x768 title layouts are pixel-identical to today (screenshot diff)
+- [x] 390x844 and 844x390 unchanged
 
 ## Test plan
 New e2e (e.g. tests/e2e/title-short-desktop.spec.js): loop the heights above with `setViewportSize`,

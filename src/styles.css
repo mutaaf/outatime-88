@@ -268,13 +268,23 @@ body.on-title #levelUpBanner, body.on-title #stormGlow, body.on-title #hudStorm,
 /* A pad in hand (ticket 0007, setLastInput in src/input.js) names the stick, whatever the screen. */
 body.input-pad .steer-hint .hint-touch, body.input-pad .steer-hint .hint-keys { display: none; }
 body.input-pad .steer-hint .hint-pad { display: inline; }
-@media (max-height: 520px) {
+/* Short titles (0337): the compact title covers every landscape window under the roomy desktop rule's
+   600 px (min-height: 600px here and in home.css), so 521-599 px tall no longer gets the full-size stack
+   with nowhere to put it (the corner icons fell off the bottom edge). Portrait phones keep their own rules. */
+@media (max-height: 520px), (max-height: 599.98px) and (orientation: landscape) {
   .title-screen { padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
   .title-screen .wordmark { font-size: 2.4rem; }
   .play-cta { min-height: 64px; }
   .play-cta-label { font-size: 24px; }
   .title-mid { gap: 6px; }
 }
+/* Short wide windows (0337): the offline pill leaves the stack for the bottom edge between the corner icon
+   groups, as on the roomy desktop title, so the stack fits down to 480 px tall. */
+@media (min-width: 700px) and (min-height: 430.02px) and (max-height: 599.98px) and (orientation: landscape) {
+  .title-mid > .offline-pill { position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); translate: -50% 0; }
+}
+/* A friend's challenge takes the hook cards' place under 600 px tall, as on every other title layout (0337). */
+@media (max-height: 599.98px) and (orientation: landscape) { .title-screen:has(#challengeBanner:not(.hidden)) .home-hooks { display: none; } }
 @media (prefers-reduced-motion: reduce) { .play-cta, .steer-hint { animation: none; } }
 /* Leaderboard (ticket 0025) */
 .board-tab {
