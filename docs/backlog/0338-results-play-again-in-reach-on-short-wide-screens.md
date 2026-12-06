@@ -1,12 +1,12 @@
 ---
 id: 0338
 title: Desktop results card strands PLAY AGAIN below the fold at laptop heights, beside an empty left column
-status: ready
+status: shipped
 priority: P1
 size: M
 lens: player-feel
 created: 2026-12-06
-pr:
+pr: 372
 ---
 
 ## Why
