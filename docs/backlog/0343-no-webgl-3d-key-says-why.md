@@ -1,12 +1,12 @@
 ---
 id: 0343
 title: Pressing T (or the 3D toggle) with WebGL off says why instead of doing nothing
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: tech-health
 created: 2026-12-07
-pr:
+pr: 381
 ---
 
 ## Why

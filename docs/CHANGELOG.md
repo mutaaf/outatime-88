@@ -269,3 +269,4 @@ One line per shipped change, newest last: `YYYY-MM-DD · #<ticket> · <player-fa
 2026-12-07 · 0340 · On a short laptop window or a landscape phone, PLAY AGAIN, HOME and RANKS (and NEXT) stay pinned at the bottom of the results card instead of hiding below the fold
 2026-12-07 · 0341 · In a narrow landscape window (split view, a resized desktop window), PLAY AGAIN, HOME and RANKS stay pinned at the bottom of the results card, and on small landscape screens PLAY AGAIN no longer runs past the edge of the card
 2026-12-07 · 0342 · On the title screen, coins and power-ups on the attract road stay far down the road instead of growing over the hero car and the taglines
+2026-12-07 · 0343 · On a browser with WebGL turned off, pressing T (or opening a ?view=3d link) now says "3D needs WebGL, which this browser has turned off." once, even on the title screen, instead of doing nothing

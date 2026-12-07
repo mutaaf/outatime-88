@@ -228,6 +228,9 @@ body.on-title header, body.on-title #touchControlsLayer, body.on-title #steerHin
 body.on-title #announcerContainer > *, body.on-title #liveStuntTelemetry, body.on-title #forkChoiceBanner,
 /* Nothing from the last race lingers on the home screen (0185): level-up art, the storm, the stage. */
 body.on-title #levelUpBanner, body.on-title #stormGlow, body.on-title #hudStorm, body.on-title #raceStage { visibility: hidden; }
+/* The one announcement the title shows (0343): T or ?view=3d with WebGL off says why. */
+body.on-title #announcerContainer.say-title > #announcerMain { visibility: visible; }
+body.on-title #announcerContainer.say-title { position: fixed; top: auto; bottom: calc(112px + env(safe-area-inset-bottom)); z-index: 35; }
 .title-icons { padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
 .title-screen {
   background: linear-gradient(180deg, rgba(5,5,13,0.92) 0%, rgba(5,5,13,0.35) 26%, rgba(5,5,13,0) 42%, rgba(5,5,13,0) 58%, rgba(5,5,13,0.55) 74%, rgba(5,5,13,0.94) 100%);
@@ -373,7 +376,7 @@ body.input-pad .steer-hint .hint-pad { display: inline; }
   background: rgba(2, 6, 23, 0.82); border: 2px solid rgba(255, 43, 214, 0.7); box-shadow: 0 0 14px rgba(255, 43, 214, 0.25); }
 .title-view b { padding: 3px 9px; border-radius: 9999px; color: #94a3b8; }
 .title-view[aria-pressed="false"] .v2, .title-view[aria-pressed="true"] .v3 { background: #ff2bd6; color: #fff; box-shadow: 0 0 12px rgba(255, 43, 214, 0.7); }
-.title-view:disabled { opacity: 0.45; }
+.title-view:disabled, .title-view[aria-disabled="true"] { opacity: 0.45; }
 
 /* Race HUD (ticket 0051). One grid; areas move per screen shape. Sizes scale with the
    viewport (vmin) so a 13" iPad reads as well as a phone. */
