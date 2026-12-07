@@ -2,6 +2,12 @@
 // them and a coin grew to 120-300 px over the hero car. Now none is drawn nearer than TITLE_GAP
 // (3000) ahead. Each test rolls the title road to just before a real pickup and watches it come in
 // all the way past the hero car (a few seconds, not a 30 s wait for one to show up by chance).
+// LEAD starts it just beyond the fade (TITLE_GAP 3000 + TITLE_ITEM_FADE 1500), fully drawn: the
+// CI job sits near its 30 min limit and the flake guard runs this spec 5 times. The 2D tests
+// still watch it until it is behind the camera (an unfixed coin peaks between hero car and lens).
+const LEAD = 5000;
+/** In-page: the hero car (trackPos + ROAD_CFG.playerZOffset) has reached Z `z`. */
+const pastHeroCar = (z) => window.__OT.GameState.trackPos + 1250 > z;
 import { test, expect } from '@playwright/test';
 import { APP, watchPage } from './helpers.js';
 
@@ -27,9 +33,9 @@ for (const vp of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
     await page.waitForFunction(() => window.__OT && window.__OT.home() && window.__OT.pickupArt(), null, { timeout: 20000 });
     for (let round = 0; round < 2; round++) {
       await page.evaluate(() => { window.__OT.pickupArt().iconMax = 0; });
-      const z = await toNextPickup(page, 6500);
+      const z = await toNextPickup(page, LEAD);
       expect(z, 'a pickup ahead on the title road').not.toBeNull();
-      // Watch it from 6500 ahead (drawn, small) until it is behind the camera.
+      // Watch it from LEAD ahead (drawn, small) until it is behind the camera.
       await page.waitForFunction((z) => window.__OT.GameState.trackPos > z, z, { timeout: 15000 });
       const s = await page.evaluate(() => ({ icon: window.__OT.pickupArt().iconMax, status: window.__OT.GameState.status }));
       expect(s.status).toBe('TITLE');
@@ -48,9 +54,10 @@ test('3D title places no pickup inside the hero car gap', async ({ page }) => {
   await page.goto(`${APP}?debug&view=3d`);
   await page.waitForFunction(() => { const v = window.__OT && window.__OT.view(); return v && v.stats && v.stats.frames > 3; }, null, { timeout: 20000 });
   await page.evaluate(() => { window.__OT.view().stats.titleNear = 1e9; });
-  const z = await toNextPickup(page, 6500);
+  const z = await toNextPickup(page, LEAD);
   expect(z).not.toBeNull();
-  await page.waitForFunction((z) => window.__OT.GameState.trackPos > z, z, { timeout: 30000 });
+  // stats.titleNear only counts pickups ahead of the hero car, so stop once it gets there.
+  await page.waitForFunction(pastHeroCar, z, { timeout: 30000 });
   const st = await page.evaluate(() => ({ near: window.__OT.view().stats.titleNear, status: window.__OT.GameState.status, mode: window.__OT.view().mode }));
   expect(st.mode).toBe('3d');
   expect(st.status).toBe('TITLE');
