@@ -2,7 +2,7 @@
 // on it may drive up beside the hero car. The race's own bodies are laid out exactly like
 // LiveTraffic.init (grid, traffic, obstacles) and the title is played for 20 s at 60 fps.
 import { describe, it, expect } from 'vitest';
-import { TITLE_GAP, TITLE_ITEM_FADE, frameTitle, titleItemAlpha } from '../../src/title-frame.js';
+import { TITLE_GAP, TITLE_ITEM_FADE, frameTitle, titleItemAlpha, titleItemScale } from '../../src/title-frame.js';
 import { createLine, createHazardPlanner } from '../../src/cleanline.js';
 import { gridSlot } from '../../src/raceflow.js';
 import { materialFor } from '../../src/materials.js';
@@ -161,5 +161,25 @@ describe('title pickups keep-out (0342)', () => {
       const roadW = (ROAD_CFG.cameraDepth / D) * ROAD_CFG.roadWidth * w / 2;
       expect(roadW * 0.24 * 0.95, `${w}`).toBeLessThan(80);
     }
+  });
+});
+
+describe('titleItemScale (0342, both renderers)', () => {
+  const pz = (st) => st.trackPos + ROAD_CFG.playerZOffset;
+  it('is always 1 outside the title: races draw every pickup at full size', () => {
+    for (const status of ['PLAYING', 'PAUSED', 'GRID', 'GAMEOVER']) {
+      const st = { status, trackPos: 5000 };
+      expect(titleItemScale(pz(st) + 10, st)).toBe(1);
+      expect(titleItemScale(pz(st) - 500, st)).toBe(1);
+    }
+  });
+  it('on the title follows titleItemAlpha from the hero car and keeps the nearest drawn pickup', () => {
+    const st = { status: 'TITLE', trackPos: 5000 }, stats = { titleNear: 1e9 };
+    expect(titleItemScale(pz(st) + 1000, st, stats)).toBe(0);
+    expect(stats.titleNear).toBe(1e9); // hidden ones don't count
+    expect(titleItemScale(pz(st) + TITLE_GAP + TITLE_ITEM_FADE / 2, st, stats)).toBeCloseTo(0.5, 6);
+    expect(titleItemScale(pz(st) + 20000, st, stats)).toBe(1);
+    expect(stats.titleNear).toBeCloseTo(TITLE_GAP + TITLE_ITEM_FADE / 2, 6);
+    expect(titleItemScale(pz(st) + TITLE_GAP + 1, st)).toBeGreaterThan(0); // stats optional
   });
 });

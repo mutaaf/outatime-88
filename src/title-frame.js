@@ -4,6 +4,8 @@
 // the race field is parked, and traffic and obstacles ride along with the road, never nearer
 // than TITLE_GAP ahead of the hero car. Every race start re-inits the road (initTrack).
 
+import { ROAD_CFG } from './data.js';
+
 /** Nearest any road body may sit ahead of the hero car on the title (sim Z). */
 export const TITLE_GAP = 3000;
 
@@ -19,6 +21,19 @@ export const TITLE_ITEM_FADE = 1500;
 export function titleItemAlpha(itemZ, playerZ) {
   const k = (itemZ - playerZ - TITLE_GAP) / TITLE_ITEM_FADE;
   return k <= 0 ? 0 : k >= 1 ? 1 : k;
+}
+
+/**
+ * The draw scale for a pickup at world Z `z` this frame: 1 in a race, titleItemAlpha on the
+ * title (hero car at trackPos + playerZOffset). With `stats`, keeps stats.titleNear = the
+ * nearest title pickup drawn (Z ahead of the hero car), a debug running minimum.
+ */
+export function titleItemScale(z, state, stats) {
+  if (state.status !== 'TITLE') return 1;
+  const d = z - state.trackPos - ROAD_CFG.playerZOffset;
+  const a = titleItemAlpha(d, 0);
+  if (a > 0 && stats && d < stats.titleNear) stats.titleNear = d;
+  return a;
 }
 
 const lists = [];

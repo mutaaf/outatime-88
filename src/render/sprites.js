@@ -8,7 +8,7 @@ import { drawRoadsideProp, drawHazardArt, drawEraProp, drawSoftShadow, queueTag,
 import { RS, LiveTraffic, live, carArt, pickupArt, hzArt } from '../main.js';
 import { road } from './road.js';
 import { thrustState } from './player.js';
-import { titleItemAlpha } from '../title-frame.js';
+import { titleItemScale } from '../title-frame.js';
 
 let rivalThrust = null;
 const drawMovers = [], moverSeg = [];
@@ -104,7 +104,7 @@ export function drawRoadside(ctx, rw, rh, eraCfg) {
         }
       } else if (PICKUPS[item.type]) {
         // On the title no pickup comes nearer than TITLE_GAP to the hero car (0342); races draw all.
-        const ta = GameState.status === 'TITLE' ? titleItemAlpha(seg.index * ROAD_CFG.segLength, GameState.trackPos + ROAD_CFG.playerZOffset) : 1;
+        const ta = titleItemScale(seg.index * ROAD_CFG.segLength, GameState);
         if (ta <= 0) continue;
         // Crisp cached icon (src/pickup-art.js); a plain disc until the chunk lands.
         const size = Math.max(6, itemW * 0.95);

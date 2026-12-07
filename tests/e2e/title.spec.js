@@ -354,20 +354,20 @@ for (const vp of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
 }
 
 // 0342 in 3D: the prop pass places no title pickup nearer than TITLE_GAP (3000) ahead of the
-// hero car, and still places pickups further out (stats.titlePickNear is a running minimum).
+// hero car, and still places pickups further out (stats.titleNear is a running minimum).
 test('3D title places no pickup inside the hero car gap', async ({ page }) => {
   test.setTimeout(60000);
   const problems = watchPage(page);
   await page.goto(`${APP}?debug&view=3d`);
   await page.waitForFunction(() => { const v = window.__OT && window.__OT.view(); return v && v.stats && v.stats.frames > 3; }, null, { timeout: 20000 });
-  await page.evaluate(() => { const st = window.__OT.view().stats; st.titlePicks = 0; st.titlePickNear = Infinity; });
+  await page.evaluate(() => { const st = window.__OT.view().stats; st.titleNear = 1e9; });
   const pos0 = await page.evaluate(() => window.__OT.GameState.trackPos);
   // Roll a good stretch of road (coin trails come every ~14000 Z).
   await page.waitForFunction((p) => window.__OT.GameState.trackPos > p + 16000, pos0, { timeout: 45000 });
   const st = await page.evaluate(() => ({ ...window.__OT.view().stats, status: window.__OT.GameState.status, mode: window.__OT.view().mode }));
   expect(st.mode).toBe('3d');
   expect(st.status).toBe('TITLE');
-  expect(st.titlePicks).toBeGreaterThan(0);
-  expect(st.titlePickNear).toBeGreaterThanOrEqual(2999);
+  expect(st.titleNear, 'pickups still placed further out').toBeLessThan(1e9);
+  expect(st.titleNear).toBeGreaterThanOrEqual(2999);
   expect(problems).toEqual([]);
 });

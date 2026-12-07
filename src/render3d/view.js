@@ -16,7 +16,7 @@ import { ROAD_CFG } from '../data.js';
 import { InputState } from '../input.js';
 import { createTrackPath } from './path.js';
 import { featureAt } from '../track.js';
-import { titleItemAlpha } from '../title-frame.js';
+import { titleItemScale } from '../title-frame.js';
 import { tyreSmokeLevel, smokeRate, createSmokePool } from '../smoke.js';
 import { bodyPose, playerPose } from '../render-pose.js';
 import { SPEC as BOARD, creativeFor, faceCanvas, faceGeneration, noteView } from '../billboard-art.js';
@@ -543,7 +543,6 @@ export function createView3D({ container, state, track, era, collectCars, obstac
 
   function syncProps(playerSeg, t) {
     for (const k in props) props[k].n = 0;
-    const title = state.status === 'TITLE', titlePz = state.trackPos + ROAD_CFG.playerZOffset;
     const end = Math.min(track.end, playerSeg + AHEAD, path.count);
     for (let i = Math.max(track.start, playerSeg - BEHIND); i < end; i++) {
       const items = track.seg(i).items;
@@ -568,14 +567,9 @@ export function createView3D({ container, state, track, era, collectCars, obstac
           case 'MC_FLARE_GREEN': placeProp('MC_FLARE_GREEN', x, y, z, 0); break;
           case 'HW_COIN': case 'PLUTONIUM': case 'REPAIR_WRENCH': case 'NOS_CAN': case 'MAGNET': case 'SHIELD': case 'DOUBLER': {
             // The title keeps pickups TITLE_GAP clear of the hero car (0342): instanced, so they
-            // shrink away over the fade instead of fading. Races always draw them at full size.
-            let ta = 1;
-            if (title) {
-              ta = titleItemAlpha(i * ROAD_CFG.segLength, titlePz);
-              if (ta <= 0) break;
-              stats.titlePicks++;
-              if (i * ROAD_CFG.segLength - titlePz < stats.titlePickNear) stats.titlePickNear = i * ROAD_CFG.segLength - titlePz;
-            }
+            // shrink away over the fade instead of fading. Races draw them at full size.
+            const ta = titleItemScale(i * ROAD_CFG.segLength, state, stats);
+            if (ta <= 0) break;
             const bob = 1.4 + Math.sin(t * 3 + (it.phase || 0)) * 0.25;
             placeProp(it.type, x, y + bob, z, yaw, ta, t * 3 + (it.phase || 0));
             placeProp('PICKUP_GLOW', x, y + bob, z, 0, (it.type === 'HW_COIN' ? 0.9 : 1.3) * ta);
@@ -1168,7 +1162,7 @@ export function createView3D({ container, state, track, era, collectCars, obstac
   }
 
   const stats = { frames: 0, dpr, chunks: 0, cars: 0, drawCalls: 0, triangles: 0, step: q.step || 0, env: false, shadows: 0, post: false, weather: 0, wheelSpin: 0, playerShape: '', smoke: 0,
-    titlePicks: 0, titlePickNear: Infinity }; // 0342 debug: pickups placed on the title, nearest one's Z ahead of the hero car (running min)
+    titleNear: 1e9 }; // 0342 debug: nearest title pickup placed, Z ahead of the hero car (running min; 1e9 = none)
 
   let clock = 0;
   return {
