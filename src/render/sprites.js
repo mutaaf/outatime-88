@@ -8,7 +8,7 @@ import { drawRoadsideProp, drawHazardArt, drawEraProp, drawSoftShadow, queueTag,
 import { RS, LiveTraffic, live, carArt, pickupArt, hzArt } from '../main.js';
 import { road } from './road.js';
 import { thrustState } from './player.js';
-import { titleItemScale } from '../title-frame.js';
+import { titleItemScale } from '../title-items.js';
 
 let rivalThrust = null;
 const drawMovers = [], moverSeg = [];

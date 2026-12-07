@@ -16,7 +16,7 @@ import { ROAD_CFG } from '../data.js';
 import { InputState } from '../input.js';
 import { createTrackPath } from './path.js';
 import { featureAt } from '../track.js';
-import { titleItemScale } from '../title-frame.js';
+import { titleItemScale } from '../title-items.js';
 import { tyreSmokeLevel, smokeRate, createSmokePool } from '../smoke.js';
 import { bodyPose, playerPose } from '../render-pose.js';
 import { SPEC as BOARD, creativeFor, faceCanvas, faceGeneration, noteView } from '../billboard-art.js';

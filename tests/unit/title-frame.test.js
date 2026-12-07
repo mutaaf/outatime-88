@@ -2,7 +2,8 @@
 // on it may drive up beside the hero car. The race's own bodies are laid out exactly like
 // LiveTraffic.init (grid, traffic, obstacles) and the title is played for 20 s at 60 fps.
 import { describe, it, expect } from 'vitest';
-import { TITLE_GAP, TITLE_ITEM_FADE, frameTitle, titleItemAlpha, titleItemScale } from '../../src/title-frame.js';
+import { TITLE_GAP, frameTitle } from '../../src/title-frame.js';
+import { TITLE_ITEM_FADE, titleItemAlpha, titleItemScale } from '../../src/title-items.js';
 import { createLine, createHazardPlanner } from '../../src/cleanline.js';
 import { gridSlot } from '../../src/raceflow.js';
 import { materialFor } from '../../src/materials.js';
@@ -165,6 +166,10 @@ describe('title pickups keep-out (0342)', () => {
 });
 
 describe('titleItemScale (0342, both renderers)', () => {
+  it('hides exactly up to TITLE_GAP (title-items keeps its own copy of the constant)', () => {
+    expect(titleItemAlpha(TITLE_GAP, 0)).toBe(0);
+    expect(titleItemAlpha(TITLE_GAP + 1, 0)).toBeGreaterThan(0);
+  });
   const pz = (st) => st.trackPos + ROAD_CFG.playerZOffset;
   it('is always 1 outside the title: races draw every pickup at full size', () => {
     for (const status of ['PLAYING', 'PAUSED', 'GRID', 'GAMEOVER']) {
