@@ -3,6 +3,7 @@
 // LiveTraffic.init (grid, traffic, obstacles) and the title is played for 20 s at 60 fps.
 import { describe, it, expect } from 'vitest';
 import { TITLE_GAP, frameTitle } from '../../src/title-frame.js';
+import { TITLE_ITEM_FADE, titleItemAlpha, titleItemScale } from '../../src/title-items.js';
 import { createLine, createHazardPlanner } from '../../src/cleanline.js';
 import { gridSlot } from '../../src/raceflow.js';
 import { materialFor } from '../../src/materials.js';
@@ -130,5 +131,60 @@ describe('title framing (0192)', () => {
     const playerZ = 50000; // trackPos far down the road, bodies laid out near the start
     frameTitle(road, playerZ, 0);
     for (const b of [...road.traffic, ...road.obstacles]) if (!b.takenDown) expect(b.worldZ - playerZ).toBeGreaterThanOrEqual(TITLE_GAP - 1e-6);
+  });
+});
+
+// Ticket 0342: pickups are track items, not bodies, so frameTitle can't lift them. The
+// renderers ask titleItemAlpha instead: nothing nearer than TITLE_GAP ahead of the hero car,
+// faded in over TITLE_ITEM_FADE beyond it, full strength further out.
+describe('title pickups keep-out (0342)', () => {
+  const playerZ = 10000;
+  it('hides an item nearer than TITLE_GAP ahead, and any item beside or behind the hero car', () => {
+    for (const dz of [-2000, -1, 0, 500, 1500, TITLE_GAP - 1, TITLE_GAP]) expect(titleItemAlpha(playerZ + dz, playerZ), `dz ${dz}`).toBe(0);
+  });
+  it('fades in past the gap and is fully drawn from TITLE_GAP + TITLE_ITEM_FADE on', () => {
+    expect(TITLE_ITEM_FADE).toBeGreaterThan(0);
+    expect(titleItemAlpha(playerZ + TITLE_GAP + TITLE_ITEM_FADE / 2, playerZ)).toBeCloseTo(0.5, 6);
+    for (const dz of [TITLE_GAP + TITLE_ITEM_FADE, TITLE_GAP + TITLE_ITEM_FADE + 1, 40000]) expect(titleItemAlpha(playerZ + dz, playerZ)).toBe(1);
+  });
+  it('never grows as an item closes in (no pop back in)', () => {
+    let last = 1;
+    for (let dz = 20000; dz >= -1000; dz -= 50) {
+      const a = titleItemAlpha(playerZ + dz, playerZ);
+      expect(a).toBeLessThanOrEqual(last);
+      last = a;
+    }
+  });
+  it('a drawn pickup stays small: at the nearest visible distance a coin is under 80 px wide at 1280x720 and 390x844', () => {
+    // sprites.js: itemW = roadW * 0.24, pickup size = itemW * 0.95 (flat road, camera at trackPos).
+    for (const [w] of VIEWPORTS) {
+      const D = TITLE_GAP + ROAD_CFG.playerZOffset; // camera to the nearest drawn item
+      const roadW = (ROAD_CFG.cameraDepth / D) * ROAD_CFG.roadWidth * w / 2;
+      expect(roadW * 0.24 * 0.95, `${w}`).toBeLessThan(80);
+    }
+  });
+});
+
+describe('titleItemScale (0342, both renderers)', () => {
+  it('hides exactly up to TITLE_GAP (title-items keeps its own copy of the constant)', () => {
+    expect(titleItemAlpha(TITLE_GAP, 0)).toBe(0);
+    expect(titleItemAlpha(TITLE_GAP + 1, 0)).toBeGreaterThan(0);
+  });
+  const pz = (st) => st.trackPos + ROAD_CFG.playerZOffset;
+  it('is always 1 outside the title: races draw every pickup at full size', () => {
+    for (const status of ['PLAYING', 'PAUSED', 'GRID', 'GAMEOVER']) {
+      const st = { status, trackPos: 5000 };
+      expect(titleItemScale(pz(st) + 10, st)).toBe(1);
+      expect(titleItemScale(pz(st) - 500, st)).toBe(1);
+    }
+  });
+  it('on the title follows titleItemAlpha from the hero car and keeps the nearest drawn pickup', () => {
+    const st = { status: 'TITLE', trackPos: 5000 }, stats = { titleNear: 1e9 };
+    expect(titleItemScale(pz(st) + 1000, st, stats)).toBe(0);
+    expect(stats.titleNear).toBe(1e9); // hidden ones don't count
+    expect(titleItemScale(pz(st) + TITLE_GAP + TITLE_ITEM_FADE / 2, st, stats)).toBeCloseTo(0.5, 6);
+    expect(titleItemScale(pz(st) + 20000, st, stats)).toBe(1);
+    expect(stats.titleNear).toBeCloseTo(TITLE_GAP + TITLE_ITEM_FADE / 2, 6);
+    expect(titleItemScale(pz(st) + TITLE_GAP + 1, st)).toBeGreaterThan(0); // stats optional
   });
 });
