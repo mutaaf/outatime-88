@@ -397,6 +397,7 @@ export const announcer = createAnnouncer({
     textEl.textContent = msg.main;
     mainEl.classList.toggle('is-beat', GameState.resumeBeat > 0); // the resume beat's big 3, 2, 1 (0231)
     mainEl.classList.toggle('has-sub', !!msg.sub);
+    mainEl.classList.toggle('say-title', msg.sub === NO_WEBGL + '.'); // the one box the title shows (0343)
     subEl.textContent = msg.sub;
     mainEl.style.opacity = '1';
     mainEl.style.transform = 'scale(1.06)';
@@ -1256,6 +1257,9 @@ function toggleGarageModal() {
 // The 3D view is a second renderer over the same simulation, loaded on demand. In 3D the
 // 2D canvas stays on top, transparent, for screen-space FX (speed lines, sparks, warp).
 const webglOk = hasWebGL();
+// 0343: the one copy for "no 3D here" (the pill's title, Settings, and the T key / ?view=3d answer).
+const NO_WEBGL = '3D needs WebGL, which this browser has turned off';
+let toldNoWebGL = false;
 let activeView = '2d';
 export let view3d = null;
 let view3dLoading = false;
@@ -1333,6 +1337,13 @@ function disable3D() {
 }
 
 function setRenderMode(mode, { persist = true } = {}) {
+  // Asked for 3D with WebGL off (0343): say why, once a tab, and stay 2D. The box shows on the title too.
+  if (mode === '3d' && !webglOk) {
+    if (toldNoWebGL) return;
+    toldNoWebGL = true;
+    triggerAnnouncement('🎞️ 2D VIEW', NO_WEBGL + '.', 3200);
+    return;
+  }
   activeView = mode === '3d' && webglOk ? '3d' : '2d';
   if (persist) { SaveStore.data.renderMode = activeView; SaveStore.save(); }
   if (activeView === '3d') enable3D(); else disable3D();
@@ -1340,6 +1351,7 @@ function setRenderMode(mode, { persist = true } = {}) {
 }
 
 function toggleRenderMode() {
+  if (!webglOk) { setRenderMode('3d'); return; }
   setRenderMode(toggledPref(activeView));
   triggerAnnouncement(activeView === '3d' ? '🧊 3D VIEW' : '🎞️ 2D VIEW', '', 900);
 }
@@ -1351,7 +1363,7 @@ function syncViewModeUI() {
     t.setAttribute('aria-pressed', on ? 'true' : 'false');
     t.setAttribute('aria-busy', view3dLoading ? 'true' : 'false');
     t.disabled = !webglOk;
-    t.title = webglOk ? 'Switch between the 2D and 3D view (T)' : '3D needs WebGL, which this browser has turned off';
+    t.title = webglOk ? 'Switch between the 2D and 3D view (T)' : NO_WEBGL;
   }
   for (const [id, mine] of [['setView2d', false], ['setView3d', true]]) {
     const b = document.getElementById(id);
@@ -1361,7 +1373,7 @@ function syncViewModeUI() {
   }
   const note = document.getElementById('setViewNote');
   if (note) {
-    note.textContent = !webglOk ? '3D needs WebGL, which this browser has turned off.'
+    note.textContent = !webglOk ? NO_WEBGL + '.'
       : view3dLoading ? 'Loading the 3D view…'
         : '3D draws the same race in real 3D. Press T to flip mid-race.';
   }
@@ -1663,12 +1675,14 @@ window.onload = () => {
   GameState.levelIndex = SaveStore.data.selectedLevel || 0;
   initTrack();
   bindAllControls();
+  const viewQuery = new URLSearchParams(location.search).get('view');
   setRenderMode(resolveRenderMode({
     saved: SaveStore.data.renderMode,
-    query: new URLSearchParams(location.search).get('view'),
+    query: viewQuery,
     webgl: webglOk,
     lowEnd: isLowEnd(),
   }), { persist: false });
+  if (viewQuery === '3d' && !webglOk) setRenderMode('3d'); // says why (0343)
   renderCharacterRosterGrid();
   const savedCar = ROSTER.findIndex((c) => c.id === SaveStore.data.garage.selected);
   if (!selectCharacterByIndex(Math.max(0, savedCar))) selectCharacterByIndex(0);
