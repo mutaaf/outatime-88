@@ -1035,7 +1035,7 @@ body.rc-grid-up .tc-guide { opacity: 0 !important; transition: none; }
 @media (max-height: 520px) and (orientation: landscape) and (max-width: 759.98px) {
   .end-actions .end-lbl { display: none; }
   .end-actions :is(.end-btn-home, .end-btn-side) { flex: 0 0 44px; padding: 0; }
-  .end-actions .end-btn-main { padding: 0 6px; letter-spacing: 0.02em; }
+  .end-actions .end-btn-main { padding: 0 6px; font-size: 14px; letter-spacing: 0.02em; }
 }
 .end-btn { flex: 1; min-height: 48px; padding: 0 10px; border-radius: 14px; font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 900; white-space: nowrap; }
 .end-btn.hidden { display: none; }

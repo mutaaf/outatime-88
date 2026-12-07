@@ -50,12 +50,12 @@ const overlaps = (a, b) => a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5 && a
 
 // 0340: laptop windows and landscape phones at or under 520 px tall (the compact two-column card) too.
 // 0341: landscape windows under 760 px wide and over 520 px tall (small tablet split view, a resized desktop window) get the
-// one-column card; 640x480 and 667x375 are the compact card under 760 px wide, whose row now drops the HOME / RANKS
+// one-column card; 640x480, 667x375 and 568x320 are the compact card under 760 px wide, whose row now drops the HOME / RANKS
 // labels to fit its ~266-280 px right column. With NEXT too the row is still ~70 px wider than that column (follow-up),
 // so those two run without NEXT: PLAY AGAIN and the rest of the row are held on screen and inside the card.
-const NO_NEXT = new Set(['640x480', '667x375']);
+const NO_NEXT = new Set(['640x480', '667x375', '568x320']);
 for (const vp of [{ width: 1366, height: 600 }, { width: 1280, height: 720 }, { width: 1024, height: 560 }, { width: 1366, height: 500 }, { width: 932, height: 430 }, { width: 844, height: 390 },
-  { width: 740, height: 560 }, { width: 640, height: 480 }, { width: 667, height: 375 }]) {
+  { width: 740, height: 560 }, { width: 640, height: 480 }, { width: 667, height: 375 }, { width: 568, height: 320 }]) {
   for (const mode of ['INFINITE', 'ARCADE']) {
     test(`PLAY AGAIN on screen without a scroll at ${vp.width}x${vp.height} (${mode})`, async ({ page }) => {
       const next = !NO_NEXT.has(`${vp.width}x${vp.height}`);
@@ -79,6 +79,7 @@ for (const vp of [{ width: 1366, height: 600 }, { width: 1280, height: 720 }, { 
           expect(r.top, `${sel} in the row`).toBeGreaterThanOrEqual(row.top);
           expect(r.bottom, `${sel} in the row`).toBeLessThanOrEqual(row.bottom);
           expect(r.right, `${sel} inside the card`).toBeLessThanOrEqual((await rect(page, '.results-card')).right);
+          expect(r.right, `${sel} on screen`).toBeLessThanOrEqual(vp.width);
         }
       }
 
