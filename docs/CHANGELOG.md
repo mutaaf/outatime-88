@@ -266,3 +266,4 @@ One line per shipped change, newest last: `YYYY-MM-DD · #<ticket> · <player-fa
 2026-12-06 · 0337 · On a short laptop window (521-599 px tall) the title's EVENTS, RANKS, GARAGE, SOUND and SETTINGS buttons are back on screen instead of cut off by the bottom edge
 2026-12-06 · 0338 · On a laptop window or tablet, PLAY AGAIN, HOME and RANKS (and NEXT) stay pinned at the bottom of the results card, so one more run never needs a scroll
 2026-12-06 · 0339 · With the browser's Data Saver on, the game no longer downloads ~4 MB for offline play by itself: the title pill reads SAVE DATA ON · TAP FOR OFFLINE and saves it on a tap
+2026-12-07 · 0340 · On a short laptop window or a landscape phone, PLAY AGAIN, HOME and RANKS (and NEXT) stay pinned at the bottom of the results card instead of hiding below the fold

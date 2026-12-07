@@ -1,12 +1,12 @@
 ---
 id: 0340
 title: PLAY AGAIN is below the fold on the Endless results card at 500 px tall (laptop windows and landscape phones)
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: player-feel
 created: 2026-12-07
-pr:
+pr: 377
 ---
 
 ## Why
