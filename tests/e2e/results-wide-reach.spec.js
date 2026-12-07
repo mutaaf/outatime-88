@@ -1,5 +1,5 @@
-// Results actions in reach on wide screens (ticket 0338): the two-column results card at laptop-window
-// heights keeps PLAY AGAIN / HOME / RANKS (and NEXT) on screen without a scroll, on the same strip 0291
+// Results actions in reach on wide screens (tickets 0338, 0340): the two-column results card at laptop-window
+// heights (and at or under 520 px tall) keeps PLAY AGAIN / HOME / RANKS (and NEXT) on screen without a scroll, on the same strip 0291
 // gave portrait phones, and the strip never sits on the initials box, POST or the share banner when you
 // scroll (or Tab) to them. Endless is the tallest card (goals + power-up shop); Arcade has the finish order.
 import { test, expect } from '@playwright/test';
@@ -48,7 +48,9 @@ const scrollModal = async (page, to) => {
 };
 const overlaps = (a, b) => a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5 && a.left < b.right - 0.5 && b.left < a.right - 0.5;
 
-for (const vp of [{ width: 1366, height: 600 }, { width: 1280, height: 720 }, { width: 1024, height: 560 }]) {
+// 0340: laptop windows and landscape phones at or under 520 px tall (the compact two-column card) too.
+// (At 667x375 a four-button row with NEXT is wider than the card, in or out of the strip: not covered here.)
+for (const vp of [{ width: 1366, height: 600 }, { width: 1280, height: 720 }, { width: 1024, height: 560 }, { width: 1366, height: 500 }, { width: 932, height: 430 }, { width: 844, height: 390 }]) {
   for (const mode of ['INFINITE', 'ARCADE']) {
     test(`PLAY AGAIN on screen without a scroll at ${vp.width}x${vp.height} (${mode})`, async ({ page }) => {
       const problems = await results(page, vp, mode);

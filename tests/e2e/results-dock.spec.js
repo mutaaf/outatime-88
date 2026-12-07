@@ -1,7 +1,7 @@
 // Results actions in reach on phones (ticket 0291): on a portrait phone the PLAY AGAIN / HOME / RANKS
 // row sticks to the bottom of the scrolling results card, so one more run is always one tap away,
 // and it never sits on the initials box, POST or the share banner when you scroll to them.
-// Landscape phones keep the row in the flow; wide screens get their own strip (0338, results-wide-reach.spec.js).
+// Landscape screens get their own strip across the right column (0338, 0340: results-wide-reach.spec.js).
 import { test, expect } from '@playwright/test';
 import { APP, watchPage } from './helpers.js';
 
@@ -80,9 +80,12 @@ for (const vp of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
 }
 
 for (const vp of [{ width: 844, height: 390 }]) {
-  test(`results actions stay in the flow at ${vp.width}x${vp.height}`, async ({ page }) => {
+  // 0340: landscape phones pin the row too (it used to sit in the flow, below the fold); reach and overlap
+  // checks for this size live in results-wide-reach.spec.js.
+  test(`results actions pinned on screen at ${vp.width}x${vp.height}`, async ({ page }) => {
     const problems = await results(page, vp);
-    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.end-actions')).position)).toBe('static');
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.end-actions')).position)).toBe('sticky');
+    expect((await rect(page, '#btnPlayAgain')).bottom).toBeLessThanOrEqual(vp.height);
     await expect(page.locator('#initialsInput')).toBeFocused();
     expect(problems).toEqual([]);
   });

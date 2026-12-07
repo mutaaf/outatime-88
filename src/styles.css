@@ -1012,10 +1012,18 @@ body.rc-grid-up .tc-guide { opacity: 0 !important; transition: none; }
 /* 0338: the wide two-column card (laptop windows, tablets) gets the same strip, across the right column:
    at 1366x600 or 1024x560 an Endless card (goals + power-up shop) is ~750 px, so PLAY AGAIN sat below the fold.
    Margins reach half the 22px column gap on the left and the card's 24px padding on the right. Moving the row
-   into the empty left column instead would put it ahead of the initials in Tab order. Short landscape phones
-   (max-height 520) keep the row in the flow. The strip's look (and safe-area bottom) is shared with 0291's rule above. */
+   into the empty left column instead would put it ahead of the initials in Tab order. Short landscape
+   (max-height 520) has its own rule below (0340). The strip's look (and safe-area bottom) is shared with 0291's rule above. */
 @media (min-width: 900px) and (min-height: 520.02px), (min-width: 760px) and (orientation: landscape) and (min-height: 520.02px) {
   .end-actions:not(.end-actions-2) { margin: 10px -24px 0 -11px; padding-left: 11px; padding-right: 24px; }
+}
+/* 0340: short landscape (laptop windows and landscape phones at or under 520 px tall, the compact two-column card)
+   gets the strip too: at 1366x500 or 932x430 an Endless card left PLAY AGAIN ~100 px below the fold. Margins reach half
+   the 12px column gap on the left and the card's 14px side padding on the right; a thinner strip for the short screen. */
+@media (max-height: 520px) and (orientation: landscape) {
+  #gameOverModal { scroll-padding-bottom: 72px; }
+  .end-actions:not(.end-actions-2) { position: sticky; bottom: -12px; z-index: 3; margin: 6px -14px 0 -6px; padding: 6px 14px max(8px, env(safe-area-inset-bottom)) 6px;
+    background: #0f172a; border-top: 1px solid rgba(255, 136, 0, 0.35); box-shadow: 0 -10px 18px rgba(15, 23, 42, 0.9); }
 }
 .end-btn { flex: 1; min-height: 48px; padding: 0 10px; border-radius: 14px; font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 900; white-space: nowrap; }
 .end-btn.hidden { display: none; }
