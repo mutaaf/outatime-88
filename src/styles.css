@@ -1021,7 +1021,9 @@ body.rc-grid-up .tc-guide { opacity: 0 !important; transition: none; }
    gets the strip too: at 1366x500 or 932x430 an Endless card left PLAY AGAIN ~100 px below the fold. Margins reach half
    the 12px column gap on the left and the card's 14px side padding on the right; a thinner strip for the short screen. */
 @media (max-height: 520px) and (orientation: landscape) {
-  #gameOverModal { scroll-padding-bottom: 72px; }
+  /* The notch and rounded corners sit at the sides in landscape: keep the pinned buttons out of them. The scroll padding
+     leaves a Tab-focused control a few px clear of the strip (and its shadow) above the home indicator. */
+  #gameOverModal { scroll-padding-bottom: calc(68px + env(safe-area-inset-bottom)); padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
   .end-actions:not(.end-actions-2) { position: sticky; bottom: -12px; z-index: 3; margin: 6px -14px 0 -6px; padding: 6px 14px max(8px, env(safe-area-inset-bottom)) 6px;
     background: #0f172a; border-top: 1px solid rgba(255, 136, 0, 0.35); box-shadow: 0 -10px 18px rgba(15, 23, 42, 0.9); }
 }

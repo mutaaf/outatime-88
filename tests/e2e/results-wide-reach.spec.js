@@ -8,8 +8,9 @@ import { APP, watchPage } from './helpers.js';
 const KEY = 'outatime_cruisn_88_save_v2';
 
 async function results(page, vp, mode) {
+  const { width, height } = vp;
   const problems = watchPage(page);
-  await page.setViewportSize(vp);
+  await page.setViewportSize({ width, height });
   // No initials yet: the card shows its tallest board (the initials form).
   await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ onboarded: true })), KEY);
   await page.goto(`${APP}?debug`);
@@ -24,10 +25,10 @@ async function results(page, vp, mode) {
   if (mode === 'ARCADE') await expect(page.locator('#endPodium li').first()).toBeVisible();
   else await expect(page.locator('#endShop')).toBeVisible();
   // Worst case: the share banner (shown once its preview is drawn) and NEXT (shown when a level unlocked).
-  await page.evaluate(() => {
+  await page.evaluate((noNext) => {
     document.getElementById('btnShare').classList.remove('hidden');
-    document.getElementById('btnNextRace').classList.remove('hidden');
-  });
+    document.getElementById('btnNextRace').classList.toggle('hidden', noNext);
+  }, !!vp.noNext);
   await page.evaluate(() => document.fonts.ready);
   return problems;
 }
@@ -49,8 +50,9 @@ const scrollModal = async (page, to) => {
 const overlaps = (a, b) => a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5 && a.left < b.right - 0.5 && b.left < a.right - 0.5;
 
 // 0340: laptop windows and landscape phones at or under 520 px tall (the compact two-column card) too.
-// (At 667x375 a four-button row with NEXT is wider than the card, in or out of the strip: not covered here.)
-for (const vp of [{ width: 1366, height: 600 }, { width: 1280, height: 720 }, { width: 1024, height: 560 }, { width: 1366, height: 500 }, { width: 932, height: 430 }, { width: 844, height: 390 }]) {
+// At 667x375 (small landscape phone) a four-button row with NEXT is wider than the card, in or out of the strip
+// (its own follow-up), so that size is checked without NEXT.
+for (const vp of [{ width: 1366, height: 600 }, { width: 1280, height: 720 }, { width: 1024, height: 560 }, { width: 1366, height: 500 }, { width: 932, height: 430 }, { width: 844, height: 390 }, { width: 667, height: 375, noNext: true }]) {
   for (const mode of ['INFINITE', 'ARCADE']) {
     test(`PLAY AGAIN on screen without a scroll at ${vp.width}x${vp.height} (${mode})`, async ({ page }) => {
       const problems = await results(page, vp, mode);
@@ -64,7 +66,7 @@ for (const vp of [{ width: 1366, height: 600 }, { width: 1280, height: 720 }, { 
       for (const at of ['top', 'end']) {
         await scrollModal(page, at);
         const row = await rect(page, '.end-actions');
-        for (const sel of ['#btnPlayAgain', '#btnHomeFromEnd', '#btnOpenLeaderboardFromEnd', '#btnNextRace']) {
+        for (const sel of ['#btnPlayAgain', '#btnHomeFromEnd', '#btnOpenLeaderboardFromEnd', ...(vp.noNext ? [] : ['#btnNextRace'])]) {
           const r = await rect(page, sel);
           expect(r.top, `${sel} top, scrolled to ${at}`).toBeGreaterThanOrEqual(0);
           expect(r.bottom, `${sel} bottom, scrolled to ${at}`).toBeLessThanOrEqual(vp.height);
