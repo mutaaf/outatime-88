@@ -1,4 +1,4 @@
-// Results actions in reach on wide screens (tickets 0338, 0340): the two-column results card at laptop-window
+// Results actions in reach on wide screens (tickets 0338, 0340, 0341): the two-column results card at laptop-window
 // heights (and at or under 520 px tall) keeps PLAY AGAIN / HOME / RANKS (and NEXT) on screen without a scroll, on the same strip 0291
 // gave portrait phones, and the strip never sits on the initials box, POST or the share banner when you
 // scroll (or Tab) to them. Endless is the tallest card (goals + power-up shop); Arcade has the finish order.
@@ -7,7 +7,7 @@ import { APP, watchPage } from './helpers.js';
 
 const KEY = 'outatime_cruisn_88_save_v2';
 
-async function results(page, vp, mode) {
+async function results(page, vp, mode, next = true) {
   const problems = watchPage(page);
   await page.setViewportSize(vp);
   // No initials yet: the card shows its tallest board (the initials form).
@@ -24,10 +24,10 @@ async function results(page, vp, mode) {
   if (mode === 'ARCADE') await expect(page.locator('#endPodium li').first()).toBeVisible();
   else await expect(page.locator('#endShop')).toBeVisible();
   // Worst case: the share banner (shown once its preview is drawn) and NEXT (shown when a level unlocked).
-  await page.evaluate(() => {
+  await page.evaluate((n) => {
     document.getElementById('btnShare').classList.remove('hidden');
-    document.getElementById('btnNextRace').classList.remove('hidden');
-  });
+    if (n) document.getElementById('btnNextRace').classList.remove('hidden');
+  }, next);
   await page.evaluate(() => document.fonts.ready);
   return problems;
 }
@@ -49,12 +49,17 @@ const scrollModal = async (page, to) => {
 const overlaps = (a, b) => a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5 && a.left < b.right - 0.5 && b.left < a.right - 0.5;
 
 // 0340: laptop windows and landscape phones at or under 520 px tall (the compact two-column card) too.
-// Not 667x375 (small landscape phone): the action row there is already wider than the card's right column, in or
-// out of the strip (with NEXT by ~70 px, without it by ~1 px on CI fonts). That is its own follow-up.
-for (const vp of [{ width: 1366, height: 600 }, { width: 1280, height: 720 }, { width: 1024, height: 560 }, { width: 1366, height: 500 }, { width: 932, height: 430 }, { width: 844, height: 390 }]) {
+// 0341: landscape windows under 760 px wide and over 520 px tall (small tablet split view, a resized desktop window) get the
+// one-column card; 640x480 and 667x375 are the compact card under 760 px wide, whose row now drops the HOME / RANKS
+// labels to fit its ~266-280 px right column. With NEXT too the row is still ~70 px wider than that column (follow-up),
+// so those two run without NEXT: PLAY AGAIN and the rest of the row are held on screen and inside the card.
+const NO_NEXT = new Set(['640x480', '667x375']);
+for (const vp of [{ width: 1366, height: 600 }, { width: 1280, height: 720 }, { width: 1024, height: 560 }, { width: 1366, height: 500 }, { width: 932, height: 430 }, { width: 844, height: 390 },
+  { width: 740, height: 560 }, { width: 640, height: 480 }, { width: 667, height: 375 }]) {
   for (const mode of ['INFINITE', 'ARCADE']) {
     test(`PLAY AGAIN on screen without a scroll at ${vp.width}x${vp.height} (${mode})`, async ({ page }) => {
-      const problems = await results(page, vp, mode);
+      const next = !NO_NEXT.has(`${vp.width}x${vp.height}`);
+      const problems = await results(page, vp, mode, next);
       // Focus is untouched: with no initials yet the card focuses the initials box, as before.
       await expect(page.locator('#initialsInput')).toBeFocused();
       if (mode === 'INFINITE') {
@@ -65,7 +70,7 @@ for (const vp of [{ width: 1366, height: 600 }, { width: 1280, height: 720 }, { 
       for (const at of ['top', 'end']) {
         await scrollModal(page, at);
         const row = await rect(page, '.end-actions');
-        for (const sel of ['#btnPlayAgain', '#btnHomeFromEnd', '#btnOpenLeaderboardFromEnd', '#btnNextRace']) {
+        for (const sel of ['#btnPlayAgain', '#btnHomeFromEnd', '#btnOpenLeaderboardFromEnd', ...(next ? ['#btnNextRace'] : [])]) {
           const r = await rect(page, sel);
           expect(r.top, `${sel} top, scrolled to ${at}`).toBeGreaterThanOrEqual(0);
           expect(r.bottom, `${sel} bottom, scrolled to ${at}`).toBeLessThanOrEqual(vp.height);

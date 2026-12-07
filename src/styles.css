@@ -1000,8 +1000,10 @@ body.rc-grid-up .tc-guide { opacity: 0 !important; transition: none; }
 /* 0291: on portrait phones/tablets (one-column card) the PLAY AGAIN row sticks to the bottom of the scrolling results
    modal, on an opaque strip across the card that clears the home indicator, so one more run is always one tap away.
    bottom is minus the modal's p-3 (sticky measures inside the scroller's padding) so the strip meets the screen edge;
-   margins are minus the card's side padding. scroll-padding keeps a Tab-focused control from landing under it. */
-@media (orientation: portrait) and (max-width: 899.98px), (min-width: 900px) and (min-height: 520.02px), (min-width: 760px) and (orientation: landscape) and (min-height: 520.02px) {
+   margins are minus the card's side padding. scroll-padding keeps a Tab-focused control from landing under it.
+   0341: landscape windows under 760 px wide and over 520 px tall (split view, a resized desktop window) also get the
+   one-column card, so they get the strip too (at 740x560 an Endless card left PLAY AGAIN 160 px below the fold). */
+@media (orientation: portrait) and (max-width: 899.98px), (orientation: landscape) and (max-width: 759.98px) and (min-height: 520.02px), (min-width: 900px) and (min-height: 520.02px), (min-width: 760px) and (orientation: landscape) and (min-height: 520.02px) {
   #gameOverModal { scroll-padding-bottom: 96px; }
   .end-actions:not(.end-actions-2) { position: sticky; bottom: -12px; z-index: 3; margin: 10px -18px 0; padding: 8px 18px max(12px, env(safe-area-inset-bottom));
     background: #0f172a; border-top: 1px solid rgba(255, 136, 0, 0.35); box-shadow: 0 -10px 18px rgba(15, 23, 42, 0.9); }
@@ -1026,6 +1028,14 @@ body.rc-grid-up .tc-guide { opacity: 0 !important; transition: none; }
   #gameOverModal { scroll-padding-bottom: calc(68px + env(safe-area-inset-bottom)); padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
   .end-actions:not(.end-actions-2) { position: sticky; bottom: -12px; z-index: 3; margin: 6px -14px 0 -6px; padding: 6px 14px max(8px, env(safe-area-inset-bottom)) 6px;
     background: #0f172a; border-top: 1px solid rgba(255, 136, 0, 0.35); box-shadow: 0 -10px 18px rgba(15, 23, 42, 0.9); }
+}
+/* 0341: the compact card under 760 px wide (640x480 window, 667x375 phone) has a right column ~266-280 px wide, narrower
+   than HOME + RANKS with labels + PLAY AGAIN, so PLAY AGAIN ran past the card (and the screen) edge. Icon-only 44 px
+   side buttons (their aria-labels still name them) and a tighter PLAY AGAIN keep the row inside the column. */
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 759.98px) {
+  .end-actions .end-lbl { display: none; }
+  .end-actions :is(.end-btn-home, .end-btn-side) { flex: 0 0 44px; padding: 0; }
+  .end-actions .end-btn-main { padding: 0 6px; letter-spacing: 0.02em; }
 }
 .end-btn { flex: 1; min-height: 48px; padding: 0 10px; border-radius: 14px; font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 900; white-space: nowrap; }
 .end-btn.hidden { display: none; }

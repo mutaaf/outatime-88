@@ -1,7 +1,7 @@
 ---
 id: 0341
 title: PLAY AGAIN is 160 px below the fold at 740x560 (one-column results card, no sticky strip)
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: player-feel
