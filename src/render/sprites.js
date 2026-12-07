@@ -111,7 +111,7 @@ export function drawRoadside(ctx, rw, rh, eraCfg) {
         const py = roadY - itemW * 0.72 + bobY;
         noteSeen(itemX - size / 2, py - size / 2, itemX + size / 2, py + size / 2);
         if (i < 20) queueBlock(itemX, py, size * 1.4, size * 1.4); // name tags keep off its icon, ring and most of its glow (0238)
-        const a0 = ctx.globalAlpha;
+        const a0 = ta < 1 ? ctx.globalAlpha : 1;
         if (ta < 1) ctx.globalAlpha = a0 * ta;
         if (pickupArt) pickupArt.drawPickup(ctx, item.type, itemX, py, size, nowSec, item.phase || 0, GameState.reducedMotion);
         else { ctx.fillStyle = PICKUPS[item.type].color; ctx.beginPath(); ctx.arc(itemX, py, size * 0.4, 0, Math.PI * 2); ctx.fill(); }

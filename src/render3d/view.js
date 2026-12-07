@@ -567,11 +567,18 @@ export function createView3D({ container, state, track, era, collectCars, obstac
           case 'OVERHEAD_GATE': case 'BEST_GATE': placeProp('OVERHEAD_GATE', x, y, z, yaw); break;
           case 'MC_FLARE_GREEN': placeProp('MC_FLARE_GREEN', x, y, z, 0); break;
           case 'HW_COIN': case 'PLUTONIUM': case 'REPAIR_WRENCH': case 'NOS_CAN': case 'MAGNET': case 'SHIELD': case 'DOUBLER': {
-            // The title keeps pickups TITLE_GAP clear of the hero car (0342); instanced, so hidden, not faded.
-            if (title && titleItemAlpha(i * ROAD_CFG.segLength, titlePz) <= 0) break;
+            // The title keeps pickups TITLE_GAP clear of the hero car (0342): instanced, so they
+            // shrink away over the fade instead of fading. Races always draw them at full size.
+            let ta = 1;
+            if (title) {
+              ta = titleItemAlpha(i * ROAD_CFG.segLength, titlePz);
+              if (ta <= 0) break;
+              stats.titlePicks++;
+              if (i * ROAD_CFG.segLength - titlePz < stats.titlePickNear) stats.titlePickNear = i * ROAD_CFG.segLength - titlePz;
+            }
             const bob = 1.4 + Math.sin(t * 3 + (it.phase || 0)) * 0.25;
-            placeProp(it.type, x, y + bob, z, yaw, 1, t * 3 + (it.phase || 0));
-            placeProp('PICKUP_GLOW', x, y + bob, z, 0, it.type === 'HW_COIN' ? 0.9 : 1.3);
+            placeProp(it.type, x, y + bob, z, yaw, ta, t * 3 + (it.phase || 0));
+            placeProp('PICKUP_GLOW', x, y + bob, z, 0, (it.type === 'HW_COIN' ? 0.9 : 1.3) * ta);
             break;
           }
           default: break;
@@ -1160,7 +1167,8 @@ export function createView3D({ container, state, track, era, collectCars, obstac
     camera.updateProjectionMatrix();
   }
 
-  const stats = { frames: 0, dpr, chunks: 0, cars: 0, drawCalls: 0, triangles: 0, step: q.step || 0, env: false, shadows: 0, post: false, weather: 0, wheelSpin: 0, playerShape: '', smoke: 0 };
+  const stats = { frames: 0, dpr, chunks: 0, cars: 0, drawCalls: 0, triangles: 0, step: q.step || 0, env: false, shadows: 0, post: false, weather: 0, wheelSpin: 0, playerShape: '', smoke: 0,
+    titlePicks: 0, titlePickNear: Infinity }; // 0342 debug: pickups placed on the title, nearest one's Z ahead of the hero car (running min)
 
   let clock = 0;
   return {
