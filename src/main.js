@@ -397,7 +397,10 @@ export const announcer = createAnnouncer({
     textEl.textContent = msg.main;
     mainEl.classList.toggle('is-beat', GameState.resumeBeat > 0); // the resume beat's big 3, 2, 1 (0231)
     mainEl.classList.toggle('has-sub', !!msg.sub);
-    mainEl.classList.toggle('say-title', msg.sub === NO_WEBGL + '.'); // the one box the title shows (0343)
+    // The one box the title shows (0343); "once a tab" counts only once it is really on screen.
+    const why = msg.sub === NO_WEBGL + '.';
+    if (why) toldNoWebGL = true;
+    document.getElementById('announcerContainer')?.classList.toggle('say-title', why);
     subEl.textContent = msg.sub;
     mainEl.style.opacity = '1';
     mainEl.style.transform = 'scale(1.06)';
@@ -405,6 +408,7 @@ export const announcer = createAnnouncer({
   hide() {
     const mainEl = document.getElementById('announcerMain');
     if (!mainEl) return;
+    document.getElementById('announcerContainer')?.classList.remove('say-title');
     mainEl.style.opacity = '0';
     mainEl.style.transform = 'scale(0.9)';
   },
@@ -1340,7 +1344,6 @@ function setRenderMode(mode, { persist = true } = {}) {
   // Asked for 3D with WebGL off (0343): say why, once a tab, and stay 2D. The box shows on the title too.
   if (mode === '3d' && !webglOk) {
     if (toldNoWebGL) return;
-    toldNoWebGL = true;
     triggerAnnouncement('🎞️ 2D VIEW', NO_WEBGL + '.', 3200);
     return;
   }
@@ -1362,7 +1365,7 @@ function syncViewModeUI() {
   if (t) {
     t.setAttribute('aria-pressed', on ? 'true' : 'false');
     t.setAttribute('aria-busy', view3dLoading ? 'true' : 'false');
-    t.disabled = !webglOk;
+    t.setAttribute('aria-disabled', webglOk ? 'false' : 'true'); // dim, but a tap still says why (0343)
     t.title = webglOk ? 'Switch between the 2D and 3D view (T)' : NO_WEBGL;
   }
   for (const [id, mine] of [['setView2d', false], ['setView3d', true]]) {

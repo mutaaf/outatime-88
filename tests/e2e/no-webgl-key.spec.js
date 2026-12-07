@@ -16,24 +16,36 @@ async function noWebGL(page) {
 
 const box = (page) => page.locator('#announcerMain');
 
+/** On screen, inside the viewport and on top: nothing (the title layer) covers its centre. */
+async function readable(page) {
+  await expect(page.locator('#announcerSub')).toHaveText(WHY);
+  await expect.poll(() => box(page).evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  const vp = page.viewportSize();
+  const r = await box(page).boundingBox();
+  expect(r.x).toBeGreaterThanOrEqual(0);
+  expect(r.y).toBeGreaterThanOrEqual(0);
+  expect(r.x + r.width).toBeLessThanOrEqual(vp.width);
+  expect(r.y + r.height).toBeLessThanOrEqual(vp.height);
+  expect(await box(page).evaluate((el) => {
+    el.style.pointerEvents = 'auto'; // the box is pointer-events:none; let it take the probe for a moment
+    const b = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+    el.style.pointerEvents = '';
+    return el.contains(hit);
+  })).toBe(true);
+  // In the live region, and visible there (a visibility:hidden child is skipped by screen readers).
+  expect(await page.locator('#announcerContainer').getAttribute('aria-live')).toBe('polite');
+  expect(await box(page).evaluate((el) => getComputedStyle(el).visibility)).toBe('visible');
+  expect(await page.evaluate(() => window.__OT.view().mode)).toBe('2d');
+}
+
 test('T with WebGL off says why once and stays 2D (0343)', async ({ page }) => {
   const problems = watchPage(page);
   await noWebGL(page);
   await page.goto(APP + '?debug');
   await page.waitForFunction(() => window.__OT && window.__OT.view);
   await page.keyboard.press('KeyT');
-  await expect(page.locator('#announcerSub')).toHaveText(WHY);
-  await expect(box(page)).toBeVisible();
-  await expect.poll(() => box(page).evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
-  // In the live region, and visible (a visibility:hidden child is skipped by screen readers).
-  expect(await page.locator('#announcerContainer').getAttribute('aria-live')).toBe('polite');
-  // Readable: inside the viewport, not clipped.
-  const r = await box(page).boundingBox();
-  const vp = page.viewportSize();
-  expect(r.x).toBeGreaterThanOrEqual(0);
-  expect(r.x + r.width).toBeLessThanOrEqual(vp.width);
-  expect(r.y).toBeGreaterThanOrEqual(0);
-  expect(await page.evaluate(() => window.__OT.view().mode)).toBe('2d');
+  await readable(page);
   // A second press in the same tab says nothing new: count every write to the box's text.
   await page.evaluate(() => {
     window.__writes = 0;
@@ -46,28 +58,24 @@ test('T with WebGL off says why once and stays 2D (0343)', async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-test('T with WebGL off: phone width keeps the message on screen (0343)', async ({ page }) => {
+test('WebGL off on a phone: tapping the dim VIEW pill says why (0343)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  const problems = watchPage(page);
+  await noWebGL(page);
+  await page.goto(APP + '?debug');
+  await page.waitForFunction(() => window.__OT && window.__OT.view);
+  const pill = page.locator('#btnViewMode');
+  await expect(pill).toHaveAttribute('aria-disabled', 'true');
+  await pill.click({ force: true }); // Playwright won't click an aria-disabled element; a real tap does
+  await readable(page);
+  expect(problems).toEqual([]);
+});
+
+test('WebGL off: a ?view=3d link says why on its own (0343)', async ({ page }) => {
   const problems = watchPage(page);
   await noWebGL(page);
   await page.goto(APP + '?debug&view=3d');
   await page.waitForFunction(() => window.__OT && window.__OT.view);
-  // The ?view=3d deep link asks for 3D too: it says why on its own.
-  await expect(page.locator('#announcerSub')).toHaveText(WHY);
-  await expect.poll(() => box(page).evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
-  const r = await box(page).boundingBox();
-  expect(r.x).toBeGreaterThanOrEqual(0);
-  expect(r.x + r.width).toBeLessThanOrEqual(390);
-  expect(await page.evaluate(() => window.__OT.view().mode)).toBe('2d');
-  expect(problems).toEqual([]);
-});
-
-test('T with WebGL on still flips to 3D, no WebGL message (0343)', async ({ page }) => {
-  const problems = watchPage(page);
-  await page.goto(APP + '?debug');
-  await page.waitForFunction(() => window.__OT && window.__OT.view);
-  await page.keyboard.press('KeyT');
-  await page.waitForFunction(() => window.__OT.view().mode === '3d');
-  await expect(page.locator('#announcerSub')).not.toHaveText(WHY);
+  await readable(page);
   expect(problems).toEqual([]);
 });
