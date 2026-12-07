@@ -7,6 +7,20 @@
 /** Nearest any road body may sit ahead of the hero car on the title (sim Z). */
 export const TITLE_GAP = 3000;
 
+/** Past TITLE_GAP, how far a title pickup takes to fade in to full strength (sim Z). */
+export const TITLE_ITEM_FADE = 1500;
+
+/**
+ * Ticket 0342: pickups are track items (fixed to their segment), so frameTitle can't lift them
+ * like bodies. On the title the renderers draw a pickup at this alpha instead: 0 nearer than
+ * TITLE_GAP ahead of the hero car (or beside/behind it), easing to 1 over TITLE_ITEM_FADE.
+ * Races never call this. Pure, allocation-free.
+ */
+export function titleItemAlpha(itemZ, playerZ) {
+  const k = (itemZ - playerZ - TITLE_GAP) / TITLE_ITEM_FADE;
+  return k <= 0 ? 0 : k >= 1 ? 1 : k;
+}
+
 const lists = [];
 
 /**

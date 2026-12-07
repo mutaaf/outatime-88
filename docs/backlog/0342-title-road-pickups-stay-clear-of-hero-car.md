@@ -1,7 +1,7 @@
 ---
 id: 0342
 title: Title road — pickups keep the same clear gap as traffic (no 300 px coins over the hero car)
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: player-feel
@@ -28,10 +28,10 @@ the same distance. Do not mutate race items (a race start re-inits the track any
 renderer. 3D view included if it draws items on the title.
 
 ## Acceptance criteria
-- [ ] On the title no pickup is drawn nearer than `TITLE_GAP` ahead of the hero car (unit test on the pure rule)
-- [ ] Across 8 title screenshots 3.5 s apart at 1280x720 and 390x844, no pickup sprite is wider than 80 px (e2e measures the sprite via a debug hook, or screenshots noted in the PR)
-- [ ] Races are unchanged: pickups draw and collect exactly as before (existing pickup tests green)
-- [ ] Reduced motion keeps the same rule
+- [x] On the title no pickup is drawn nearer than `TITLE_GAP` ahead of the hero car (unit test on the pure rule)
+- [x] Across 8 title screenshots 3.5 s apart at 1280x720 and 390x844, no pickup sprite is wider than 80 px (e2e measures the sprite via a debug hook, or screenshots noted in the PR)
+- [x] Races are unchanged: pickups draw and collect exactly as before (existing pickup tests green)
+- [x] Reduced motion keeps the same rule
 
 ## Test plan
 Extend `tests/unit/title-frame.test.js` with an item list nearer/farther than the gap;

@@ -320,3 +320,36 @@ for (const vp of [{ width: 320, height: 568 }, { width: 360, height: 640 }, { wi
     });
   });
 }
+
+// Ticket 0342: the title's pickups are track items, so 0192's keep-out never covered them and a
+// coin grew to ~300 px over the hero car. Now none is drawn nearer than TITLE_GAP ahead: across
+// 8 frames 3.5 s apart the largest pickup the lazy art drew (iconMax, canvas px) stays under
+// 80 CSS px, and pickups are still drawn further out.
+for (const vp of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+  test(`title pickups stay small and clear of the hero car at ${vp.width}x${vp.height}`, async ({ page }, info) => {
+    test.setTimeout(75000);
+    const problems = watchPage(page);
+    await page.setViewportSize(vp);
+    await page.goto(`${APP}?debug`);
+    await page.waitForFunction(() => window.__OT && window.__OT.home() && window.__OT.pickupArt(), null, { timeout: 20000 });
+    await page.evaluate(() => { window.__OT.pickupArt().iconMax = 0; });
+    let drawn = 0;
+    for (let i = 0; i < 8; i++) {
+      await page.waitForTimeout(3500);
+      const s = await page.evaluate(() => {
+        const c = document.getElementById('gameCanvas');
+        const css = c.width / c.getBoundingClientRect().width; // canvas px per CSS px
+        const a = window.__OT.pickupArt();
+        const out = { iconCss: a.iconMax / css, status: window.__OT.GameState.status };
+        a.iconMax = 0;
+        return out;
+      });
+      expect(s.status).toBe('TITLE');
+      expect(s.iconCss, `frame ${i}`).toBeLessThanOrEqual(80);
+      if (s.iconCss > 0) drawn++;
+      if (i % 2 === 1) await info.attach(`title-pickups-${vp.width}x${vp.height}-${i}`, { body: await page.screenshot(), contentType: 'image/png' });
+    }
+    expect(drawn, 'pickups still show further down the road').toBeGreaterThan(0);
+    expect(problems).toEqual([]);
+  });
+}
