@@ -155,7 +155,7 @@ function chargePenalty(pts, label) {
   penaltyPopup.drawn = now;
   const el = document.getElementById('hudPenalty');
   if (!el) return;
-  el.textContent = `−${penaltyPopup.pts.toLocaleString()} ${label}`;
+  el.textContent = `−${penaltyPopup.pts.toLocaleString('en-US')} ${label}`;
   el.classList.remove('show');
   void el.offsetWidth; // restart the float-up animation
   el.classList.add('show');
@@ -281,7 +281,7 @@ function stepRunner(rawDt) {
   const best = SaveStore.data.endless ? SaveStore.data.endless.bestDistance : 0;
   if (!RS.passedBest && best > 600 && GameState.distance > best) {
     RS.passedBest = true;
-    triggerAnnouncement('🏁 NEW BEST!', `PAST YOUR ${Math.round(best).toLocaleString()} m — KEEP GOING!`, 1800, 3);
+    triggerAnnouncement('🏁 NEW BEST!', `PAST YOUR ${Math.round(best).toLocaleString('en-US')} m — KEEP GOING!`, 1800, 3);
     if (touch) touch.controls.haptics.pulse('lap');
   }
   if (RS.hz) { RS.hz.step(rawDt); if (GameState.status !== 'PLAYING') return; }

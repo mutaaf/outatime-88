@@ -716,7 +716,7 @@ export function endRaceRun(customBadgeText = null) {
   const ghostInitials = ghostRace.initials;
   // Values read late by showResults are safe: no new race starts until this modal is up.
   withResults((ui) => ui.showResults({ lvl, result, newCarNames, verdict, ghostInitials, scoreSheet }), () => {
-    document.getElementById('endScoreText').textContent = GameState.score.toLocaleString();
+    document.getElementById('endScoreText').textContent = GameState.score.toLocaleString('en-US');
     document.getElementById('gameOverModal').classList.remove('hidden');
   });
   adCue('onResults'); // opt-in 2× COINS offer when Marquee has fill (src/ads.js; menus only)

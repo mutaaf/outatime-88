@@ -61,7 +61,7 @@ function fillShop(box, save, onSave) {
   box.textContent = '';
   const head = document.createElement('div');
   head.className = 'shop-head';
-  head.textContent = `⚡ POWER-UP UPGRADES · YOU HAVE ${coins.toLocaleString()} ⚡`;
+  head.textContent = `⚡ POWER-UP UPGRADES · YOU HAVE ${coins.toLocaleString('en-US')} ⚡`;
   box.appendChild(head);
   for (const k of POWER_KINDS) {
     const P = POWER[k], l = lv[k], cost = upgradeCost(l);
@@ -80,7 +80,7 @@ function fillShop(box, save, onSave) {
     const info = document.createElement('small');
     info.textContent = `${pips} ${secs(powerSecs(k, l))}${cost ? ` → ${secs(powerSecs(k, l + 1))}` : ''}`;
     const price = document.createElement('b');
-    price.textContent = cost ? `${cost.toLocaleString()} ⚡` : 'MAX';
+    price.textContent = cost ? `${cost.toLocaleString('en-US')} ⚡` : 'MAX';
     b.append(name, info, price);
     b.onclick = () => {
       const r = buyUpgrade(save, k);
@@ -121,8 +121,8 @@ export function offerContinue({ cost, coins, secs, reason, onYes, onNo }) {
   if (!box) { onNo(); return; }
   closeOffer();
   $('continueReason').textContent = reason;
-  $('continueCost').textContent = `${cost.toLocaleString()} ⚡`;
-  $('continueWallet').textContent = `YOU HAVE ${coins.toLocaleString()} ⚡`;
+  $('continueCost').textContent = `${cost.toLocaleString('en-US')} ⚡`;
+  $('continueWallet').textContent = `YOU HAVE ${coins.toLocaleString('en-US')} ⚡`;
   box.classList.remove('hidden');
   const yes = $('btnContinueYes'), no = $('btnContinueNo'), clock = $('continueClock');
   const t0 = performance.now();

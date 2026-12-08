@@ -97,7 +97,7 @@ export function createGarageUI(deps) {
       btn.className = 'garage-primary is-drive';
       btn.dataset.action = 'drive';
     } else if (CAR_SPECS[c.id].unlock.type === 'coins') {
-      btn.textContent = prog.buyable ? `BUY FOR ⚡ ${prog.need.toLocaleString()}` : `NEED ⚡ ${prog.need.toLocaleString()}`;
+      btn.textContent = prog.buyable ? `BUY FOR ⚡ ${prog.need.toLocaleString('en-US')}` : `NEED ⚡ ${prog.need.toLocaleString('en-US')}`;
       btn.className = `garage-primary ${prog.buyable ? 'is-buy' : 'is-locked'}`;
       btn.dataset.action = prog.buyable ? 'buy' : '';
       btn.disabled = !prog.buyable;
@@ -118,7 +118,7 @@ export function createGarageUI(deps) {
     const pct = Math.round((Math.min(p.have, p.need) / Math.max(1, p.need)) * 100);
     $('garageUnlockBar').style.width = `${pct}%`;
     $('garageUnlockCount').textContent = CAR_SPECS[c.id].unlock.type === 'coins'
-      ? `YOU HAVE ⚡ ${(data().fluxCoins || 0).toLocaleString()}`
+      ? `YOU HAVE ⚡ ${(data().fluxCoins || 0).toLocaleString('en-US')}`
       : CAR_SPECS[c.id].unlock.type === 'medal' ? 'PICK THE LEVEL IN EVENTS AND GO FOR IT' : `${p.have} / ${p.need}`;
   }
 
@@ -213,7 +213,7 @@ export function createGarageUI(deps) {
     $('garagePerk').textContent = `★ ${c.perk}`;
     $('garageClassChip').textContent = spec.cls;
     $('garageCounter').textContent = `${viewIdx + 1} / ${roster.length}`;
-    $('garageCoinsText').textContent = `⚡ ${(data().fluxCoins || 0).toLocaleString()}`;
+    $('garageCoinsText').textContent = `⚡ ${(data().fluxCoins || 0).toLocaleString('en-US')}`;
     $('garageModal').dataset.viewCar = c.id;
     specBars($('garageSpecs'), c, carAt(deps.selectedIndex()));
     renderUnlock(c);

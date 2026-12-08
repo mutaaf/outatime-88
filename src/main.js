@@ -683,7 +683,7 @@ function updateTitleChip() {
   const e = SaveStore.data.endless;
   if (chip) chip.textContent = GameState.mode === 'ARCADE'
     ? `🏁 TRACK RACE · ${lvl.name}`
-    : (e && e.bestDistance ? `♾️ BEST ${e.bestDistance.toLocaleString()} m · TIER ${e.bestTier} · BEAT IT!` : '♾️ ENDLESS HIGHWAY · LEVEL UP AS YOU GO');
+    : (e && e.bestDistance ? `♾️ BEST ${e.bestDistance.toLocaleString('en-US')} m · TIER ${e.bestTier} · BEAT IT!` : '♾️ ENDLESS HIGHWAY · LEVEL UP AS YOU GO');
   const missions = document.getElementById('titleMissions');
   if (missions) missions.textContent = titleMissionLine(SaveStore.data, utcDay(Date.now()));
 }
@@ -1740,7 +1740,7 @@ function renderRacerPill(p) {
 function paintTitleBest() {
   const el = document.getElementById('titleBestScore'), b = SaveStore.data.bestScore;
   if (!el) return;
-  el.textContent = b > 0 ? b.toLocaleString() : '—';
+  el.textContent = b > 0 ? b.toLocaleString('en-US') : '—';
   if (b > 0) el.removeAttribute('aria-label'); else el.setAttribute('aria-label', 'No best score yet');
 }
 

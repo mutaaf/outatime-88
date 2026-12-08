@@ -62,7 +62,7 @@ export function namesSentence(names, max = 2) {
 export function shareCopy(r) {
   if (r.endless) {
     // Endless Highway (ticket 0150): distance and tier are the brag.
-    const m = r.endless.distance.toLocaleString();
+    const m = r.endless.distance.toLocaleString('en-US');
     return {
       kicker: r.endless.isBest ? 'NEW PERSONAL BEST' : 'ENDLESS HIGHWAY',
       brag: `I drove ${m} m and hit TIER ${r.endless.tier} on the Endless Highway. How far can you go?`,

@@ -31,8 +31,8 @@ export function createResultsUI({ run, raceGhostOf, coarsePointer }) {
     const prog = SaveStore.data.progress[lvl.id] || { best: 0, medal: null };
     const earned = result.medal ? `${MEDAL_ICON[result.medal]} ${result.medal.toUpperCase()}` : 'NO MEDAL';
     const next = nextTarget(lvl.id, GameState.score);
-    const nextTxt = next ? ` • NEXT ${MEDAL_ICON[next.medal]} ${next.score.toLocaleString()}` : ' • TOP OF THE LADDER';
-    el.textContent = `${earned}${result.newBest ? ' • NEW BEST!' : ` • BEST ${prog.best.toLocaleString()}`}${nextTxt}`;
+    const nextTxt = next ? ` • NEXT ${MEDAL_ICON[next.medal]} ${next.score.toLocaleString('en-US')}` : ' • TOP OF THE LADDER';
+    el.textContent = `${earned}${result.newBest ? ' • NEW BEST!' : ` • BEST ${prog.best.toLocaleString('en-US')}`}${nextTxt}`;
     const unlockEl = $('endUnlockText');
     if (unlockEl) {
       const opened = result.unlocked !== null ? WORLD_LEVELS[result.unlocked] : null;
@@ -56,7 +56,7 @@ export function createResultsUI({ run, raceGhostOf, coarsePointer }) {
     if (sheet.coneHits) why.push(`${sheet.coneHits} CONE${sheet.coneHits > 1 ? 'S' : ''}`);
     if (sheet.wallSec) why.push(`${sheet.wallSec}s WALL`);
     // 0290: the line wraps on phones; a count never leaves its word (no-break space).
-    el.textContent = `${sheet.earned.toLocaleString()} − ${sheet.penalty.toLocaleString()} (${why.map((w) => w.replace(' ', '\u00a0')).join(' · ')})`;
+    el.textContent = `${sheet.earned.toLocaleString('en-US')} − ${sheet.penalty.toLocaleString('en-US')} (${why.map((w) => w.replace(' ', '\u00a0')).join(' · ')})`;
     el.className = 'mt-0.5 text-[8px] sm:text-[9px] font-arcade font-bold text-rose-300';
   }
 
@@ -151,7 +151,7 @@ export function createResultsUI({ run, raceGhostOf, coarsePointer }) {
         : `👻 ${ghostInitials}'S GHOST WON${by} — RACE IT AGAIN`;
       ghostEl.classList.toggle('hidden', !verdict);
     }
-    $('endScoreText').textContent = GameState.score.toLocaleString();
+    $('endScoreText').textContent = GameState.score.toLocaleString('en-US');
     renderScoreSheet(scoreSheet);
     $('endWarpsText').textContent = `${ordinal(GameState.racePosition)} • ${plural(GameState.timeWarps, 'WARP')}`;
     // "TD" stays: "188 MPH • 12 TAKEDOWNS" overflows this cell at every size (0289); the caption spells it out.
@@ -239,7 +239,7 @@ export function createResultsUI({ run, raceGhostOf, coarsePointer }) {
     if (view) boardView = view;
     renderDailyCard();
     const best = $('boardYourBest');
-    if (best) best.textContent = SaveStore.data.bestScore.toLocaleString();
+    if (best) best.textContent = SaveStore.data.bestScore.toLocaleString('en-US');
     $('leaderboardModal').classList.remove('hidden');
     loadBoard();
     fetchHall('ARCADE').then((h) => { if (h) { hallCache = h; renderSeason(); } });

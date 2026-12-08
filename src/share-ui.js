@@ -27,7 +27,7 @@ function cardData() {
     const url = `${BASE()}?play=infinite`;
     return {
       place: 1, total: 1, startPos: 1, beatBy: null, outcome: 'endless', endless: r.endless, beat: [], time: r.time, bestLap: null,
-      levelName: `${r.endless.distance.toLocaleString()} m`, daily: false, initials, car: me.car, look: r.look || null,
+      levelName: `${r.endless.distance.toLocaleString('en-US')} m`, daily: false, initials, car: me.car, look: r.look || null,
       color: SaveStore.data.underglow || me.glow, url, isRoom: false, displayUrl: url.replace(/^https?:\/\//, '').replace(/\?.*$/, ''),
     };
   }

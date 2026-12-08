@@ -40,7 +40,7 @@ export function renderLevelGrid({ GameState, SaveStore, levels, shortScore, pick
       <div class="level-ladder mt-1.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] font-arcade">
         ${locked
           ? `<span class="text-slate-400">🔒 Earn ${MEDAL_ICON.bronze} on the level before</span>`
-          : `<span class="text-white font-bold">${prog.medal ? MEDAL_ICON[prog.medal] : '▫️'} BEST <span class="level-best">${prog.best.toLocaleString()}</span></span>
+          : `<span class="text-white font-bold">${prog.medal ? MEDAL_ICON[prog.medal] : '▫️'} BEST <span class="level-best">${prog.best.toLocaleString('en-US')}</span></span>
              <span class="text-slate-400">${MEDAL_ICON.bronze}${shortScore(medals.bronze)} ${MEDAL_ICON.silver}${shortScore(medals.silver)} ${MEDAL_ICON.gold}${shortScore(medals.gold)}</span>`}
       </div>
     `;
