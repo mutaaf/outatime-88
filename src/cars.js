@@ -101,7 +101,7 @@ export function unlockProgress(save, id) {
       return { done: true, have: 1, need: 1, text: 'STARTER CAR' };
     case 'coins': {
       const have = Math.min(u.cost, save.fluxCoins || 0);
-      return { done: false, have, need: u.cost, text: `BUY FOR ⚡ ${u.cost.toLocaleString()}`, buyable: (save.fluxCoins || 0) >= u.cost };
+      return { done: false, have, need: u.cost, text: `BUY FOR ⚡ ${u.cost.toLocaleString('en-US')}`, buyable: (save.fluxCoins || 0) >= u.cost };
     }
     case 'medal': {
       const got = (save.progress || {})[u.level];

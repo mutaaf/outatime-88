@@ -148,7 +148,7 @@ describe('score readout', () => {
     const hud = createHud(doc);
     hud.update(view({ score: 12345 }));
     const el = doc.getElementById('hudScore');
-    expect(el.textContent).toBe(`${(12345).toLocaleString()} PTS`);
+    expect(el.textContent).toBe(`${(12345).toLocaleString('en-US')} PTS`);
     expect(el.classList.contains('is-pen')).toBe(false);
   });
 
@@ -163,7 +163,7 @@ describe('score readout', () => {
     expect(el.textContent).not.toMatch(/[-−]/);
     expect(el.classList.contains('is-pen')).toBe(true);
     hud.update(view({ score: 500 }));
-    expect(el.textContent).toBe(`${(500).toLocaleString()} PTS`);
+    expect(el.textContent).toBe(`${(500).toLocaleString('en-US')} PTS`);
     expect(el.classList.contains('is-pen')).toBe(false);
   });
 });
@@ -173,7 +173,7 @@ describe('scoreText (ticket 0199)', () => {
     expect(scoreText(-23516)).toBe('0 PTS');
     expect(scoreText(-0.4)).toBe('0 PTS');
     expect(scoreText(0)).toBe('0 PTS');
-    expect(scoreText(1234567.6)).toBe(`${(1234568).toLocaleString()} PTS`);
+    expect(scoreText(1234567.6)).toBe(`${(1234568).toLocaleString('en-US')} PTS`);
     expect(scoreText(NaN)).toBe('0 PTS');
   });
 
@@ -183,7 +183,7 @@ describe('scoreText (ticket 0199)', () => {
     logHit(log, 'obstacle', 90);
     for (const live of [-30000.7, -0.6, 0, 812.5, 99999.4]) {
       const final = breakdown(Math.round(live) + penaltyPoints(log), log).final;
-      expect(scoreText(live)).toBe(`${final.toLocaleString()} PTS`);
+      expect(scoreText(live)).toBe(`${final.toLocaleString('en-US')} PTS`);
     }
   });
 

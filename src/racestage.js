@@ -265,7 +265,7 @@ export function renderResults({ badgeText, lvl, next, racers, speedToWorld, play
   const er = infinite ? GameState.endlessResult : null;
   const head = er
     ? { title: er.isBest ? '🏆 NEW BEST RUN!' : `♾️ TIER ${er.tier} REACHED`,
-      line: `${er.distance.toLocaleString()} m · TIER ${er.tier} · BEST ${er.best.toLocaleString()} m${er.isBest ? '' : ` (${Math.max(0, er.best - er.distance).toLocaleString()} m to go)`}` }
+      line: `${er.distance.toLocaleString('en-US')} m · TIER ${er.tier} · BEST ${er.best.toLocaleString('en-US')} m${er.isBest ? '' : ` (${Math.max(0, er.best - er.distance).toLocaleString('en-US')} m to go)`}` }
     : infinite ? { title: 'STREET RUN SUMMARY', line: '' } : resultHeadline(place, rows.length, { startPos: fieldSize, beatBy: margin ? null : beatBy, outcome }); // the margin line says the gap once
   $('endModalTitle').textContent = head.title;
   const headLine = $('endHeadline');

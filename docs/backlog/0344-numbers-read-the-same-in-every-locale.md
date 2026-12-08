@@ -1,12 +1,12 @@
 ---
 id: 0344
 title: Scores, distances and prices read the same in every browser language
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: tech-health
 created: 2026-12-08
-pr:
+pr: 384
 ---
 
 ## Why
@@ -31,11 +31,11 @@ bare `.toLocaleString()` in `src/` (`grep -rn "toLocaleString()" src`) with it, 
 the helper. No visible change for `en-*` browsers. Do not touch `src/worker/`.
 
 ## Acceptance criteria
-- [ ] `grep -rn "toLocaleString()" src` finds nothing (every call names a locale or uses `fmtInt`)
-- [ ] With the browser locale set to `ar-EG`, the live score plate, results card score and Garage price show Latin digits with commas (`1,234 PTS`)
-- [ ] With `de-DE`, a 1,234 score reads `1,234`, not `1.234`
-- [ ] `en-US` output is byte-identical to today for existing unit and e2e specs
-- [ ] Main JS and every lazy chunk stay within their gzip budgets (`budget.spec`)
+- [x] `grep -rn "toLocaleString()" src` finds nothing (every call names a locale or uses `fmtInt`)
+- [x] With the browser locale set to `ar-EG`, the live score plate, results card score and Garage price show Latin digits with commas (`1,234 PTS`)
+- [x] With `de-DE`, a 1,234 score reads `1,234`, not `1.234`
+- [x] `en-US` output is byte-identical to today for existing unit and e2e specs
+- [x] Main JS and every lazy chunk stay within their gzip budgets (`budget.spec`)
 
 ## Test plan
 Unit test for `fmtInt` (0, 999, 1234, 1234567, negative, NaN → `0`). One small e2e spec

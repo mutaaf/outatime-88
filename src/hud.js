@@ -96,7 +96,7 @@ export function createHud(doc = document, marks = () => [], place = placeExact) 
       if (el.posCard) put('podium', s.position <= 3 ? `p${s.position}` : 'p', (v) => { el.posCard.dataset.place = v; });
 
       if (s.infinite) {
-        text(el.lap, 'lap', `${s.tier ? `T${s.tier} · ` : ''}${Math.floor(s.progress).toLocaleString()} m`);
+        text(el.lap, 'lap', `${s.tier ? `T${s.tier} · ` : ''}${Math.floor(s.progress).toLocaleString('en-US')} m`);
         flag(el.lap, 'finalLap', 'is-final', false);
       } else {
         const { lap } = lapOf(s.progress, s.length);
@@ -167,7 +167,10 @@ export function createHud(doc = document, marks = () => [], place = placeExact) 
  * run would pay now, rounded as the results card rounds it. The HUD tags a negative total
  * PENALTY (CSS) instead of printing a minus sign.
  */
-export const scoreText = (score) => `${Math.max(0, Math.round(score) || 0).toLocaleString()} PTS`;
+export const scoreText = (score) => `${fmtInt(Math.max(0, score))} PTS`;
+
+/** An integer as the English UI writes it, whatever the browser language: Latin digits, comma groups (0344). */
+export const fmtInt = (n) => (Math.round(n) || 0).toLocaleString('en-US');
 
 /** Screen rects of every HUD block (for no-overlap checks by other UI, e.g. touch controls). */
 export function hudRects(doc = document) {

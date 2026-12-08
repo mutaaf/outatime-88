@@ -8,7 +8,7 @@ export const GOALS = [
   { type: 'COINS', stat: 'coins', base: 20, step: 12, label: (n) => `GRAB ${n} COINS IN ONE RUN` },
   { type: 'DRIFT', stat: 'driftSecs', base: 3, step: 2, label: (n) => `DRIFT ${n} SECONDS IN ONE RUN` },
   { type: 'LOOPS', stat: 'loops', base: 1, step: 1, label: (n) => `CLEAR ${n} LOOP${n > 1 ? 'S' : ''} IN ONE RUN` },
-  { type: 'CLEAN', stat: 'cleanBest', base: 900, step: 500, label: (n) => `${n.toLocaleString()} m WITHOUT A WALL` },
+  { type: 'CLEAN', stat: 'cleanBest', base: 900, step: 500, label: (n) => `${n.toLocaleString('en-US')} m WITHOUT A WALL` },
   { type: 'TIER', stat: 'tier', base: 2, step: 1, label: (n) => `REACH TIER ${n}` },
   { type: 'NEAR', stat: 'nearMisses', base: 3, step: 2, label: (n) => `${n} NEAR MISSES IN ONE RUN` },
   { type: 'NOS', stat: 'nosSecs', base: 3, step: 2, label: (n) => `BURN NOS FOR ${n} SECONDS` },
@@ -73,6 +73,6 @@ export function checkGoals(goals, stats) {
 export function goalProgress(g, stats) {
   if (g.done) return '✓';
   const v = Math.min(g.target, Math.floor(stats[goalDef(g.type).stat] || 0));
-  return `${v.toLocaleString()}/${g.target.toLocaleString()}`;
+  return `${v.toLocaleString('en-US')}/${g.target.toLocaleString('en-US')}`;
 }
 
