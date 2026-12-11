@@ -11,13 +11,17 @@ const shots = manifest.screenshots || [];
 /** Pixel size read from the file itself: PNG IHDR or the first JPEG SOF marker. */
 function imageSize(file) {
   const b = readFileSync(file);
-  if (b.readUInt32BE(0) === 0x89504e47) return { type: 'image/png', w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+  if (b.length >= 24 && b.readUInt32BE(0) === 0x89504e47) return { type: 'image/png', w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
   if (b[0] === 0xff && b[1] === 0xd8) {
     let i = 2;
-    while (i < b.length) {
+    while (i + 4 <= b.length) {
+      if (b[i] !== 0xff) break; // not a marker: corrupt stream
       const marker = b[i + 1];
+      if (marker === 0xff) { i++; continue; } // fill byte
+      if ((marker >= 0xd0 && marker <= 0xd7) || marker === 0x01) { i += 2; continue; } // standalone
       const len = b.readUInt16BE(i + 2);
       if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+        if (i + 9 > b.length) break;
         return { type: 'image/jpeg', h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) };
       }
       i += 2 + len;
@@ -47,6 +51,16 @@ describe('manifest screenshots (ticket 0346)', () => {
       // contradicts its shape.
       expect(Math.max(got.w, got.h) / Math.min(got.w, got.h)).toBeLessThanOrEqual(2.3);
       expect(s.form_factor === 'wide' ? got.w > got.h : got.h > got.w, s.src).toBe(true);
+      // ...and any side outside 320-3840 px.
+      expect(Math.min(got.w, got.h), s.src).toBeGreaterThanOrEqual(320);
+      expect(Math.max(got.w, got.h), s.src).toBeLessThanOrEqual(3840);
+    }
+  });
+
+  it('screenshots of one form factor share one aspect ratio (Chrome shows them as one carousel)', () => {
+    for (const ff of ['wide', 'narrow']) {
+      const ratios = new Set(shots.filter((s) => s.form_factor === ff).map((s) => { const [w, h] = s.sizes.split('x').map(Number); return (w / h).toFixed(3); }));
+      expect(ratios.size, ff).toBe(1);
     }
   });
 
