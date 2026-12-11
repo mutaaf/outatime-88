@@ -272,3 +272,4 @@ One line per shipped change, newest last: `YYYY-MM-DD · #<ticket> · <player-fa
 2026-12-07 · 0343 · On a browser with WebGL turned off, pressing T (or opening a ?view=3d link) now says "3D needs WebGL, which this browser has turned off." once, even on the title screen, instead of doing nothing
 2026-12-08 · 0344 · Scores, distances, coins and prices now show the same digits with comma groups (1,234) in every browser language, instead of Arabic-script digits or "1.234" on some browsers
 2026-12-11 · 0345 · Screen readers now hear the game view named ("OUTATIME 88 road view. Race updates are read out as text.") instead of landing on an unlabelled graphic
+2026-12-11 · 0346 · Installing the game from Chrome now shows a carousel of real race screenshots (1885 canyon, 2061 orbit, 2088 cyber city) on phones and desktops, instead of just a name and an icon

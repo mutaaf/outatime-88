@@ -12,8 +12,9 @@ const SKIP_ASSET = [
   /\.(woff|ttf|eot)$/,
   /-(cyrillic|cyrillic-ext|greek|greek-ext|vietnamese|hebrew|math|symbols)-[\w-]*\.woff2$/,
 ];
-// Files in public/ that only matter to other sites (link previews) or to the host.
-const SKIP_PUBLIC = [/^og\.(jpe?g|png)$/, /^_headers$/, /^_redirects$/, /^robots\.txt$/, /(^|\/)\.DS_Store$/];
+// Files in public/ that only matter to other sites (link previews), the browser's install sheet
+// (manifest screenshots, ticket 0346) or the host.
+const SKIP_PUBLIC = [/^og\.(jpe?g|png)$/, /^shots\//, /^_headers$/, /^_redirects$/, /^robots\.txt$/, /(^|\/)\.DS_Store$/];
 
 /** Every file under `dir`, as forward-slash paths relative to it. */
 export function walk(dir) {

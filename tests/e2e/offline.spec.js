@@ -26,7 +26,7 @@ test('sw.js precaches every file the game needs, generated from the build', ({ b
     /^manifest\.webmanifest$/, /^icons\/icon-192\.png$/, /^ads\/manifest\.json$/]) {
     expect(list.some((f) => want.test(f)), String(want)).toBe(true);
   }
-  expect(list.some((f) => /\.map$|\.woff$|^og\./.test(f))).toBe(false);
+  expect(list.some((f) => /\.map$|\.woff$|^og\.|^shots\//.test(f))).toBe(false); // install-sheet shots: 0346
   expect(list.some((f) => f.startsWith('api/'))).toBe(false);
   expect(readFileSync('dist/_headers', 'utf8')).toContain('/outatime/sw.js\n  Cache-Control: no-cache');
 });
