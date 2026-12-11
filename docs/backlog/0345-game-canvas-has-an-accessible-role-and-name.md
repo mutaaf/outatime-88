@@ -1,12 +1,12 @@
 ---
 id: 0345
 title: The game canvas gets a role and name so a screen reader doesn't land on an unlabelled graphic
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: accessibility
 created: 2026-12-11
-pr:
+pr: 390
 ---
 
 ## Why
