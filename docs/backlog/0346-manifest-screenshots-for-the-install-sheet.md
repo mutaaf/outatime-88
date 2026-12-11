@@ -1,12 +1,12 @@
 ---
 id: 0346
 title: Add screenshots to the web manifest so the browser's install sheet shows the game
-status: ready
+status: shipped
 priority: P2
 size: M
 lens: content
 created: 2026-12-11
-pr:
+pr: 391
 ---
 
 ## Why
@@ -27,11 +27,11 @@ Data Saver rule (0339) already allows: check `src/offline.js` / the precache man
 images are not added to the first-load precache.
 
 ## Acceptance criteria
-- [ ] Manifest has at least 1 `narrow` and 1 `wide` screenshot with `sizes`, `type`, `label`
-- [ ] Every screenshot URL resolves under `/outatime/` (base path invariant) and returns 200 in the built `dist/`
-- [ ] Screenshots show only original art (no debug overlay, no trademarked sign text)
-- [ ] Precache size does not grow (budget / offline spec unchanged)
-- [ ] Total added size under 300 kB
+- [x] Manifest has at least 1 `narrow` and 1 `wide` screenshot with `sizes`, `type`, `label`
+- [x] Every screenshot URL resolves under `/outatime/` (base path invariant) and returns 200 in the built `dist/`
+- [x] Screenshots show only original art (no debug overlay, no trademarked sign text)
+- [x] Precache size does not grow (budget / offline spec unchanged)
+- [x] Total added size under 300 kB
 
 ## Test plan
 Extend the existing manifest unit/e2e test: parse the manifest, assert the screenshot entries'
