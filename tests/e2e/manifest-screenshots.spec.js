@@ -2,6 +2,7 @@
 // under the base path as the image type it claims. The shape, size and precache rules are unit
 // tested in tests/unit/manifest-screenshots.test.js.
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { APP } from './helpers.js';
 
 test('every manifest screenshot is served under /outatime/ with its declared type', async ({ request }) => {
@@ -17,4 +18,10 @@ test('every manifest screenshot is served under /outatime/ with its declared typ
     expect(img.status(), url).toBe(200);
     expect(img.headers()['content-type'], url).toContain(s.type);
   }
+});
+
+test('the built service worker never precaches the screenshots', () => {
+  const list = JSON.parse(readFileSync('dist/outatime/sw.js', 'utf8').match(/JSON\.parse\('(.*)'\)/)[1]);
+  expect(list).toContain('manifest.webmanifest');
+  expect(list.filter((f) => f.startsWith('shots/'))).toEqual([]);
 });
