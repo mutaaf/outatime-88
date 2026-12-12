@@ -9,7 +9,8 @@ import { APP, watchPage, racing } from './helpers.js';
 for (const vp of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
   test(`the fork cards never share the screen with a banner at ${vp.width}x${vp.height}`, async ({ browser }) => {
     const touch = vp.width < 600;
-    const ctx = await browser.newContext({ viewport: vp, reducedMotion: 'reduce', hasTouch: touch, isMobile: touch });
+    // The phone runs with full motion, so the 300 ms banner fade is live and must not reach the cards.
+    const ctx = await browser.newContext({ viewport: vp, reducedMotion: touch ? 'no-preference' : 'reduce', hasTouch: touch, isMobile: touch });
     const page = await ctx.newPage();
     const problems = watchPage(page);
     await page.goto(`${APP}?debug`);
@@ -31,8 +32,8 @@ for (const vp of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
         requestAnimationFrame(f);
       })();
     });
-    // A long warp banner goes up off the fork, then the car is parked on the fork (left lane).
-    await page.evaluate(() => window.__OT.announce('88 MPH TIME WARP', '', 2500, 3));
+    // A long warp banner (wall-clock time, so long enough for a starved runner) goes up off the fork, then the car is parked on the fork (left lane).
+    await page.evaluate(() => window.__OT.announce('88 MPH TIME WARP', '', 30000, 3));
     await page.waitForFunction(() => window.__fkSamples.some((x) => x.ann && x.text.includes('WARP')));
     const onAt = await page.evaluate(() => {
       const g = window.__OT.GameState, T = window.__OT.track();

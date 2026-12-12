@@ -383,7 +383,8 @@ export function initTrack() {
 export const announcer = createAnnouncer({
   now: () => performance.now(),
   // The fork cards win the screen (0347); the resume beat's 3, 2, 1 (0231) still shows over them.
-  blocked: () => GameState.status === 'PLAYING' && !!GameState.forkCue && GameState.forkCue !== 'OFF' && !(GameState.resumeBeat > 0),
+  // Paused on the fork it stays held (its time left frozen), so it never plays out under the sheet.
+  blocked: () => (GameState.status === 'PLAYING' || GameState.status === 'PAUSED') && !!GameState.forkCue && GameState.forkCue !== 'OFF' && !(GameState.resumeBeat > 0),
   show(msg) {
     const mainEl = document.getElementById('announcerMain');
     const subEl = document.getElementById('announcerSub');

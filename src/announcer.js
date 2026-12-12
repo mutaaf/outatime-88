@@ -30,8 +30,10 @@ export function createAnnouncer({ now, show, hide, blocked = () => false }) {
     held = on;
     if (!current) return;
     const t = now();
-    if (on) { current.left = current.until - t; hide(true); return; } // true = at once, no fade
-    if (current.priority < 3 && t - current.at > STALE_MS) { next(); return; }
+    if (on) { current.left = Math.max(0, current.until - t); hide(true); return; } // true = at once, no fade
+    // A priority-3 call waiting behind it (a warp behind a lap split) does not go stale behind the cards.
+    for (const q of queue) if (q.priority >= 3) q.at = t;
+    if (current.left <= 0 || (current.priority < 3 && t - current.at > STALE_MS)) { next(); return; }
     current.until = t + current.left;
     show(current);
   }
@@ -50,6 +52,7 @@ export function createAnnouncer({ now, show, hide, blocked = () => false }) {
       if (current && current.main === main) { // refresh, don't flicker
         current.until = Math.max(current.until, now() + duration);
         current.left = Math.max(current.left, duration);
+        current.at = msg.at; // re-pushed: fresh again
         // Repaint only a new sub line: the banner is a live region, so a rewrite is re-read (0030).
         if (current.sub !== sub) { current.sub = sub; if (!held) show(current); }
         return;
@@ -67,6 +70,7 @@ export function createAnnouncer({ now, show, hide, blocked = () => false }) {
     },
     /** Takes `main` down if it is the one showing; the queue waits on (0231's resume beat). */
     dismiss(main) {
+      hold(!!blocked());
       if (current && current.main === main) next();
     },
     /** A message holds the channel (shown, or waiting out the fork cards). */

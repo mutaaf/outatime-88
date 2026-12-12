@@ -186,3 +186,46 @@ describe('the fork cards hold the channel (ticket 0347)', () => {
     expect(r.visible.main).toBe('88 MPH TIME WARP');
   });
 });
+
+describe('the fork hold keeps what waits behind it (0347 review)', () => {
+  function forkRig() {
+    let t = 0, cards = false;
+    let visible = null;
+    const a = createAnnouncer({ now: () => t, show: (m) => { visible = m; }, hide: () => { visible = null; }, blocked: () => cards });
+    return { a, get visible() { return visible; }, cards(on) { cards = on; a.update(); }, advance(ms) { t += ms; a.update(); } };
+  }
+
+  it('a warp queued behind another priority-3 banner survives a long fork', () => {
+    const r = forkRig();
+    r.a.push('FINAL LAP', '', 1000, 3);
+    r.cards(true);
+    r.a.push('88 MPH TIME WARP', '', 1000, 3);
+    r.advance(5000);
+    r.cards(false);
+    expect(r.visible.main).toBe('FINAL LAP');
+    r.advance(1001);
+    expect(r.visible.main).toBe('88 MPH TIME WARP');
+  });
+
+  it('a message with no time left when the cards came does not come back', () => {
+    let t = 0, cards = false;
+    const shown = [];
+    const a = createAnnouncer({ now: () => t, show: (m) => shown.push(m.main), hide: () => {}, blocked: () => cards });
+    a.push('P2', '', 500, 1);
+    t = 600; cards = true;
+    a.push('P2 AGAIN?', '', 0, 0); // push() takes the hold before update() expired P2
+    cards = false; a.update();
+    expect(shown.filter((m) => m === 'P2')).toEqual(['P2']); // never re-shown expired
+  });
+
+  it('dismiss() while the cards are up does not paint what queued behind', () => {
+    let cards = false;
+    const shown = [];
+    const a = createAnnouncer({ now: () => 0, show: (m) => shown.push(m.main), hide: () => {}, blocked: () => cards });
+    a.push('1', '', 1000, 4);
+    a.push('WAVE 2', '', 1000, 2);
+    cards = true;
+    a.dismiss('1');
+    expect(shown).toEqual(['1']);
+  });
+});
