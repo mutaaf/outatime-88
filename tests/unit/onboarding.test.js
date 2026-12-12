@@ -30,3 +30,16 @@ describe('steer hint', () => {
     expect(o.hint(2000)).toBeNull();
   });
 });
+
+// 0348: the steer prompt never shares the screen with the fork cards.
+import { steerHintOn } from '../../src/onboarding.js';
+describe('steer prompt vs fork cards', () => {
+  it('shows only when coaching is on, the hint is due and no fork cards are up', () => {
+    expect(steerHintOn(true, 'steer', 'OFF')).toBe(true);
+    expect(steerHintOn(true, 'steer', undefined)).toBe(true);
+    expect(steerHintOn(true, 'steer', 'LEFT')).toBe(false);
+    expect(steerHintOn(true, 'steer', 'RIGHT')).toBe(false);
+    expect(steerHintOn(false, 'steer', 'OFF')).toBe(false);
+    expect(steerHintOn(true, null, 'OFF')).toBe(false);
+  });
+});

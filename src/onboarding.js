@@ -25,3 +25,8 @@ export function createOnboarding({ newPlayer }) {
     done() { return steered; },
   };
 }
+
+/** The steer prompt shows (0348): coaching on, the hint due, and no fork cards up (never two texts at once). */
+export function steerHintOn(coach, hint, forkCue) {
+  return coach && hint === 'steer' && (!forkCue || forkCue === 'OFF');
+}
