@@ -1,6 +1,9 @@
 // One announcement channel (pillar 3, ticket 0002): exactly one message is visible; a more
 // important one preempts, an equal one waits its turn, a repeat refreshes instead of
 // flickering, and anything that waited too long is dropped rather than shown late.
+// The fork cards outrank every announcement (0347): while `blocked()` is true the channel is held,
+// the message on it hidden at once with its time left paused, and it comes back when the cards go
+// (a priority-3 one, like the time warp, however long it waited; anything else only if still fresh).
 
 const MAX_QUEUE = 3;
 const STALE_MS = 2500;
@@ -12,12 +15,26 @@ export function priorityFor(main) {
   return 1;
 }
 
-export function createAnnouncer({ now, show, hide }) {
-  let current = null; // { main, sub, until, priority }
+export function createAnnouncer({ now, show, hide, blocked = () => false }) {
+  let current = null; // { main, sub, until, priority, at, left }
+  let held = false;
   const queue = [];
 
   function display(msg) {
-    current = { main: msg.main, sub: msg.sub, priority: msg.priority, until: now() + msg.duration };
+    current = { main: msg.main, sub: msg.sub, priority: msg.priority, until: now() + msg.duration, at: msg.at, left: msg.duration };
+    if (!held) show(current);
+  }
+
+  function hold(on) {
+    if (on === held) return;
+    held = on;
+    if (!current) return;
+    const t = now();
+    if (on) { current.left = Math.max(0, current.until - t); hide(true); return; } // true = at once, no fade
+    // A priority-3 call waiting behind it (a warp behind a lap split) does not go stale behind the cards.
+    for (const q of queue) if (q.priority >= 3) q.at = t;
+    if (current.left <= 0 || (current.priority < 3 && t - current.at > STALE_MS)) { next(); return; }
+    current.until = t + current.left;
     show(current);
   }
 
@@ -30,11 +47,14 @@ export function createAnnouncer({ now, show, hide }) {
 
   return {
     push(main, sub = '', duration = 950, priority = priorityFor(main)) {
+      hold(!!blocked());
       const msg = { main, sub, duration, priority, at: now() };
       if (current && current.main === main) { // refresh, don't flicker
         current.until = Math.max(current.until, now() + duration);
+        current.left = Math.max(current.left, duration);
+        current.at = msg.at; // re-pushed: fresh again
         // Repaint only a new sub line: the banner is a live region, so a rewrite is re-read (0030).
-        if (current.sub !== sub) { current.sub = sub; show(current); }
+        if (current.sub !== sub) { current.sub = sub; if (!held) show(current); }
         return;
       }
       if (!current || priority > current.priority) { display(msg); return; }
@@ -45,12 +65,15 @@ export function createAnnouncer({ now, show, hide }) {
       if (queue.length > MAX_QUEUE) queue.pop();
     },
     update() {
-      if (current && now() >= current.until) next();
+      hold(!!blocked());
+      if (!held && current && now() >= current.until) next();
     },
     /** Takes `main` down if it is the one showing; the queue waits on (0231's resume beat). */
     dismiss(main) {
+      hold(!!blocked());
       if (current && current.main === main) next();
     },
+    /** A message holds the channel (shown, or waiting out the fork cards). */
     isVisible() { return current !== null; },
     pending() { return queue.length; },
     clear() { queue.length = 0; current = null; hide(); },

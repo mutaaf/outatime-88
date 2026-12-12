@@ -1,12 +1,12 @@
 ---
 id: 0347
 title: The fork cards and an announcer banner are never on screen together
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: player-feel
 created: 2026-12-12
-pr:
+pr: 393
 ---
 
 ## Why
