@@ -100,3 +100,89 @@ describe('announcer writes once per announcement for screen readers (ticket 0030
     expect(r.shown).toEqual(['FINAL LAP', 'FINAL LAP']);
   });
 });
+
+describe('the fork cards hold the channel (ticket 0347)', () => {
+  function forkRig() {
+    let t = 0, cards = false, instant = null;
+    const shown = [];
+    let visible = null;
+    const a = createAnnouncer({
+      now: () => t,
+      show: (m) => { visible = m; shown.push(m.main); },
+      hide: (now) => { visible = null; instant = !!now; },
+      blocked: () => cards,
+    });
+    return {
+      a, shown,
+      get visible() { return visible; }, get instant() { return instant; },
+      cards(on) { cards = on; a.update(); },
+      advance(ms) { t += ms; a.update(); },
+    };
+  }
+
+  it('a message up when the cards appear is hidden at once and comes back with its time left', () => {
+    const r = forkRig();
+    r.a.push('88 MPH TIME WARP', '', 1000, 3);
+    r.advance(300);
+    r.cards(true);
+    expect(r.visible).toBe(null);
+    expect(r.instant).toBe(true); // no fade: the cards never share a frame with it
+    r.advance(3000); // the cards stay up longer than it had left: it does not expire behind them
+    expect(r.visible).toBe(null);
+    r.cards(false);
+    expect(r.visible.main).toBe('88 MPH TIME WARP');
+    r.advance(650);
+    expect(r.visible.main).toBe('88 MPH TIME WARP');
+    r.advance(100); // 300 + 700 = its full 1000 ms on screen
+    expect(r.visible).toBe(null);
+  });
+
+  it('a push while the cards are up waits for them, for every kind of announcement', () => {
+    for (const [main, p] of [['😈 NEMESIS: VEX', 2], ['88 MPH TIME WARP', 3], ['CONTRACT DONE', 1], ['P2', 2]]) {
+      const r = forkRig();
+      r.cards(true);
+      r.a.push(main, '', 1200, p);
+      expect(r.visible).toBe(null);
+      expect(r.shown).toEqual([]);
+      expect(r.a.isVisible()).toBe(true); // it holds the channel, so the radio/coach still wait
+      r.advance(800);
+      r.cards(false);
+      expect(r.visible.main).toBe(main);
+    }
+  });
+
+  it('a push on the frame the cards appear, before update(), is held too', () => {
+    let cards = false;
+    const shown = [];
+    const a = createAnnouncer({ now: () => 0, show: (m) => shown.push(m.main), hide: () => {}, blocked: () => cards });
+    cards = true;
+    a.push('WAVE 3', '', 900, 2);
+    expect(shown).toEqual([]);
+  });
+
+  it('the time warp survives a long fork; a stale low-priority call is dropped instead of shown late', () => {
+    const r = forkRig();
+    r.cards(true);
+    r.a.push('P3', '', 1000, 1);
+    r.advance(4000);
+    r.cards(false);
+    expect(r.visible).toBe(null); // 4 s late: dropped, like a stale queue entry
+    r.cards(true);
+    r.a.push('88 MPH TIME WARP', '', 1000, 3);
+    r.advance(4000);
+    r.cards(false);
+    expect(r.visible.main).toBe('88 MPH TIME WARP');
+  });
+
+  it('a more important push while held still takes the slot, and a refresh while held does not paint', () => {
+    const r = forkRig();
+    r.a.push('P2', '', 1000, 1);
+    r.cards(true);
+    r.a.push('P2', 'GAINED', 1000, 1);
+    expect(r.shown).toEqual(['P2']);
+    r.a.push('88 MPH TIME WARP', '', 1000, 3);
+    expect(r.visible).toBe(null);
+    r.cards(false);
+    expect(r.visible.main).toBe('88 MPH TIME WARP');
+  });
+});

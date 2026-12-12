@@ -382,6 +382,8 @@ export function initTrack() {
 // only paints it. Priority is inferred from the text unless a caller passes one.
 export const announcer = createAnnouncer({
   now: () => performance.now(),
+  // The fork cards win the screen (0347); the resume beat's 3, 2, 1 (0231) still shows over them.
+  blocked: () => GameState.status === 'PLAYING' && !!GameState.forkCue && GameState.forkCue !== 'OFF' && !(GameState.resumeBeat > 0),
   show(msg) {
     const mainEl = document.getElementById('announcerMain');
     const subEl = document.getElementById('announcerSub');
@@ -402,13 +404,15 @@ export const announcer = createAnnouncer({
     if (why) toldNoWebGL = true;
     document.getElementById('announcerContainer')?.classList.toggle('say-title', why);
     subEl.textContent = msg.sub;
+    mainEl.style.transition = '';
     mainEl.style.opacity = '1';
     mainEl.style.transform = 'scale(1.06)';
   },
-  hide() {
+  hide(now) {
     const mainEl = document.getElementById('announcerMain');
     if (!mainEl) return;
     document.getElementById('announcerContainer')?.classList.remove('say-title');
+    mainEl.style.transition = now ? 'none' : ''; // making way for the fork cards: gone this frame (0347)
     mainEl.style.opacity = '0';
     mainEl.style.transform = 'scale(0.9)';
   },
