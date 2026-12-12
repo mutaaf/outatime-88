@@ -1,8 +1,9 @@
 // Ticket 0348: the first-run steer prompt (#steerHint) never shares the screen with the fork
 // cards. 0347 made the announcer yield to the cards; the prompt was a third channel, and at
 // 320x480 it sat on the left card's label. Now it steps aside while the cards are up
-// (src/fork.js steerHintOn). The car is parked on a fork while the prompt is due and every
-// frame is sampled.
+// (src/onboarding.js steerHintOn). The car is parked on a fork while the prompt is due and every
+// frame is sampled. The prompt is only due 0.7-9 s of wall clock after GO (onboarding.js), so only
+// card frames inside that window count: a starved runner fails loudly instead of passing vacuously.
 import { test, expect } from '@playwright/test';
 import { APP, watchPage, racing } from './helpers.js';
 
@@ -36,7 +37,7 @@ for (const vp of [{ width: 320, height: 480 }, { width: 390, height: 844 }, { wi
             if (r && r.left < hr.right && hr.left < r.right && r.top < hr.bottom && hr.top < r.bottom) hit = id;
           }
         }
-        out.push({ t: window.__OT.GameState.raceTime, fork, hint: !!hr, hit });
+        out.push({ t: window.__OT.GameState.raceTime, w: performance.now(), fork, hint: !!hr, hit });
         requestAnimationFrame(f);
       })();
     });
@@ -56,7 +57,9 @@ for (const vp of [{ width: 320, height: 480 }, { width: 390, height: 844 }, { wi
     await page.waitForFunction(() => !document.getElementById('forkChoiceBanner').classList.contains('hidden'));
     await page.waitForFunction((t) => window.__OT.GameState.raceTime > t + 1, onAt, { timeout: 20000 });
     const s = await page.evaluate(() => { clearInterval(window.__shHold); window.__shStop = true; return window.__shSamples; });
-    expect(s.filter((x) => x.fork).length, 'the cards were up').toBeGreaterThan(10);
+    // Frames with the cards up while the prompt was still due (it first shows ~0.7 s into its 9 s window).
+    const h0 = s.find((x) => x.hint).w;
+    expect(s.filter((x) => x.fork && x.w < h0 + 8000).length, 'the cards were up while the prompt was due').toBeGreaterThan(10);
     expect(s.filter((x) => x.fork && x.hint), 'prompt shown with the fork cards up').toEqual([]);
     expect(problems).toEqual([]);
     await ctx.close();
