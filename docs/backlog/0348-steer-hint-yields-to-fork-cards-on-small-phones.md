@@ -1,12 +1,12 @@
 ---
 id: 0348
 title: The "THUMB HERE TO STEER" prompt never sits on the fork cards on small phones
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: accessibility
 created: 2026-12-12
-pr:
+pr: 395
 ---
 
 ## Why
@@ -28,11 +28,11 @@ fork decision point; pick the simpler). Apply it in the HUD/layout code that pla
 (`.hint-keys`, `.hint-pad`) follow the same rule since they share the element.
 
 ## Acceptance criteria
-- [ ] At 320x480 touch, over a scripted 25 s Endless run on a fork track, no sampled frame has `.steer-hint` visible and any of `#forkLeftCard` / `#forkRightCard` / `#forkChoiceBanner` visible with overlapping boxes
-- [ ] The prompt still shows on the first race before any fork (it is not removed)
-- [ ] Fork cue timing is unchanged
-- [ ] Works at 390x844 touch and 1280x720 keyboard/mouse
-- [ ] No frame-time regression; no new main-bundle bytes beyond the 57 kB budget (put glue in an existing lazy chunk)
+- [x] At 320x480 touch, over a scripted 25 s Endless run on a fork track, no sampled frame has `.steer-hint` visible and any of `#forkLeftCard` / `#forkRightCard` / `#forkChoiceBanner` visible with overlapping boxes
+- [x] The prompt still shows on the first race before any fork (it is not removed)
+- [x] Fork cue timing is unchanged
+- [x] Works at 390x844 touch and 1280x720 keyboard/mouse
+- [x] No frame-time regression; no new main-bundle bytes beyond the 57 kB budget (put glue in an existing lazy chunk)
 
 ## Test plan
 Unit: the pure rule (fork cards up → prompt hidden) in tests/unit. E2E: add the 320x480

@@ -31,7 +31,7 @@ const {
   createDrive, createHud, createLateral, createOnboarding, createRaceClock,
   finishBonus, isNewPlayer, lapOf, mulberry32, ordinal,
   preloadBackdrops, raceLengthFor, recordEndless, recordMissions, recordRace,
-  resetBackdrop, utcDay
+  resetBackdrop, steerHintOn, utcDay
 } = RACE_DEPS;
 
 // Career stats (0278): an import-free chunk, fetched as this one loads and kept, so endRaceRun
@@ -296,7 +296,7 @@ function setSteerHint(on) {
 
 function updateOnboarding() {
   if (InputState.left || InputState.right || Math.abs(InputState.touchSteerVal) > 0.2 || Math.abs(GameState.playerVX) > 0.6) RS.onboarding.steer();
-  setSteerHint(SaveStore.data.settings.coach !== false && RS.onboarding.hint(performance.now()) === 'steer');
+  setSteerHint(steerHintOn(SaveStore.data.settings.coach !== false, RS.onboarding.hint(performance.now()), GameState.forkCue));
 }
 
 function applyDailyModifier(id) {

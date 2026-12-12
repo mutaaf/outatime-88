@@ -49,7 +49,7 @@ import { FIELD_SIZE, RIVAL_PACES, gridSlot, rivalTargetMph, raceLengthFor, sortS
 import { dailySpec, mulberry32, utcDay } from './daily.js';
 // Missions themselves are race-only (race chunks import src/missions.js, 0306); the title only needs its line.
 import { recordMissions, titleMissionLine } from './mission-day.js';
-import { createOnboarding, isNewPlayer } from './onboarding.js';
+import { createOnboarding, isNewPlayer, steerHintOn } from './onboarding.js';
 import { paceFor } from './calm-pace.js';
 import { initSettings, toggleTilt, recenterTilt, currentDifficulty, refreshSettingsPanel, settingsOpen, openSettings, registerControlsEditor } from './settings-ui.js';
 import { carParams, isOwned, unlockProgress, recordRace, ensureGarage, CAR_SPECS } from './cars.js';
@@ -1765,5 +1765,5 @@ export const RACE_DEPS = {
   ordinal, passiveFluxRate, pickupReach, pollGamepad,
   preloadBackdrops, raceLengthFor, recordEndless, recordMissions, recordRace, resetBackdrop,
   rivalTargetMph, rpmFor, runnerMult, setTrackIntensity, setTrackPowerups, stepDrive, stepLateral, stepNos,
-  stepSetPieces, stepSteer, stepStorm, stormRespite, track, utcDay, wallContact, warpReady
+  stepSetPieces, stepSteer, stepStorm, steerHintOn, stormRespite, track, utcDay, wallContact, warpReady
 };
