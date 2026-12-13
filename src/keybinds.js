@@ -107,9 +107,32 @@ const NAMES = {
   Enter: 'ENTER', NumpadEnter: 'ENTER', Escape: 'ESC', Tab: 'TAB', Backspace: 'BACKSPACE',
 };
 
-/** A key's name on screen: KeyJ → J, Digit4 → 4, Numpad4 → NUM 4, Space → SPACE. */
+// What the keyboard in hand prints on a key (0351): code → label, filled once at boot by
+// src/key-layout.js from navigator.keyboard.getLayoutMap() (Chromium; elsewhere it stays empty
+// and the names are QWERTY's). Only the keys a layout moves; Space, Shift and the arrows never do.
+const LAYOUT_CODE = /^(Key[A-Z]|Digit[0-9]|Semicolon|Quote|Comma|Period|Slash|Backslash|Bracket(Left|Right)|Minus|Equal|Backquote)$/;
+let layout = {};
+
+/**
+ * Sets the printed labels from a layout map (a Map or a plain object of code → string). A label
+ * that is empty, blank or longer than 3 characters (a dead key's name, a Unicode name) is dropped,
+ * so that key keeps its QWERTY name. Labels name keys; they never change what a key does.
+ */
+export function setLayoutLabels(map) {
+  const next = {};
+  const entries = map instanceof Map ? map.entries() : map && typeof map === 'object' ? Object.entries(map) : [];
+  for (const [code, label] of entries) {
+    if (typeof code !== 'string' || !LAYOUT_CODE.test(code) || typeof label !== 'string') continue;
+    const t = label.trim().toUpperCase();
+    if (t && [...t].length <= 3) next[code] = t;
+  }
+  layout = next;
+}
+
+/** A key's name on screen: KeyJ → J, Digit4 → 4, Numpad4 → NUM 4, Space → SPACE (or the layout's label, 0351). */
 export function keyName(code) {
   if (typeof code !== 'string' || !code) return '?';
+  if (Object.prototype.hasOwnProperty.call(layout, code)) return layout[code];
   if (NAMES[code]) return NAMES[code];
   const m = /^(?:Key|Digit)(.)$/.exec(code) || /^Numpad(\d)$/.exec(code);
   if (m) return code.startsWith('Numpad') ? `NUM ${m[1]}` : m[1];
@@ -134,7 +157,9 @@ export function applyKeys(input, saved) {
   const k = normalizeKeys(saved);
   input.keyMap = remapFor(k);
   input.boostKey = k.boost === DEFAULT_KEYS.boost ? '' : keyName(k.boost);
-  input.downKey = k.down === DEFAULT_KEYS.down ? '' : keyName(k.down); // the crash line's slide key (0253)
+  // The crash line's slide key (0253); '' while it is still the key the default words call S.
+  const down = keyName(k.down);
+  input.downKey = down === 'S' ? '' : down;
   if (!guarded && typeof window !== 'undefined') {
     guarded = true;
     window.addEventListener('keydown', (e) => { if (blocksDefault(input.keyMap, e.code, e.target)) e.preventDefault(); });

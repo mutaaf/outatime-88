@@ -193,6 +193,8 @@ export function createPanel(ctx) {
   }
   const keysReset = $('setKeysReset');
   if (keysReset) keysReset.addEventListener('click', () => { setKeys(null); capturing = ''; note('Default keys back.'); renderKeys(); });
+  // The keyboard's printed labels landed after this panel was drawn (0351, src/key-layout.js).
+  window.addEventListener('ot:keylabels', () => renderKeys());
 
 
   // --- Gamepad buttons (ticket 0298): pick an action, press its new button on the pad. Conflicts
