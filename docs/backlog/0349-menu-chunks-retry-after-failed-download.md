@@ -1,12 +1,12 @@
 ---
 id: 0349
 title: GARAGE, SETTINGS, EVENTS and RANKS open again after their chunk failed to download
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: tech-health
 created: 2026-12-13
-pr:
+pr: 397
 ---
 
 ## Why
@@ -35,13 +35,13 @@ close (`resumeOnClose`) and must not leave the race paused with nothing on scree
 load fails: restore the previous status on failure. No change to the success paths.
 
 ## Acceptance criteria
-- [ ] With the garage chunk request aborted, tapping GARAGE shows the note and no unhandled
+- [x] With the garage chunk request aborted, tapping GARAGE shows the note and no unhandled
       rejection; after un-aborting, the next tap opens the garage.
-- [ ] Same for SETTINGS (title and in-race), EVENTS (grid fills on retry) and RANKS / RACE FRIENDS.
-- [ ] A failed SETTINGS open from a live race leaves `GameState.status` as it was (not stuck PAUSED).
-- [ ] Works at 390x844 touch and 1280x720 keyboard/mouse; the note is not covered (test with
+- [x] Same for SETTINGS (title and in-race), EVENTS (grid fills on retry) and RANKS / RACE FRIENDS.
+- [x] A failed SETTINGS open from a live race leaves `GameState.status` as it was (not stuck PAUSED).
+- [x] Works at 390x844 touch and 1280x720 keyboard/mouse; the note is not covered (test with
       `elementFromPoint`, per the 0343 lesson).
-- [ ] No chunk grows past its budget (`budget.spec`); put the shared reset in a tiny helper
+- [x] No chunk grows past its budget (`budget.spec`); put the shared reset in a tiny helper
       only if it fits, otherwise inline the `.catch` per loader.
 
 ## Test plan
