@@ -97,6 +97,7 @@ let startWanted, startWait = null;
 const NO_START = {}; // going home while the race step loads cancels the queued start (0185)
 function startNewRace(opts) {
   if (adHeld) return undefined; // a menu ad is on screen (src/ads.js): no race starts under it
+  menuNote(); // a failed menu's note (0349) never rides along into the race
   if (raceStep) {
     raceStep.resumeHold(0, false, false); // a new race ends any resume beat (0231) before its banners
     return raceStep.startNewRace(opts);
@@ -107,7 +108,7 @@ function startNewRace(opts) {
   startWait = startWait || loadRaceStep().then((m) => { startWait = null; return startWanted === NO_START ? null : m.startNewRace(startWanted); }, () => {
     startWait = null;
     const n = document.getElementById('bootNote');
-    if (n) { n.dataset.race = 1; n.firstElementChild.textContent = 'The race couldn’t load. Check your connection, then tap PLAY again.'; n.style.display = 'flex'; }
+    if (n) { n.dataset.race = 1; delete n.dataset.menu; n.firstElementChild.textContent = 'The race couldn’t load. Check your connection, then tap PLAY again.'; n.style.display = 'flex'; }
   });
   return startWait;
 }
@@ -1734,10 +1735,16 @@ window.onload = () => {
   // Zero-login identity (ticket 0090): silent, never blocks the title.
   // Identity and the RACER opener are their own lazy chunk (0285), fetched right after boot;
   // the opener listener lives here so a tap before the chunk lands still opens the panel.
-  const racerUi = import('./racer-ui.js');
-  racerUi.then((m) => m?.initRacer({ SaveStore, freshSaveData, levels: WORLD_LEVELS, onChange: renderRacerPill, note: menuNote }), () => {}).finally(refreshRival);
+  // A failed fetch of the chunk itself is retried by the next RACER tap (0349).
+  const bootRacer = () => {
+    const p = import('./racer-ui.js');
+    p.then((m) => m?.initRacer({ SaveStore, freshSaveData, levels: WORLD_LEVELS, onChange: renderRacerPill, note: menuNote }), () => {}).finally(refreshRival);
+    return p;
+  };
+  let racerUi = bootRacer();
+  const openRacer = () => racerUi.then((m) => m?.openRacer());
   document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-open-racer], #btnRacer')) { e.preventDefault(); e.stopPropagation(); racerUi.then((m) => m?.openRacer(), () => {}); }
+    if (e.target.closest('[data-open-racer], #btnRacer')) { e.preventDefault(); e.stopPropagation(); openRacer().catch(() => { racerUi = bootRacer(); openRacer().catch(() => menuNote('RACER')); }); }
   }, true);
 };
 

@@ -6,7 +6,7 @@ import { APP, watchPage, racing } from './helpers.js';
 // and the next tap fetches the chunk again. Same idea as race-chunk-retry.spec.js (0325).
 
 const NOTE = '#bootNote';
-const CHUNKS = /\/assets\/(garage-ui|settings-panel|level-select|racer-panel|results-ui)-[\w-]+\.js$/;
+const CHUNKS = /\/assets\/(garage-ui|settings-panel|level-select|racer-ui|racer-panel|results-ui)-[\w-]+\.js$/;
 const MENUS = [
   { label: 'GARAGE', button: '#btnOpenGarageFromTitle', panel: '#garageModal', close: '#btnCloseGarage' },
   { label: 'SETTINGS', button: '#btnOpenSettings', panel: '#settingsModal', close: '#btnSettingsDone' },
@@ -14,7 +14,8 @@ const MENUS = [
   { label: 'RANKS', button: '#btnOpenLeaderboard', panel: '#leaderboardModal', close: '#btnCloseLeaderboard' },
   { label: 'RACER', button: '#btnRacer', panel: '#racerModal' },
 ];
-const benign = (p) => /Failed to fetch dynamically imported module|net::ERR_FAILED|Failed to load resource/.test(p);
+// An unhandled rejection is a pageerror: never let one through (only the aborted requests' logs).
+const benign = (p) => !p.startsWith('pageerror:') && /Failed to fetch dynamically imported module|net::ERR_FAILED|Failed to load resource/.test(p);
 
 async function brokenTitle(page, url = `${APP}?debug`) {
   const problems = watchPage(page);
@@ -55,7 +56,10 @@ test('every title menu says so when its chunk fails, and opens on the next tap',
 
 test('a failed SETTINGS or pause sheet mid-race leaves the race driving, not stuck paused', async ({ page }) => {
   const { problems, net } = await brokenTitle(page);
+  await page.locator('#btnOpenGarageFromTitle').click();
+  await expect(page.locator(NOTE)).toContainText('tap GARAGE again');
   await page.evaluate(() => window.__OT.startRace());
+  await expect(page.locator(NOTE)).toBeHidden(); // a menu's note never rides into the race
   await racing(page);
   await page.locator('#btnHudSettings').click();
   await expect(page.locator(NOTE)).toContainText('tap SETTINGS again');
@@ -63,6 +67,10 @@ test('a failed SETTINGS or pause sheet mid-race leaves the race driving, not stu
   await page.keyboard.press('Escape'); // the pause sheet is the garage modal
   await expect(page.locator(NOTE)).toContainText('tap GARAGE again');
   expect(await page.evaluate(() => window.__OT.GameState.status)).toBe('PLAYING');
+  // Alt-Tab / a hidden tab pauses through the same panel: with nobody steering it stays paused.
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await expect(page.locator(NOTE)).toContainText('tap SETTINGS again');
+  expect(await page.evaluate(() => window.__OT.GameState.status)).toBe('PAUSED');
 
   net.broken = false;
   await page.locator('#btnHudSettings').click();

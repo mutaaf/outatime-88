@@ -175,7 +175,7 @@ function loadPanel() {
   return panelLoading;
 }
 
-export function openSettings() {
+export function openSettings(auto) {
   // A live race (sprint 3) can't pause — friends are still driving — so settings open over it.
   // Already paused counts too: the back gesture, the controls panel and the layout editor all
   // reopen this panel over a paused race, and RESUME must still resume it.
@@ -187,8 +187,9 @@ export function openSettings() {
   // the panel leads with settings (0264, styles.css hides them on data-from="menu").
   $('settingsModal').dataset.from = GameState.status === 'PLAYING' || GameState.status === 'PAUSED' ? 'race' : 'menu';
   return loadPanel().then((p) => { menuNote(); p.open(); }, () => {
-    // No panel came up (0349): a race it paused drives on, and the note says why.
-    if (paused && GameState.status === 'PAUSED') GameState.status = 'PLAYING';
+    // No panel came up (0349): a race a tap paused drives on, and the note says why. A pause for
+    // a hidden tab or Alt-Tab (auto) stays paused: nobody is steering; P / Esc resumes it.
+    if (paused && !auto && GameState.status === 'PAUSED') GameState.status = 'PLAYING';
     resumeOnClose = false;
     menuNote('SETTINGS');
   });
@@ -220,7 +221,7 @@ export function initSettings({ announce } = {}) {
   // Switching apps mid-race pauses with the panel up, so coming back shows ▶ RESUME instead
   // of a race that kept going (or a frozen-looking frame) behind your back.
   // Ticket 0032. Audio sleeps while hidden and wakes on return: SoundEngine.wake() (0212).
-  const pause = () => { if (GameState.status === 'PLAYING' && GameState.mode !== 'LIVE' && !settingsOpen()) openSettings(); };
+  const pause = () => { if (GameState.status === 'PLAYING' && GameState.mode !== 'LIVE' && !settingsOpen()) openSettings(true); };
   const onHide = () => { pause(); SoundEngine.wake(true); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) onHide(); });
   window.addEventListener('pagehide', onHide);
