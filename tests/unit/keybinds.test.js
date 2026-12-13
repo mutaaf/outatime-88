@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { ACTIONS, DEFAULT_KEYS, RESERVED, applyKeys, bindKey, blocksDefault, isBindable, isDefault, keyName, normalizeKeys, remapFor } from '../../src/keybinds.js';
+import { ACTIONS, DEFAULT_KEYS, RESERVED, applyKeys, bindKey, blocksDefault, isBindable, isDefault, keyName, normalizeKeys, remapFor, setLayoutLabels } from '../../src/keybinds.js';
 import { playHint, PLAY_HINTS } from '../../src/play-hints.js';
 import { normalizeSettings, SETTINGS_DEFAULTS } from '../../src/settings.js';
 
@@ -163,5 +163,60 @@ describe('LOOK BACK key (ticket 0310)', () => {
     const src = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8');
     expect(src).toContain("if (c === 'KeyL') lookKey(true);");
     expect(src).toContain("if (c === 'KeyL') InputState.lookKey = false;");
+  });
+});
+
+describe('key labels for the keyboard in hand (ticket 0351)', () => {
+  afterEach(() => setLayoutLabels({}));
+
+  it('names a key by what the layout prints on it, and only names it', () => {
+    setLayoutLabels({ KeyW: 'z', KeyA: 'q' });
+    expect(keyName('KeyW')).toBe('Z');
+    expect(keyName('KeyA')).toBe('Q');
+    expect(keyName('KeyD')).toBe('D'); // not in the map: QWERTY's name
+    expect(keyName('Space')).toBe('SPACE');
+    expect(keyName('ShiftLeft')).toBe('L-SHIFT');
+    expect(keyName('ArrowLeft')).toBe('←');
+    // What a key does never changes: bindings and the translation are still codes.
+    expect(bindKey(null, 'left', 'KeyU').keys.left).toBe('KeyU');
+    expect(remapFor(null)).toBeNull();
+  });
+
+  it('takes a Map (what getLayoutMap resolves) and replaces the whole table each time', () => {
+    setLayoutLabels(new Map([['KeyW', 'z'], ['Digit2', 'é'], ['Semicolon', 'm']]));
+    expect(['KeyW', 'Digit2', 'Semicolon'].map(keyName)).toEqual(['Z', 'É', 'M']);
+    setLayoutLabels(new Map([['KeyA', 'q']]));
+    expect(keyName('KeyW')).toBe('W');
+    expect(keyName('KeyA')).toBe('Q');
+  });
+
+  it('with no labels set, names stay exactly as before', () => {
+    expect(['KeyW', 'KeyA', 'Digit4', 'Space', 'ShiftLeft'].map(keyName)).toEqual(['W', 'A', '4', 'SPACE', 'L-SHIFT']);
+  });
+
+  it('ignores empty, blank, long and non-string labels, keys a layout never moves, and junk maps', () => {
+    setLayoutLabels({ KeyW: '', KeyA: '   ', KeyS: 'Dead', KeyD: 4, Space: 'x', ShiftLeft: 'y', Numpad4: 'z', KeyQ: 'a' });
+    expect(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'Numpad4', 'KeyQ'].map(keyName))
+      .toEqual(['W', 'A', 'S', 'D', 'SPACE', 'L-SHIFT', 'NUM 4', 'A']);
+    for (const junk of [null, undefined, 'KeyW', 7]) {
+      setLayoutLabels(junk);
+      expect(keyName('KeyW')).toBe('W');
+    }
+    expect(keyName(undefined)).toBe('?');
+    expect(keyName(42)).toBe('?');
+    expect(keyName('')).toBe('?');
+  });
+
+  it('the prompts name the printed BRAKE key, and keep the default words where it is printed S', () => {
+    const input = {};
+    setLayoutLabels({ KeyS: 'o', KeyO: 'r' }); // Dvorak
+    applyKeys(input, null);
+    expect(input.downKey).toBe('O');
+    expect(input.boostKey).toBe('');
+    applyKeys(input, { ...DEFAULT_KEYS, boost: 'KeyO' });
+    expect(input.boostKey).toBe('R');
+    setLayoutLabels({ KeyS: 's', KeyW: 'z' }); // AZERTY: S is S
+    applyKeys(input, null);
+    expect(input.downKey).toBe('');
   });
 });

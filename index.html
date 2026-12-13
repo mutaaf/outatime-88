@@ -293,7 +293,7 @@
           GETTING STARTED • INTERACTIVE DRIVING COACH
         </div>
         <div id="coachDesc" class="text-[11px] sm:text-xs text-slate-100 font-semibold mt-0.5">
-          Steer with ◀/▶ (A/D or Swipe). Every obstacle Ahead has 2 Solutions: Dodge Around OR Jump (W/Up) / Slide Under (S/Down)!
+          Steer with ◀/▶ (<b data-key-code="KeyA">A</b>/<b data-key-code="KeyD">D</b> or Swipe). Every obstacle Ahead has 2 Solutions: Dodge Around OR Jump (<b data-key-code="KeyW">W</b>/Up) / Slide Under (<b data-key-code="KeyS">S</b>/Down)!
         </div>
       </div>
       <button id="btnDismissCoach" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[9px] font-arcade text-slate-300">
@@ -339,7 +339,7 @@
   <!-- First-run steering prompt (ticket 0022); shown by src/onboarding.js until you steer.
        On touch screens the controller parks it over the thumbstick. -->
   <div id="steerHint" class="steer-hint hidden pointer-events-none fixed z-20 whitespace-nowrap px-3 py-1.5 rounded-full bg-slate-950/90 border-2 border-orange-400 font-arcade text-[11px] font-black text-orange-200" role="status">
-    <span class="hint-touch">👍 THUMB HERE TO STEER</span><span class="hint-keys">◀ A / D TO STEER ▶</span><span class="hint-pad">◀ STICK / D-PAD TO STEER ▶</span>
+    <span class="hint-touch">👍 THUMB HERE TO STEER</span><span class="hint-keys">◀ <b data-key-code="KeyA">A</b> / <b data-key-code="KeyD">D</b> TO STEER ▶</span><span class="hint-pad">◀ STICK / D-PAD TO STEER ▶</span>
   </div>
 
   <!-- Driver badge: keyboard/mouse play on the full HUD only. -->

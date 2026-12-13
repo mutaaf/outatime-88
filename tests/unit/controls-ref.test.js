@@ -96,3 +96,17 @@ describe('lookNote (0310)', () => {
     expect(lookNote('touch')).toBe('LOOK BACK · hold REAR');
   });
 });
+
+describe('the keyboard card names the keys as printed (ticket 0351)', () => {
+  it('on Dvorak the fixed JUMP and NOS keys read their printed letters too', async () => {
+    const { setLayoutLabels } = await import('../../src/keybinds.js');
+    setLayoutLabels({ KeyW: ',', KeyA: 'a', KeyS: 'o', KeyD: 'e', KeyH: 'd', KeyE: '.', KeyN: 'b' });
+    try {
+      const r = rows('keys');
+      expect(r.STEER).toBe('A E · ← →');
+      expect(r.GAS).toBe(', · ↑');
+      expect(r.NOS).toBe('L-SHIFT · R-SHIFT · B');
+      expect(r.JUMP).toBe('D · .');
+    } finally { setLayoutLabels({}); }
+  });
+});

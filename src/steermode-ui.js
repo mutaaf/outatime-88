@@ -12,6 +12,10 @@ import {
 
 const $ = (id) => document.getElementById(id);
 const LONG_PRESS_MS = 450;
+// The KEYS hint with the letters the keyboard in hand prints (0351): src/key-layout.js relabels the
+// steer prompt's [data-key-code] spans, so read them back rather than fetching src/keybinds.js here.
+const keyLabel = (code, def) => (document.querySelector(`#steerHint [data-key-code="${code}"]`) || {}).textContent || def;
+const keysHint = () => STEER_MODES.keys.hint.replace('A D', `${keyLabel('KeyA', 'A')} ${keyLabel('KeyD', 'D')}`);
 
 /**
  * @param {object} o
@@ -62,7 +66,7 @@ export function initSteerModes({ announce, toggleTilt, recenterTilt, touch }) {
     sync(true);
     if (!quiet) {
       const d = STEER_MODES[m];
-      announce(`${d.icon} STEERING: ${d.label}`, `${d.hint} · K TO SWITCH`, 1100);
+      announce(`${d.icon} STEERING: ${d.label}`, `${m === 'keys' ? keysHint() : d.hint} · K TO SWITCH`, 1100);
     }
   }
 

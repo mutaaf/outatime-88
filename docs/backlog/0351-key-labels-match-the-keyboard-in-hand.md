@@ -1,12 +1,12 @@
 ---
 id: 0351
 title: Key hints and Settings show the letters printed on the player's keys (AZERTY, QWERTZ, Dvorak), not QWERTY names
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: accessibility
 created: 2026-12-13
-pr:
+pr: 399
 ---
 
 ## Why

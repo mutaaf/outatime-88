@@ -39,7 +39,7 @@ export function controlRows(kind, { keys = null, movement = '', autoAccel = true
     const k = normalizeKeys(keys);
     const named = (id) => [k[id], ...ACTIONS.find((x) => x.id === id).fixed].map(keyName).join(' · ');
     // N is NOS too while racing (main.js), and the card only shows in a race.
-    values = [`${keyName(k.left)} ${keyName(k.right)} · ← →`, named('up'), named('down'), named('boost'), `${named('nos')} · N`, 'H · E'];
+    values = [`${keyName(k.left)} ${keyName(k.right)} · ← →`, named('up'), named('down'), named('boost'), `${named('nos')} · ${keyName('KeyN')}`, `${keyName('KeyH')} · ${keyName('KeyE')}`];
   }
   return { title: TITLES[kind] || TITLES.keys, rows: LABELS.map((label, i) => ({ label, value: values[i] })) };
 }
