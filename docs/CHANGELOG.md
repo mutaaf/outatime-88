@@ -276,3 +276,4 @@ One line per shipped change, newest last: `YYYY-MM-DD · #<ticket> · <player-fa
 2026-12-12 · 0347 · The SKY-LOOP / TUNNEL fork cards now always have the screen to themselves: a banner that was up (even the 88 MPH time warp) steps aside while you pick a lane and comes back once you are through
 2026-12-12 · 0348 · On small phones the "THUMB HERE TO STEER" prompt now steps aside while the SKY-LOOP / TUNNEL fork cards are up, so it never covers a lane label
 2026-12-13 · 0349 · GARAGE, SETTINGS, EVENTS, RANKS and RACER no longer go dead after a dropped connection: the tap says the menu couldn’t load, and the next tap opens it, no reload needed (a race paused by a failed menu keeps driving)
+2026-12-13 · 0350 · In TV mode the TV no longer dims or starts its screensaver mid-race while only your phone is steering: it keeps its screen awake for as long as TV mode is on

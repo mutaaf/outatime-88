@@ -83,6 +83,9 @@ play on the phone itself.
     throttle).
   - After 2.5 s with no input, or when the phone disconnects, the race **pauses** and says why.
   - `?debug` shows the path, round trip, input rate and age per phone.
+  - The TV holds a **screen wake lock** (`src/wake.js`, 0350) for as long as TV mode runs, so
+    its screensaver never starts mid-race while only the phone is giving input. A browser
+    without the API, or one that says no, behaves as before.
 - **Lazy loading:**
   - The TV code is a lazy chunk loaded only with `?tv`.
   - The phone page `pad.html` is its own entry: about 6 kB of JS, with no game, three.js or audio.
