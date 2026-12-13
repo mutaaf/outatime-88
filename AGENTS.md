@@ -338,6 +338,8 @@ src/pad-nav.js      Pad menu navigation (0273), pure, home chunk: padMenuStep â†
 src/ads.js          Marquee ad glue (2026-10-30), lazy: onResults (2Ã— COINS rewarded offer, opt-in, only with fill),
                       onMenuReturn (postrace interstitial from the session's 2nd race on; never live/TV), beforeAd/afterAd hold
                       the frame loop (main's adHeld, which also refuses race starts) and silence the mix. Main only has adCue()
+src/wake.js         Screen wake lock keeper (0350): createWakeKeeper, shared by the touch kit (re-exported from
+                      src/touch/device.js, held while racing) and TV mode (src/tv/tv.js, held while TV mode runs)
 src/onboarding.js   First-run steer prompt (the race teaches; the title is one tap)
 src/play-hints.js   In-race prompts worded for the input in hand (0007), pure: pad X/RB/Y, phone BOOST, else keys;
                       InputState.lastInput is set only through setLastInput (src/input.js), which keeps body.input-pad

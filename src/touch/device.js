@@ -15,38 +15,8 @@ export function wantsFullscreen({ enabled, vw, vh, canRequest, displayMode, webd
   return Math.min(vw, vh) < 600;
 }
 
-/**
- * Screen wake lock while racing: requested when a race is running, released when it isn't,
- * and re-requested when you come back to the tab (the browser drops it when hidden).
- */
-export function createWakeKeeper(nav = typeof navigator !== 'undefined' ? navigator : null, doc = typeof document !== 'undefined' ? document : null) {
-  let lock = null, want = false, pending = false;
-  const supported = !!(nav && nav.wakeLock && typeof nav.wakeLock.request === 'function');
-  function acquire() {
-    if (!supported || lock || pending || (doc && doc.hidden)) return;
-    pending = true;
-    nav.wakeLock.request('screen').then((l) => {
-      pending = false;
-      if (!want) { l.release().catch(() => {}); return; }
-      lock = l;
-      l.addEventListener('release', () => { if (lock === l) lock = null; });
-    }, () => { pending = false; });
-  }
-  function release() {
-    if (lock) { const l = lock; lock = null; l.release().catch(() => {}); }
-  }
-  if (doc) doc.addEventListener('visibilitychange', () => { if (!doc.hidden && want) acquire(); });
-  return {
-    supported,
-    /** Call every frame (cheap): `racing` = a race is running right now. */
-    set(racing) {
-      if (racing === want) return;
-      want = racing;
-      if (want) acquire(); else release();
-    },
-    held: () => !!lock,
-  };
-}
+// Screen wake lock (createWakeKeeper) lives in src/wake.js since 0350, shared with TV mode.
+export { createWakeKeeper } from '../wake.js';
 
 /** Fullscreen on race start (Android phones), called from inside the tap that starts it. */
 export function maybeFullscreen(enabled, win = typeof window !== 'undefined' ? window : null) {

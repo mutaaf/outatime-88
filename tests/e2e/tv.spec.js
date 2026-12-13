@@ -172,3 +172,62 @@ test('guessing a code never takes over the TV: the TV role needs the secret key'
   await otherCtx.close();
   await tvCtx.close();
 });
+
+// Ticket 0350: the TV sees no keyboard, mouse or touch for a whole session (the phone steers),
+// so it asks for a screen wake lock while TV mode runs, and lets go when TV mode stops.
+function stubWakeLock(page, mode) {
+  return page.addInitScript((mode) => {
+    const w = (window.__wake = { req: 0, rel: 0, types: [] });
+    if (mode === 'missing') { try { delete Navigator.prototype.wakeLock; } catch { /* not there */ } return; }
+    Object.defineProperty(navigator, 'wakeLock', {
+      configurable: true,
+      value: {
+        request(type) {
+          w.req++; w.types.push(type);
+          if (mode === 'reject') return Promise.reject(new DOMException('no', 'NotAllowedError'));
+          const l = new EventTarget();
+          l.released = false;
+          l.release = () => { w.rel++; l.released = true; l.dispatchEvent(new Event('release')); return Promise.resolve(); };
+          return Promise.resolve(l);
+        },
+      },
+    });
+  }, mode);
+}
+
+test('the TV keeps its screen awake while TV mode runs and releases the lock when it stops', async ({ browser, request }) => {
+  const probe = await request.post(`${BASE}/outatime/api/pad`);
+  test.skip(probe.status() === 404 || probe.status() === 503, 'this Worker has no PadRoom yet (operator PR 0175)');
+  const ctx = await browser.newContext({ baseURL: BASE, viewport: { width: 1280, height: 720 } });
+  const tv = await ctx.newPage();
+  const problems = watch(tv);
+  await stubWakeLock(tv, 'ok');
+  await tv.goto('/outatime/?tv&debug');
+  await expect(tv.locator('#tvCode')).toHaveText(/^[BCDFGHJKLMNPQRSTVWXZ]{4}$/);
+  await expect.poll(() => tv.evaluate(() => window.__wake.req)).toBe(1);
+  expect(await tv.evaluate(() => window.__wake)).toEqual({ req: 1, rel: 0, types: ['screen'] });
+  await tv.evaluate(() => window.__OT_TV.stop());
+  await expect.poll(() => tv.evaluate(() => window.__wake.rel)).toBe(1);
+  expect(await tv.evaluate(() => window.__wake.req)).toBe(1);
+  expect(problems).toEqual([]);
+  await ctx.close();
+});
+
+for (const mode of ['reject', 'missing']) {
+  test(`a ${mode === 'reject' ? 'refused' : 'missing'} wake lock leaves TV mode working`, async ({ browser, request }) => {
+    const probe = await request.post(`${BASE}/outatime/api/pad`);
+    test.skip(probe.status() === 404 || probe.status() === 503, 'this Worker has no PadRoom yet (operator PR 0175)');
+    const ctx = await browser.newContext({ baseURL: BASE, viewport: { width: 1280, height: 720 } });
+    const tv = await ctx.newPage();
+    const problems = watch(tv);
+    await stubWakeLock(tv, mode);
+    await tv.goto('/outatime/?tv&debug');
+    await expect(tv.locator('#tvCode')).toHaveText(/^[BCDFGHJKLMNPQRSTVWXZ]{4}$/);
+    await expect(tv.locator('#tvQr')).toBeVisible();
+    if (mode === 'reject') await expect.poll(() => tv.evaluate(() => window.__wake.req)).toBe(1);
+    else expect(await tv.evaluate(() => 'wakeLock' in navigator)).toBe(false);
+    await tv.evaluate(() => window.__OT_TV.stop());
+    expect(problems).toEqual([]);
+    await ctx.close();
+  });
+}

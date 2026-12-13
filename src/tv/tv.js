@@ -11,6 +11,7 @@ import './tv.css';
 import { GameState } from '../state.js';
 import { InputState, PhonePad } from '../input.js';
 import { qrToCanvas } from '../qr.js';
+import { createWakeKeeper } from '../wake.js';
 import { createTvLink, newPadCode } from './link.js';
 import { decodeInput, encodeHud, createPadState, RATE } from './proto.js';
 
@@ -53,7 +54,12 @@ export function startTv(h) {
   const joined = [false, false];
   let link = null, code = '', expiresAt = 0, pairedOnce = false, pausedByTv = false;
   let safe = 0, rumbleN = 0, rumble = '', last = { hp: GameState.hp, coins: GameState.runCoins, warp: 0 };
-  let hudAt = 0, chipTimer = 0;
+  let hudAt = 0, chipTimer = 0, stopped = false;
+  // The phone steers, so the TV sees no input all session and would start its screensaver
+  // mid-race (0350). Hold a screen wake lock for as long as TV mode runs: the pairing code, the
+  // menus between races and the race itself. The keeper re-asks when the tab comes back.
+  const wake = createWakeKeeper();
+  wake.set(true);
 
   function unlock() {
     h.unlockAudio();
@@ -74,15 +80,18 @@ export function startTv(h) {
   const keep = (v) => { try { if (v) sessionStorage.setItem(SAVE, JSON.stringify(v)); else sessionStorage.removeItem(SAVE); } catch { /* private mode */ } };
 
   async function pair(reuse = false) {
+    if (stopped) return;
     if (link) link.close();
     $('tvPairNote').textContent = 'Getting a code…';
     let res = reuse ? saved() : null;
     if (!res) {
       try { res = await newPadCode(); } catch {
+        if (stopped) return;
         $('tvPairNote').textContent = 'TV mode needs an internet connection. Retrying…';
         setTimeout(pair, 5000);
         return;
       }
+      if (stopped) return; // TV mode ended while the code was on its way
       res = { code: res.code, key: res.key, exp: Date.now() + (res.ttlMs || 600e3) };
       keep(res);
     }
@@ -149,6 +158,7 @@ export function startTv(h) {
   }
 
   function tick() {
+    if (stopped) return;
     const now = performance.now();
     const p1 = pads[0].live(now);
     const p2 = pads[1].live(now);
@@ -204,7 +214,16 @@ export function startTv(h) {
   setSafe(Math.max(0, SAFE_STEPS.indexOf(Number(q.get('safe')) || 0)));
   pair(true);
   requestAnimationFrame(tick);
-  const api = { get code() { return code; }, pads, joined, get path() { return link ? [link.path(0), link.path(1)] : []; } };
+  // Ends TV mode on this page: lets the screen sleep again and stops the loop and the link.
+  // Leaving the page ends it too (the browser drops the lock itself).
+  function stop() {
+    stopped = true;
+    wake.set(false);
+    if (link) link.close();
+    clearTimeout(chipTimer);
+    Object.assign(PhonePad, { on: false, steer: 0, gas: false, brake: false, nos: false, hover: false });
+  }
+  const api = { get code() { return code; }, pads, joined, get path() { return link ? [link.path(0), link.path(1)] : []; }, stop };
   if (h.debug) window.__OT_TV = api;
   return api;
 }

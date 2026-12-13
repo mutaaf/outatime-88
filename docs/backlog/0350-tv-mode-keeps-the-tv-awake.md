@@ -1,7 +1,7 @@
 ---
 id: 0350
 title: TV mode asks the TV browser not to sleep while a race or pairing screen is up
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: player-feel
