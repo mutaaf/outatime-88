@@ -9,8 +9,9 @@ test.use({ viewport: { width: 1280, height: 720 } });
 
 /** Replaces navigator.keyboard before the game loads: 'azerty' resolves a layout, 'reject' throws, 'absent' has none. */
 const stubKeyboard = (page, how) => page.addInitScript((h) => {
+  window.__layoutCalls = 0;
   const kb = h === 'absent' ? undefined : {
-    getLayoutMap: () => (h === 'reject'
+    getLayoutMap: () => (++window.__layoutCalls, h === 'reject'
       ? Promise.reject(new DOMException('not allowed', 'SecurityError'))
       : Promise.resolve(new Map([['KeyW', 'z'], ['KeyA', 'q'], ['KeyS', 's'], ['KeyD', 'd'], ['KeyQ', 'a'], ['KeyZ', 'w']]))),
   };
@@ -26,7 +27,10 @@ test('an AZERTY keyboard sees Z Q S D everywhere, and the key printed Z still dr
   await stubKeyboard(page, 'azerty');
   await page.goto(`${APP}?debug`);
   await expect.poll(() => hint(page)).toBe('◀ Q / D TO STEER ▶');
-  await expect(page.locator('#coachDesc')).toContainText('(Q/D or Swipe)');
+  // Every static letter hook still in the page (the coach card's copy is rewritten once a race talks).
+  expect(await page.evaluate(() => [...document.querySelectorAll('[data-key-code]')].map((e) => `${e.dataset.keyCode}=${e.textContent}`)))
+    .toEqual(expect.arrayContaining(['KeyA=Q', 'KeyD=D']));
+  expect(await page.evaluate(() => [...document.querySelectorAll('[data-key-code="KeyW"], [data-key-code="KeyA"]')].every((e) => /^[ZQ]$/.test(e.textContent)))).toBe(true);
 
   await page.locator('#btnOpenSettings').click();
   await expect(keyBtn(page, 'up')).toHaveText('Z');
@@ -39,13 +43,14 @@ test('an AZERTY keyboard sees Z Q S D everywhere, and the key printed Z still dr
   await page.evaluate(() => window.__OT.startRace());
   await page.waitForFunction(() => window.__OT.GameState.status === 'PLAYING');
   await page.keyboard.down('KeyW'); // the physical key AZERTY prints Z
-  expect(await page.evaluate(() => window.__OT.InputState.up)).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.__OT.InputState.up)).toBe(true);
   await page.keyboard.up('KeyW');
   await page.locator('#btnHudSettings').click();
   await expect(page.locator('#pauseControls')).toBeVisible();
   await expect(ctl(page, 'STEER')).toHaveText('Q D · ← →');
   await expect(ctl(page, 'GAS')).toHaveText('Z · ↑');
   await expect(ctl(page, 'BRAKE')).toHaveText('S · ↓');
+  await expect(ctl(page, 'JUMP')).toHaveText('H · E'); // fixed keys AZERTY leaves in place
   expect(problems).toEqual([]);
 });
 
@@ -55,6 +60,14 @@ for (const how of ['reject', 'absent']) {
     await stubKeyboard(page, how);
     await page.goto(`${APP}?debug`);
     await page.evaluate(() => window.__OT.ready());
+    // The loader ran (or, with no API, was never fetched) and any rejection has settled.
+    if (how === 'reject') await expect.poll(() => page.evaluate(() => window.__layoutCalls)).toBeGreaterThan(0);
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 200)));
+    expect(await page.evaluate(() => [...performance.getEntriesByType('resource')].some((e) => /key-layout-/.test(e.name)))).toBe(how === 'reject');
+    if (how === 'reject') { // a refusal is retried once, the next time the page is focused
+      await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+      await expect.poll(() => page.evaluate(() => window.__layoutCalls)).toBe(2);
+    }
     await page.locator('#btnOpenSettings').click();
     await expect(keyBtn(page, 'up')).toHaveText('W');
     await expect(keyBtn(page, 'left')).toHaveText('A');

@@ -1678,7 +1678,7 @@ window.onload = () => {
     steerModes = initSteerModes({ announce: triggerAnnouncement, toggleTilt, recenterTilt, touch: () => touch });
   }).catch(() => {}), 0);
   // Key labels as the keyboard in hand prints them (0351): Chromium only, a lazy chunk.
-  if (navigator.keyboard && navigator.keyboard.getLayoutMap) setTimeout(() => import('./key-layout.js').then((m) => m.loadLayoutLabels()).catch(() => {}), 0);
+  if (navigator.keyboard && navigator.keyboard.getLayoutMap) setTimeout(() => import('./key-layout.js').then((m) => m.initLayoutLabels()).catch(() => {}), 0);
   setTimeout(loadGfx, 0);
   setTimeout(() => { loadResultsUi().catch(() => {}); loadMusic().catch(() => {}); }, 0);
   setTimeout(() => import('./home.js').then((m) => { home = m.createHome({

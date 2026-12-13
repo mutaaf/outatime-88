@@ -32,3 +32,22 @@ export async function loadLayoutLabels(kb = typeof navigator !== 'undefined' ? n
   window.dispatchEvent(new Event('ot:keylabels'));
   return true;
 }
+
+/**
+ * Boot entry: loads the labels, and if the browser refused (a tab opened in the background can get
+ * a SecurityError), tries once more the next time the page is shown or focused.
+ */
+export function initLayoutLabels(kb) {
+  return loadLayoutLabels(kb).then((ok) => {
+    if (ok || !kb && !(typeof navigator !== 'undefined' && navigator.keyboard)) return ok;
+    const again = () => {
+      if (document.visibilityState === 'hidden') return;
+      document.removeEventListener('visibilitychange', again);
+      window.removeEventListener('focus', again);
+      loadLayoutLabels(kb);
+    };
+    document.addEventListener('visibilitychange', again);
+    window.addEventListener('focus', again);
+    return ok;
+  });
+}
