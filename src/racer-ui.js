@@ -8,12 +8,16 @@ import { mergeServerBests } from './progress.js';
 import { startSaveSync } from './save-sync.js';
 import { GameState } from './state.js';
 
-let deps = null; // { SaveStore, freshSaveData, levels, reload, onChange }
+let deps = null; // { SaveStore, freshSaveData, levels, reload, onChange, note (main's menuNote, 0349) }
 let panel = null;
-const loadPanel = () => (panel ||= import('./racer-panel.js'));
+// A failed download is forgotten, so the next tap fetches it again; that tap's note says so (0349).
+const loadPanel = () => (panel ||= import('./racer-panel.js').catch((e) => { panel = null; throw e; }));
 
 export async function openRacer(opts) {
-  (await loadPanel()).openPanel(deps, opts);
+  let m;
+  try { m = await loadPanel(); } catch { deps?.note?.('RACER'); return; }
+  deps?.note?.();
+  m.openPanel(deps, opts);
 }
 
 export async function closeRacer() {

@@ -7,6 +7,7 @@ import { GameState } from './state.js';
 import { InputState } from './input.js';
 import { SoundEngine } from './audio.js';
 import { normalizeSettings, reducedMotionFor, difficultyOf, monoOf } from './settings.js';
+import { menuNote } from './menu-note.js';
 
 const $ = (id) => document.getElementById(id);
 let tiltStatus = 'off';
@@ -169,7 +170,8 @@ const ctx = {
   set resumeOnClose(v) { resumeOnClose = v; },
 };
 function loadPanel() {
-  panelLoading = panelLoading || import('./settings-panel.js').then((m) => { panel = m.createPanel(ctx); return panel; });
+  // A failed download is forgotten, so the next tap fetches it again (0349).
+  panelLoading = panelLoading || import('./settings-panel.js').then((m) => { panel = m.createPanel(ctx); return panel; }, (e) => { panelLoading = null; throw e; });
   return panelLoading;
 }
 
@@ -179,11 +181,17 @@ export function openSettings() {
   // reopen this panel over a paused race, and RESUME must still resume it.
   InputState.nosOn = false; // a tapped-on NOS (0222) stops when the menu opens, live races included
   resumeOnClose = GameState.mode !== 'LIVE' && (GameState.status === 'PLAYING' || GameState.status === 'PAUSED');
-  if (GameState.status === 'PLAYING' && resumeOnClose) GameState.status = 'PAUSED';
+  const paused = GameState.status === 'PLAYING' && resumeOnClose;
+  if (paused) GameState.status = 'PAUSED';
   // Endless goals and the power-up shop belong to a paused run; from the title or the garage
   // the panel leads with settings (0264, styles.css hides them on data-from="menu").
   $('settingsModal').dataset.from = GameState.status === 'PLAYING' || GameState.status === 'PAUSED' ? 'race' : 'menu';
-  return loadPanel().then((p) => p.open());
+  return loadPanel().then((p) => { menuNote(); p.open(); }, () => {
+    // No panel came up (0349): a race it paused drives on, and the note says why.
+    if (paused && GameState.status === 'PAUSED') GameState.status = 'PLAYING';
+    resumeOnClose = false;
+    menuNote('SETTINGS');
+  });
 }
 
 export function closeSettings() {
@@ -239,7 +247,7 @@ export function initSettings({ announce } = {}) {
   // Tilt was on last visit: Android/desktop resume at once; iOS re-asks on the first tap.
   // Rebound keys (0013) and pad buttons (0298), a stick deadzone (0299) and calmer camera effects (0216): the panel's chunk
   // applies them, so it loads at boot only when a save has some.
-  if (settings().keys || settings().padMap || settings().padDead || settings().cameraFx !== 'full') loadPanel();
+  if (settings().keys || settings().padMap || settings().padDead || settings().cameraFx !== 'full') loadPanel().catch(() => {});
   setTiltStatus('off');
   if (settings().tilt) {
     const DOE = window.DeviceOrientationEvent;

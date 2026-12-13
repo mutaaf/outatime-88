@@ -54,6 +54,7 @@ import { paceFor } from './calm-pace.js';
 import { initSettings, toggleTilt, recenterTilt, currentDifficulty, refreshSettingsPanel, settingsOpen, openSettings, registerControlsEditor } from './settings-ui.js';
 import { carParams, isOwned, unlockProgress, recordRace, ensureGarage, CAR_SPECS } from './cars.js';
 import { LIVE } from './worker/live-rules.js';
+import { menuNote } from './menu-note.js';
 /** Race state the lazy race step (race-step.js) writes as well as main: one shared object. */
 export const RS = {};
 // The race step itself (src/race-step.js) is a lazy chunk: fetched now, in parallel with the
@@ -607,11 +608,10 @@ function selectCharacterByIndex(idx) {
 // The driver grid lives in the events chunk too (src/level-select.js, 0185): it only shows in
 // the events panel.
 function renderCharacterRosterGrid() {
-  levelSelect = levelSelect || import('./level-select.js');
-  return levelSelect.then((m) => m.renderRosterGrid({
+  return loadLevelSelect().then((m) => m.renderRosterGrid({
     GameState, SaveStore, roster: ROSTER, locked: (id) => openGarageModal(id),
     pick: (idx) => { selectCharacterByIndex(idx); SoundEngine.playCoinPickup(); },
-  }));
+  }), () => {}); // the level grid's tap says so (0349)
 }
 
 /** 250000 → '250k', 2500000 → '2.5M' */
@@ -622,13 +622,17 @@ function shortScore(n) {
 
 // The level grid lives in its own chunk (src/level-select.js): it only shows in the events
 // panel, so the race boots without it. Rendering is async; the panel opens on the same frame.
+// A failed download is forgotten, so the next EVENTS tap fetches it again (0349).
 let levelSelect = null;
-function renderLevelSelectGrid() {
-  levelSelect = levelSelect || import('./level-select.js');
-  return levelSelect.then((m) => m.renderLevelGrid({
-    GameState, SaveStore, levels: WORLD_LEVELS, shortScore,
-    picked: () => { renderCharacterRosterGrid(); selectCharacterByIndex(GameState.selectedCharIdx); renderLevelSelectGrid(); },
-  }));
+const loadLevelSelect = () => (levelSelect ||= import('./level-select.js').catch((e) => { levelSelect = null; throw e; }));
+function renderLevelSelectGrid(tapped) {
+  return loadLevelSelect().then((m) => {
+    if (tapped) menuNote();
+    m.renderLevelGrid({
+      GameState, SaveStore, levels: WORLD_LEVELS, shortScore,
+      picked: () => { renderCharacterRosterGrid(); selectCharacterByIndex(GameState.selectedCharIdx); renderLevelSelectGrid(); },
+    });
+  }, () => { if (tapped) { closeEventsPanel(); menuNote('EVENTS'); } });
 }
 
 // The showroom is its own chunk (ticket 0072): it loads the first time the garage opens or a
@@ -654,7 +658,7 @@ export function loadGarageUI() {
         preview3d: () => (view3d ? loadCarPreview().then((m) => ({ createCarPreview: m.createCarPreview, rich: gfxQ.tier !== 'low' })) : null),
       });
       return garageUI;
-    });
+    }, (e) => { garageLoading = null; throw e; }); // a failed download is fetched again next time (0349)
   }
   return garageLoading;
 }
@@ -700,8 +704,8 @@ function openEventsPanel() {
   syncModeButtons();
   renderCharacterRosterGrid();
   selectCharacterByIndex(GameState.selectedCharIdx || 0);
-  renderLevelSelectGrid();
   document.getElementById('startModal').classList.remove('hidden');
+  renderLevelSelectGrid(true);
 }
 
 function closeEventsPanel() {
@@ -743,7 +747,7 @@ export function withResults(fn, fallback) {
   if (resultsUi) fn(resultsUi);
   else loadResultsUi().then(fn, () => { if (fallback) fallback(); });
 }
-const openLeaderboard = (view) => withResults((ui) => ui.openLeaderboard(view));
+const openLeaderboard = (view) => withResults((ui) => { menuNote(); ui.openLeaderboard(view); }, () => menuNote('RANKS'));
 const refreshRival = () => withResults((ui) => ui.refreshRival());
 
 export function restoreSoloSettings() {
@@ -1242,13 +1246,18 @@ function cycleVisualMode() {
 
 function openGarageModal(focusCarId) {
   InputState.nosOn = false; // a tapped-on NOS (0222) stops when the menu opens, live races included
-  if (GameState.status === 'PLAYING' && GameState.mode !== 'LIVE') GameState.status = 'PAUSED'; // live races can't pause
+  const paused = GameState.status === 'PLAYING' && GameState.mode !== 'LIVE';
+  if (paused) GameState.status = 'PAUSED'; // live races can't pause
   const focus = typeof focusCarId === 'string' ? focusCarId : null;
   // Show it once its chunk (and styles) are in, so it never flashes unstyled.
   loadGarageUI().then((ui) => {
+    menuNote();
     if (GameState.status === 'PLAYING') return; // a race started while it loaded
     document.getElementById('garageModal').classList.remove('hidden');
     ui.open(focus);
+  }, () => { // no sheet came up (0349): a race it paused drives on, and the note says why
+    if (paused && GameState.status === 'PAUSED') GameState.status = 'PLAYING';
+    menuNote('GARAGE');
   });
 }
 
@@ -1726,7 +1735,7 @@ window.onload = () => {
   // Identity and the RACER opener are their own lazy chunk (0285), fetched right after boot;
   // the opener listener lives here so a tap before the chunk lands still opens the panel.
   const racerUi = import('./racer-ui.js');
-  racerUi.then((m) => m?.initRacer({ SaveStore, freshSaveData, levels: WORLD_LEVELS, onChange: renderRacerPill }), () => {}).finally(refreshRival);
+  racerUi.then((m) => m?.initRacer({ SaveStore, freshSaveData, levels: WORLD_LEVELS, onChange: renderRacerPill, note: menuNote }), () => {}).finally(refreshRival);
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-open-racer], #btnRacer')) { e.preventDefault(); e.stopPropagation(); racerUi.then((m) => m?.openRacer(), () => {}); }
   }, true);
