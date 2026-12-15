@@ -5,6 +5,7 @@ import { GameState } from '../state.js';
 import { ROSTER } from '../data.js';
 import { SaveStore } from '../save.js';
 import { RS, carArt, carPaint } from '../main.js';
+import { rolledCarBox } from './car-box.js';
 
 const playerLook = { shape: '', body: '', cabin: '', glow: '' };
 let playerThrust = null;
@@ -178,9 +179,10 @@ export function drawPlayerCar(ctx, rw, rh, eraCfg) {
   }
 
   ctx.restore();
-  // The car's screen box (surge pulse and roll included), for floating labels to stay clear of (0114).
-  // The sprite's frame width covers yaw; the AGRO ring reaches above the roof.
-  const half = Math.max(carW * 0.55, carArt ? playerThrust.w * 0.55 : 0), lift = Math.abs(Math.sin(rollRad)) * half, b = GameState.carBox;
-  b.x0 = cx - half - lift; b.x1 = cx + half + lift;
-  b.y0 = cy - carH * 0.5 + Math.min((carArt ? playerThrust.top : -carH * 0.52) * 1.1, GameState.agroTimer > 0 ? -carW * 0.7 : 0) - lift; b.y1 = cy + carH * 0.1 + lift;
+  // The car's screen box (roll included), for floating labels to stay clear of (0114): the car's
+  // rect turned about the pivot it is drawn around. The sprite's frame width covers yaw; the AGRO
+  // ring reaches above the roof.
+  const half = Math.max(carW * 0.55, carArt ? playerThrust.w * 0.55 : 0);
+  const top = Math.min((carArt ? playerThrust.top : -carH * 0.52) * 1.1, GameState.agroTimer > 0 ? -carW * 0.7 : 0);
+  rolledCarBox(GameState.carBox, cx, cy - carH * 0.5, half, top, carH * 0.6, rollRad);
 }
