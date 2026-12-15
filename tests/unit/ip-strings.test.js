@@ -12,14 +12,11 @@ import { PICKUPS } from '../../src/pickups.js';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const BANNED = /plutonium|1\.88\s?GW/i;
-// A bare identifier literal ('PLUTONIUM', 'plutonium') is an internal id, never shown.
-const ID = /^\w+$/;
+// The internal ids (item type, flux gain key) are never shown; every other literal may be.
+const ID = /^(PLUTONIUM|plutonium)$/;
 
-/** Visible text of an HTML page: no comments, scripts or styles, tags dropped. */
-const htmlText = (s) => s
-  .replace(/<!--[\s\S]*?-->/g, '')
-  .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '')
-  .replace(/<[^>]+>/g, ' ');
+/** An HTML page minus its comments: text, attributes (aria-label, title, alt, meta) and inline scripts. */
+const htmlText = (s) => s.replace(/<!--[\s\S]*?-->/g, '');
 
 /** String and template literals of a JS file, with line comments and block comments removed. */
 function literals(src) {
@@ -35,8 +32,9 @@ const jsFiles = () => readdirSync(join(ROOT, 'src'), { recursive: true })
   .map((f) => join('src', f).split('\\').join('/'));
 
 describe('fuel vocabulary is FLUX, not the film\'s (0355)', () => {
-  it('index.html, pad.html and the guide show no plutonium or 1.88 GW', () => {
-    for (const file of ['index.html', 'pad.html', 'guide/index.html']) {
+  it('index.html, pad.html and every guide page (text, attributes, inline scripts) show no plutonium or 1.88 GW', () => {
+    const guide = readdirSync(join(ROOT, 'guide')).filter((f) => f.endsWith('.html')).map((f) => `guide/${f}`);
+    for (const file of ['index.html', 'pad.html', ...guide]) {
       const text = htmlText(readFileSync(join(ROOT, file), 'utf8'));
       expect(text.match(BANNED), file).toBeNull();
     }
