@@ -7,7 +7,7 @@ import { presetLayout, PRESET_IDS, ACTION_IDS, SHORTCUT_IDS } from '../../src/to
 
 const measure = (s) => s.length * 6.4; // Orbitron bold 11 px is ~6-7 px a character
 const CRASH = ['💥 BLOCKED! HOLD DRIFT TO SLIDE UNDER!', '💥 BLOCKED! HIT JUMP OR STEER AROUND!', '💥 BARRICADE IMPACT! -14 HP'];
-const POPUP = '+1500 ⚡ 1.88GW!';
+const POPUP = '+1500 ⚡ FLUX CORE!';
 
 // The two phone screens the ticket names, with the HUD/message lane touch.test.js uses.
 const ENVS = [

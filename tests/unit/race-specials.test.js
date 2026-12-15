@@ -171,7 +171,7 @@ describe('activateMidnightSpecial', () => {
     GameState.specialCharges = 1;
     sp.activateMidnightSpecial('ROAR');
     expect(GameState.speed).toBe(92);
-    expect(called('announce')[0][1]).toBe('🟣 1.88 GW ROAR SHOCKWAVE!');
+    expect(called('announce')[0][1]).toBe('🟣 ROAR SHOCKWAVE!');
   });
 });
 

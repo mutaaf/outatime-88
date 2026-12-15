@@ -498,7 +498,7 @@ export function applyPickup(item, def) {
   if (touch) touch.controls.haptics.pulse('pickup');
   GameState.pickupsTaken = (GameState.pickupsTaken || 0) + 1;
   if (pickupArt) pickupArt.burst(item.type, rel);
-  const label = item.type === 'PLUTONIUM' ? `+${pts} ⚡ 1.88GW!` : item.type === 'HW_COIN' ? `+${pts} 🔥 x${GameState.combo}`
+  const label = item.type === 'PLUTONIUM' ? `+${pts} ⚡ FLUX CORE!` : item.type === 'HW_COIN' ? `+${pts} 🔥 x${GameState.combo}`
     : item.type === 'REPAIR_WRENCH' ? (healed > 0 ? `+${healed} 💚 HP REPAIRED!` : '💚 HP FULL!') : '💨 NOS REFILL!';
   spawnAcquireAnimation(item.type, rel, label);
 }

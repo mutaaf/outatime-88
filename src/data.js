@@ -267,7 +267,7 @@ export const ROSTER = [
     cabin: '#e2e8f0',
     glow: '#00f0ff',
     shape: 'GULLWING',
-    perk: '+25% Faster 1.88GW Flux Charge'
+    perk: '+25% Faster Flux Charge'
   },
   {
     id: 'IRON_SAINT_BRAWLER',
@@ -470,7 +470,7 @@ export const CAR_POOL = [
 export const UPGRADE_DEFS = [
   {
     key: 'engine',
-    title: 'Plutonium Twin-Turbo V6',
+    title: 'Flux-Fed Twin-Turbo V6',
     desc: 'Higher top MPH, faster 0-88 launch & 6-speed torque.',
     icon: '🚀',
     baseCost: 50

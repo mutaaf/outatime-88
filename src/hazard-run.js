@@ -191,10 +191,10 @@ export function step(dt) {
   if (cores !== S.cores) { S.fuel = Math.min(FUEL.max, S.fuel + FUEL.core * (cores - S.cores)); S.cores = cores; }
   if (!gentle && tier >= 2) { S.fuelOn = true; S.fuel = burnFuel(S.fuel, dz, diff); }
   if (S.fuelOn) {
-    if (S.fuel <= FUEL.low && !S.lowWarned) { S.lowWarned = true; triggerAnnouncement('⛽ LOW PLUTONIUM!', 'GRAB THE GLOWING BLUE CORES', 1500, 3); SoundEngine.playBeep(false); }
+    if (S.fuel <= FUEL.low && !S.lowWarned) { S.lowWarned = true; triggerAnnouncement('⛽ LOW FLUX!', 'GRAB THE GLOWING BLUE CORES', 1500, 3); SoundEngine.playBeep(false); }
     else if (S.fuel > FUEL.low + 15) S.lowWarned = false;
     const dry = S.fuel <= 0;
-    if (dry && !S.dry) triggerAnnouncement('⛽ OUT OF PLUTONIUM!', `COASTING — GRAB A CORE IN ${FUEL.drySecs}s`, 1800, 3);
+    if (dry && !S.dry) triggerAnnouncement('⛽ OUT OF FLUX!', `COASTING — GRAB A CORE IN ${FUEL.drySecs}s`, 1800, 3);
     S.dry = dry;
     S.dryT = dry ? S.dryT + dt : 0;
     G.noGas = dry;

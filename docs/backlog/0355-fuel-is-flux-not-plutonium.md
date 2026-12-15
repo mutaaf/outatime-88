@@ -1,7 +1,7 @@
 ---
 id: 0355
 title: The pickup, fuel and perk names say FLUX, not plutonium or 1.88 gigawatts
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: authenticity

@@ -27,7 +27,7 @@ const inside = (r, rw, rh) => {
 
 // Buffer sizes the 2D road draws at (viewW / pixelScale): phone and desktop, sharp and chunky.
 const SIZES = [[390, 844], [260, 563], [1280, 720], [640, 360], [240, 520]];
-const LABELS = ['+25 💚 HP REPAIRED!', '+120 🔥 x4', '🎯 NEAR MISS +250 (x12) CHAIN x3', '💨 NOS REFILL!', '+88 ⚡ 1.88GW!'];
+const LABELS = ['+25 💚 HP REPAIRED!', '+120 🔥 x4', '🎯 NEAR MISS +250 (x12) CHAIN x3', '💨 NOS REFILL!', '+88 ⚡ FLUX CORE!'];
 
 describe('layoutLabels', () => {
   it('never puts a label on the car, for cars across the road and in the air', () => {

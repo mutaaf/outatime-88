@@ -147,7 +147,7 @@ export function activateMidnightSpecial(type) {
     }
     if (wreckedCount === 0) {
       GameState.speed = Math.max(GameState.speed + 22, 92);
-      triggerAnnouncement('🟣 1.88 GW ROAR SHOCKWAVE!', 'HIGHWAY CLEARED + TURBO SURGE!', 1500);
+      triggerAnnouncement('🟣 ROAR SHOCKWAVE!', 'HIGHWAY CLEARED + TURBO SURGE!', 1500);
     }
   }
   RF.updateLiveHud();
