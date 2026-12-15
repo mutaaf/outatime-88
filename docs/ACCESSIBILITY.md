@@ -37,7 +37,7 @@ or link a ticket in the Visual twin column.
 | Jump cleared, slide under | `playStunt` | `race-step.js` | The chain score plate (0205) |
 | Air trick, ramp launch, two-wheel tilt, barrel roll | `playStunt` | `race-step.js` | Trick counter or announcement (MEGA TOY-TRACK LAUNCH!, 2-WHEEL TILT, FLUX BARREL ROLL) |
 | Hop, side-slam | `playStunt` | `race-step.js` | The car itself hops or lurches sideways (your own input) |
-| Coin, plutonium core, NOS can, repair | `playCoinPickup`, `playCheckpoint`, bank samples | `race-step.js` | Pickup burst + score plate (+PTS, 1.88GW, NOS REFILL, HP REPAIRED) |
+| Coin, flux core, NOS can, repair | `playCoinPickup`, `playCheckpoint`, bank samples | `race-step.js` | Pickup burst + score plate (+PTS, FLUX CORE, NOS REFILL, HP REPAIRED) |
 | Power-up on / off | bank samples (`zone`, `booster`, `whoosh`) | `race-step.js` | Power-up announcement, its timer, and "… OFF" when it ends |
 | Shield takes a hit | bank sample (`debris`) / `playCrash` | `race-step.js` | SHIELD SAVED YOU plate |
 | Near miss on a rival | `playCoinPickup` | `race-step.js` | NEAR MISS! xN announcement |
@@ -55,7 +55,7 @@ or link a ticket in the Visual twin column.
 | Endless hazard warning | `playHorn`, `playBeep`, bank samples (`horn`, `beep`, `zone`) | `hazard-run.js` | Hazard announcement (icon + what to do) and the hazard art (signs, JUMP!/DUCK! cue) |
 | Level crossing bell | `playTone` (880/660 Hz) | `hazard-run.js` | The crossing posts' twin flashing lights |
 | Lightning strikes | bank sample (`crash`) | `hazard-run.js` | The bolt and its wash (softened under calm motion, 0188) |
-| Low fuel, engine hot, the Patrol | `playBeep`, `playTone` | `hazard-run.js` | LOW PLUTONIUM / ENGINE HOT / THE PATROL IS ON YOU announcements, and the fuel and heat gauges |
+| Low fuel, engine hot, the Patrol | `playBeep`, `playTone` | `hazard-run.js` | LOW FLUX / ENGINE HOT / THE PATROL IS ON YOU announcements, and the fuel and heat gauges |
 | Practice-lap bump | bank sample (`bump`) | `hazard-run.js` | CLOSE ONE — PRACTICE LAP announcement |
 | Run over (fuel, stall, timeout, a hazard) | `playTone`, `playCrash`, tuner `runOver` | `hazard-run.js` | Cause announcement, then the continue offer or the results |
 | Proximity tick (0191) | src/proximity-cue.js | `race-step.js` | The threat itself. It only ticks for a car or obstacle in your lane, ahead, under 0.8 s away |

@@ -38,7 +38,7 @@ export const PLACED = ['BRIDGE', 'WRONGWAY', 'BEAM', 'COLLAPSE', 'TRAIN', 'EDGE'
 
 /** Run-ending causes that aren't road hazards (src/hazard-run.js and the race step). */
 export const CAUSES = {
-  FUEL: { icon: '⛽', cause: 'RAN OUT OF PLUTONIUM', tip: 'Grab the glowing blue cores to keep the tank up.' },
+  FUEL: { icon: '⛽', cause: 'RAN OUT OF FLUX', tip: 'Grab the glowing blue cores to keep the tank up.' },
   HEAT: { icon: '🔥', cause: 'BLEW THE ENGINE', tip: 'Ease off NOS when the heat bar turns red.' },
   STALL: { icon: '🐌', cause: 'STALLED OUT', tip: 'Keep moving: the road waits for no one.' },
   PATROL: { icon: '🚨', cause: 'THE PATROL CAUGHT YOU', tip: 'After a slip, drive clean until the Patrol gives up.' },

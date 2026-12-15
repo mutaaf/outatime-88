@@ -83,7 +83,7 @@ warning time (one read in `src/hazard-run.js`):
   longer tiers spread the per-tier increase out. Shield uptime for casual players went from 13%
   to 17%.
 - **Endless pays 35% of campaign cash:** `ENDLESS.cash`, through `endlessCash()`. It applies to
-  coins, plutonium, warps, takedowns, the podium bonus and the run's missions (rounded to 5).
+  coins, flux cores, warps, takedowns, the podium bonus and the run's missions (rounded to 5).
   The remainder carries in whole thousandths, so small coins still add up exactly. Before, a
   casual Endless player earned about 900 coins a minute and could buy a car every run. Points
   are unchanged (the server never sees cash).
