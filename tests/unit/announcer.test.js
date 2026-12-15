@@ -229,3 +229,53 @@ describe('the fork hold keeps what waits behind it (0347 review)', () => {
     expect(shown).toEqual(['1']);
   });
 });
+
+describe('crash-line hold (ticket 0354)', () => {
+  function held() {
+    let t = 0, block = 0, visible = null;
+    const a = createAnnouncer({ now: () => t, show: (m) => { visible = m; }, hide: () => { visible = null; }, blocked: () => block });
+    return { a, get visible() { return visible; }, set block(v) { block = v; }, advance(ms) { t += ms; a.update(); } };
+  }
+
+  it('hides the banner while a crash line is up and brings it back, with its time left, however long the plate stayed', () => {
+    const r = held();
+    r.a.push("⬆ YOU'RE 4TH!", 'KEEP PUSHING', 1600, 1);
+    r.advance(200);
+    r.block = 2; // a crash line reaches the banner's slot
+    r.advance(16);
+    expect(r.visible).toBe(null);
+    r.advance(4000); // a starved runner: the 0.7 s plate took 4 s of wall clock
+    expect(r.visible).toBe(null);
+    r.block = 0;
+    r.advance(16);
+    expect(r.visible && r.visible.main).toBe("⬆ YOU'RE 4TH!"); // not dropped as stale
+    r.advance(1600 - 200 - 16 - 1);
+    expect(r.visible).not.toBe(null); // its full time left
+    r.advance(40);
+    expect(r.visible).toBe(null);
+  });
+
+  it('keeps calls queued behind it fresh too, but only for the time it held them', () => {
+    const r = held();
+    r.a.push('TAKEDOWN!', '', 1000, 2);
+    r.a.push('CONTRACT DONE', '', 900, 1); // waits behind the takedown
+    r.block = 2;
+    r.advance(16);
+    r.advance(5000);
+    r.block = 0;
+    r.advance(16);
+    expect(r.visible.main).toBe('TAKEDOWN!');
+    r.advance(1000);
+    expect(r.visible && r.visible.main).toBe('CONTRACT DONE');
+  });
+
+  it('a fork-card hold still lets an ordinary call go stale (0347 unchanged)', () => {
+    const r = held();
+    r.a.push("⬆ YOU'RE 4TH!", '', 1600, 1);
+    r.block = 1;
+    r.advance(4000);
+    r.block = 0;
+    r.advance(16);
+    expect(r.visible).toBe(null);
+  });
+});

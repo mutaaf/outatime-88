@@ -386,7 +386,10 @@ export const announcer = createAnnouncer({
   now: () => performance.now(),
   // The fork cards win the screen (0347); the resume beat's 3, 2, 1 (0231) still shows over them.
   // Paused on the fork it stays held (its time left frozen), so it never plays out under the sheet.
-  blocked: () => (GameState.status === 'PLAYING' || GameState.status === 'PAUSED') && !!GameState.forkCue && GameState.forkCue !== 'OFF' && !(GameState.resumeBeat > 0),
+  // A crash line up where the banner would draw holds it too (0354): on a short landscape phone the
+  // plates stacked over the car reach the banner's slot; elsewhere they stay clear and nothing changes.
+  blocked: () => (GameState.status !== 'PLAYING' && GameState.status !== 'PAUSED') || GameState.resumeBeat > 0 ? 0
+    : GameState.forkCue && GameState.forkCue !== 'OFF' ? 1 : GameState.status === 'PLAYING' && GameState.plateTop < GameState.annBottom ? 2 : 0,
   show(msg) {
     const mainEl = document.getElementById('announcerMain');
     const subEl = document.getElementById('announcerSub');
@@ -408,6 +411,9 @@ export const announcer = createAnnouncer({
     document.getElementById('announcerContainer')?.classList.toggle('say-title', why);
     subEl.textContent = msg.sub;
     mainEl.style.transition = '';
+    // Where the banner ends (its 1.06 pop included, + 4 px), for the crash-line hold (0354). Once per message.
+    const cv = document.getElementById('gameCanvas')?.getBoundingClientRect();
+    if (cv && cv.height) GameState.annBottom = (mainEl.parentElement.getBoundingClientRect().top + mainEl.offsetTop + mainEl.offsetHeight * 1.03 + 4 - cv.top) / cv.height;
     mainEl.style.opacity = '1';
     mainEl.style.transform = 'scale(1.06)';
   },
@@ -1589,6 +1595,8 @@ function frame(timestamp) {
   const covered = GameState.status !== 'PLAYING' && garageModalEl && !garageModalEl.classList.contains('hidden');
   if (GameState.status === 'PLAYING') renderBlended(simClock.alpha, dt);
   else if (!covered) renderFrame(dt);
+  // A crash line drawn this frame up to the banner's slot holds it before this frame paints (0354).
+  if (GameState.plateTop < GameState.annBottom) announcer.update();
   if (touch) touch.render();
   return true;
 }

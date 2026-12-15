@@ -1,12 +1,12 @@
 ---
 id: 0354
 title: On a landscape phone the place banner, crash line and pickup pill never stack in the road centre
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: accessibility
 created: 2026-12-14
-pr:
+pr: 407
 ---
 
 ## Why
