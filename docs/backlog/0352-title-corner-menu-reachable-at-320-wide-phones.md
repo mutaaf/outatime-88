@@ -1,12 +1,12 @@
 ---
 id: 0352
 title: Title corner menu (EVENTS, RANKS, GARAGE, SOUND, SETTINGS) is off the bottom edge on 320 px wide phones (and 1 px short at 390x480)
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: accessibility
 created: 2026-12-13
-pr:
+pr: 404
 ---
 
 ## Why

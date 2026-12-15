@@ -1178,6 +1178,38 @@ body.rc-grid-up .tc-guide { opacity: 0 !important; transition: none; }
   .title-screen { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
   .title-icons { margin-top: 4px; }
 }
+/* Short portrait phones (0352): under 580 px tall (a 320x480 or 568 px phone, or any phone whose browser
+   bars or a split screen eat the height) the stack pushed the corner row off the bottom edge, where nothing
+   scrolls to it. The tagline goes and the gaps come in here; the hook cards or the pitch go under 520 (home.css). */
+@media (max-width: 480px) and (max-height: 579.98px) and (orientation: portrait) {
+  .title-screen .wordmark-tagline { display: none; }
+  .title-top > .racer-pill { margin-top: 8px; }
+  .title-screen .title-mid { margin-top: 6px; gap: 4px; }
+  #btnStartRace { min-height: 56px; padding-block: 6px; }
+  #btnStartRace .play-cta-hint { margin-top: 4px; }
+}
+/* 340 px wide and under (0352): the wordmark keeps to one line and TILT + VIEW share one row (from 341 px
+   both already do), which takes ~90 px off a stack that wrapped both, so a 320 px title fits down to 440 tall.
+   It holds to 760 tall: past 700 the compact rules above stop and the re-wrapped stack fell off again until ~740. */
+@media (max-width: 340px) and (max-height: 759.98px) and (orientation: portrait) {
+  .title-screen .wordmark { font-size: 2.1rem; flex-wrap: nowrap; }
+  .title-screen .title-mid { padding-inline: 8px; }
+  .title-chips { flex-wrap: nowrap; gap: 4px; }
+  .title-chips > * { letter-spacing: 0.02em; }
+  .title-chips > .title-tilt { gap: 4px; padding: 0 5px 0 9px; }
+  .title-chips > .title-view { gap: 3px; padding: 0 5px 0 9px; }
+  .title-view b, .title-tilt b { padding: 3px 6px; }
+}
+/* Under 480 px tall (0352): a friend's challenge and the NEW VERSION pill can both sit in the stack, so the
+   challenge card and the corner discs take the 44 px floor the narrow phones already use. */
+@media (max-width: 480px) and (max-height: 479.98px) and (orientation: portrait) {
+  .title-screen { padding-top: max(10px, env(safe-area-inset-top)); }
+  .title-mid > #challengeBanner { padding-block: 4px; }
+  .title-mid > #challengeBanner .challenge-go { min-height: 44px; }
+  .title-icon { gap: 2px; }
+  .title-icon > small { line-height: 12px; }
+  .title-icon > span { width: 44px; height: 44px; font-size: 19px; }
+}
 
 /* LEVEL UP (ticket 0150): big bouncy word art over the road, gone in ~1.6 s; calm mode fades only. */
 .levelup { position: absolute; left: 50%; top: 30%; z-index: 21; transform: translate(-50%, -50%); text-align: center; opacity: 0; }
