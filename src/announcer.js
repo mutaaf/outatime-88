@@ -4,9 +4,14 @@
 // The fork cards outrank every announcement (0347): while `blocked()` is true the channel is held,
 // the message on it hidden at once with its time left paused, and it comes back when the cards go
 // (a priority-3 one, like the time warp, however long it waited; anything else only if still fresh).
+// A crash line where the banner would draw holds it too (0354): `blocked()` answers 2 for that one,
+// and its hold stops the staleness clock, so a call it held back (a 0.7 s plate) is still fresh after;
+// at most FREEZE_MS of it is credited, so a run of crashes never brings back a call long out of date.
+// `blocked()` may answer a boolean (true = the fork kind, 1) or 0 / 1 / 2.
 
 const MAX_QUEUE = 3;
 const STALE_MS = 2500;
+const FREEZE_MS = 3000;
 
 /** Rough importance from the text, so the ~30 existing call sites need no changes. */
 export function priorityFor(main) {
@@ -18,6 +23,7 @@ export function priorityFor(main) {
 export function createAnnouncer({ now, show, hide, blocked = () => false }) {
   let current = null; // { main, sub, until, priority, at, left }
   let held = false;
+  let frozenAt = -1; // when the crash-line hold began, -1 when it isn't on
   const queue = [];
 
   function display(msg) {
@@ -25,7 +31,15 @@ export function createAnnouncer({ now, show, hide, blocked = () => false }) {
     if (!held) show(current);
   }
 
-  function hold(on) {
+  function hold(kind) {
+    if (kind === 2) { if (frozenAt < 0) frozenAt = now(); }
+    else if (frozenAt >= 0) { // the time it held a call doesn't age it
+      const t = now();
+      if (current) current.at += Math.min(FREEZE_MS, t - Math.max(current.at, frozenAt));
+      for (const q of queue) q.at += Math.min(FREEZE_MS, t - Math.max(q.at, frozenAt));
+      frozenAt = -1;
+    }
+    const on = kind > 0;
     if (on === held) return;
     held = on;
     if (!current) return;
@@ -47,7 +61,7 @@ export function createAnnouncer({ now, show, hide, blocked = () => false }) {
 
   return {
     push(main, sub = '', duration = 950, priority = priorityFor(main)) {
-      hold(!!blocked());
+      hold(+blocked() || 0);
       const msg = { main, sub, duration, priority, at: now() };
       if (current && current.main === main) { // refresh, don't flicker
         current.until = Math.max(current.until, now() + duration);
@@ -65,17 +79,17 @@ export function createAnnouncer({ now, show, hide, blocked = () => false }) {
       if (queue.length > MAX_QUEUE) queue.pop();
     },
     update() {
-      hold(!!blocked());
+      hold(+blocked() || 0);
       if (!held && current && now() >= current.until) next();
     },
     /** Takes `main` down if it is the one showing; the queue waits on (0231's resume beat). */
     dismiss(main) {
-      hold(!!blocked());
+      hold(+blocked() || 0);
       if (current && current.main === main) next();
     },
     /** A message holds the channel (shown, or waiting out the fork cards). */
     isVisible() { return current !== null; },
     pending() { return queue.length; },
-    clear() { queue.length = 0; current = null; hide(); },
+    clear() { queue.length = 0; current = null; frozenAt = -1; hide(); },
   };
 }

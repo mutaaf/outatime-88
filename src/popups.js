@@ -209,3 +209,23 @@ export function layoutLabels(list, box, rw, rh, measure, out, still, avoid, nAvo
   }
   return n;
 }
+
+/**
+ * How high the drawn plates reach while an impact plate (`hit`, the crash line) is among them
+ * (0354): the topmost plate's top edge, raised by what is left of its float, as a fraction of the
+ * canvas height at the FOV crop that lifts it most (none or LABEL.fovMax). 2 when no impact plate
+ * is drawn. main.js holds the announcer while this is above the banner's bottom edge, so a crash
+ * line and the pill stacked with it never share pixels with it.
+ */
+export function plateReach(list, out, n, rh, still) {
+  let hit = false, top = Infinity;
+  for (let k = 0; k < n; k++) {
+    const o = k * LABEL.stride, e = list[out[o + 5]];
+    if (e.hit) hit = true;
+    const y = out[o + 1] - (still ? 0 : LABEL.rise * Math.max(0, Math.min(1, e.life / e.maxLife)));
+    if (y < top) top = y;
+  }
+  if (!hit) return 2;
+  const F = LABEL.fovMax, f = top / rh;
+  return Math.min(f, (f - (1 - 1 / F) * 0.46) * F);
+}

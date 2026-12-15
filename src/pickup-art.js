@@ -7,7 +7,7 @@
 // and the floating pickup / score labels (src/popups.js). Nothing allocates per frame once the
 // cache is warm.
 
-import { LABEL, labelSlots, layoutLabels, fallbackBox, padBoxes } from './popups.js';
+import { LABEL, labelSlots, layoutLabels, fallbackBox, padBoxes, plateReach } from './popups.js';
 import { GameState } from './state.js';
 import { haloCap, haloSize, haloAlpha, ringSize, GLOW, RING } from './pickup-halo.js';
 
@@ -460,10 +460,11 @@ export function markLabels(on, doc = globalThis.document) {
 /**
  * The floating labels of `list` (GameState.hitShockwaves) on a dark plate, clear of the car:
  * `box` is the car's screen box from drawPlayerCar, or null to use the fallback (3D view).
- * `still`: reduced motion (labels don't float).
+ * `still`: reduced motion (labels don't float). Returns plateReach (0354): how high the plates reach
+ * on screen while a crash line is up, 2 when none is.
  */
 export function drawLabels(ctx, rw, rh, list, box, still) {
-  if (!list.length) { stats.labels = 0; markLabels(false); return; }
+  if (!list.length) { stats.labels = 0; markLabels(false); return 2; }
   const b = box && box.y1 > box.y0 ? box : fallbackBox(rw, rh, stats.box);
   if (b !== stats.box) { stats.box.x0 = b.x0; stats.box.y0 = b.y0; stats.box.x1 = b.x1; stats.box.y1 = b.y1; }
   stats.rw = rw; stats.rh = rh;
@@ -494,4 +495,5 @@ export function drawLabels(ctx, rw, rh, list, box, still) {
     } else ctx.fillText(e.label, x + w * 0.5, y + h * 0.5);
   }
   ctx.restore();
+  return plateReach(list, slots, n, rh, still);
 }
