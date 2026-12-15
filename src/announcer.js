@@ -5,11 +5,13 @@
 // the message on it hidden at once with its time left paused, and it comes back when the cards go
 // (a priority-3 one, like the time warp, however long it waited; anything else only if still fresh).
 // A crash line where the banner would draw holds it too (0354): `blocked()` answers 2 for that one,
-// and its hold stops the staleness clock, so a call it held back (a 0.7 s plate) is still fresh after.
+// and its hold stops the staleness clock, so a call it held back (a 0.7 s plate) is still fresh after;
+// at most FREEZE_MS of it is credited, so a run of crashes never brings back a call long out of date.
 // `blocked()` may answer a boolean (true = the fork kind, 1) or 0 / 1 / 2.
 
 const MAX_QUEUE = 3;
 const STALE_MS = 2500;
+const FREEZE_MS = 3000;
 
 /** Rough importance from the text, so the ~30 existing call sites need no changes. */
 export function priorityFor(main) {
@@ -33,8 +35,8 @@ export function createAnnouncer({ now, show, hide, blocked = () => false }) {
     if (kind === 2) { if (frozenAt < 0) frozenAt = now(); }
     else if (frozenAt >= 0) { // the time it held a call doesn't age it
       const t = now();
-      if (current) current.at += t - Math.max(current.at, frozenAt);
-      for (const q of queue) q.at += t - Math.max(q.at, frozenAt);
+      if (current) current.at += Math.min(FREEZE_MS, t - Math.max(current.at, frozenAt));
+      for (const q of queue) q.at += Math.min(FREEZE_MS, t - Math.max(q.at, frozenAt));
       frozenAt = -1;
     }
     const on = kind > 0;

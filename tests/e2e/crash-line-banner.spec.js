@@ -28,7 +28,7 @@ for (const vp of [{ width: 844, height: 390, hold: true }, { width: 932, height:
         g.invulnTimer = 30; g.hp = g.maxHp; g.speed = 0; g.autoGas = false;
         for (const c of t.traffic) c.worldZ = g.trackPos + 90000;
         for (const c of t.racers) c.worldZ = g.trackPos + 90000;
-      }, 5);
+      }, 20);
     });
     // The position call goes up first (long wall-clock duration: a starved runner can't expire it).
     await page.evaluate(() => window.__OT.announce("⬆ YOU'RE 4TH!", 'KEEP PUSHING', 30000, 1));
@@ -57,17 +57,17 @@ for (const vp of [{ width: 844, height: 390, hold: true }, { width: 932, height:
         requestAnimationFrame(f);
       })();
     });
-    // The crash line and the HP FULL pill, up for 3 s of race time.
+    // The crash line and the HP FULL pill, up for 1.5 s of race time.
     const t0 = await page.evaluate((label) => {
       const g = window.__OT.GameState;
-      g.hitShockwaves.push({ x: 0, y: -20, radius: 15, maxRadius: 145, color: '#ff5500', label, hit: true, life: 3, maxLife: 3 });
+      g.hitShockwaves.push({ x: 0, y: -20, radius: 15, maxRadius: 145, color: '#ff5500', label, hit: true, life: 1.5, maxLife: 1.5 });
       window.__OT.pickup('REPAIR_WRENCH');
-      for (const e of g.hitShockwaves) if (e.label && !e.hit) { e.life = e.maxLife = 3; }
+      for (const e of g.hitShockwaves) if (e.label && !e.hit) { e.life = e.maxLife = 1.5; }
       return g.raceTime;
     }, CRASH);
-    await page.waitForFunction((t) => window.__OT.GameState.raceTime > t + 1, t0, { timeout: 20000 });
+    await page.waitForFunction((t) => window.__OT.GameState.raceTime > t + 0.7, t0, { timeout: 20000 });
     await page.screenshot({ path: info.outputPath(`crash-line-banner-${vp.width}x${vp.height}.png`) });
-    await page.waitForFunction((t) => window.__OT.GameState.raceTime > t + 3.2, t0, { timeout: 20000 });
+    await page.waitForFunction((t) => window.__OT.GameState.raceTime > t + 1.7, t0, { timeout: 20000 });
     // The plates are gone: the held call is back, not dropped as stale.
     await page.waitForFunction(() => {
       const s = window.__clSamples, x = s[s.length - 1];

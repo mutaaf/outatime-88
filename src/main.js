@@ -382,6 +382,12 @@ export function initTrack() {
 // --- ANNOUNCER & CONTRACT PROGRESSION ---
 // One announcement channel (ticket 0002): src/announcer.js decides what is visible; this
 // only paints it. Priority is inferred from the text unless a caller passes one.
+/** Where the banner ends (its 1.06 pop included, + 4 px) as a fraction of the canvas, for the crash-line
+ *  hold (0354): measured on show and on resize, kept when the banner isn't laid out (hidden on the title). */
+function measureBanner(mainEl) {
+  const cv = document.getElementById('gameCanvas')?.getBoundingClientRect();
+  if (mainEl && mainEl.offsetHeight && cv && cv.height) GameState.annBottom = (mainEl.parentElement.getBoundingClientRect().top + mainEl.offsetTop + mainEl.offsetHeight * 1.03 + 4 - cv.top) / cv.height;
+}
 export const announcer = createAnnouncer({
   now: () => performance.now(),
   // The fork cards win the screen (0347); the resume beat's 3, 2, 1 (0231) still shows over them.
@@ -411,9 +417,7 @@ export const announcer = createAnnouncer({
     document.getElementById('announcerContainer')?.classList.toggle('say-title', why);
     subEl.textContent = msg.sub;
     mainEl.style.transition = '';
-    // Where the banner ends (its 1.06 pop included, + 4 px), for the crash-line hold (0354). Once per message.
-    const cv = document.getElementById('gameCanvas')?.getBoundingClientRect();
-    if (cv && cv.height) GameState.annBottom = (mainEl.parentElement.getBoundingClientRect().top + mainEl.offsetTop + mainEl.offsetHeight * 1.03 + 4 - cv.top) / cv.height;
+    measureBanner(mainEl); // once per message
     mainEl.style.opacity = '1';
     mainEl.style.transform = 'scale(1.06)';
   },
@@ -1173,6 +1177,7 @@ function bindAllControls() {
 
   window.addEventListener('resize', () => {
     resizeCanvases();
+    measureBanner(document.getElementById('announcerMain')); // a turned phone moves the banner's slot (0354)
     if (!view3d) renderScene();
   });
 }

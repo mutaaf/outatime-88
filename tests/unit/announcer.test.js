@@ -244,7 +244,7 @@ describe('crash-line hold (ticket 0354)', () => {
     r.block = 2; // a crash line reaches the banner's slot
     r.advance(16);
     expect(r.visible).toBe(null);
-    r.advance(4000); // a starved runner: the 0.7 s plate took 4 s of wall clock
+    r.advance(2900); // a starved runner: the 0.7 s plate took 2.9 s of wall clock
     expect(r.visible).toBe(null);
     r.block = 0;
     r.advance(16);
@@ -261,12 +261,67 @@ describe('crash-line hold (ticket 0354)', () => {
     r.a.push('CONTRACT DONE', '', 900, 1); // waits behind the takedown
     r.block = 2;
     r.advance(16);
-    r.advance(5000);
+    r.advance(2900);
     r.block = 0;
     r.advance(16);
     expect(r.visible.main).toBe('TAKEDOWN!');
     r.advance(1000);
     expect(r.visible && r.visible.main).toBe('CONTRACT DONE');
+  });
+
+  it('credits at most 3 s of hold: a long run of crashes lets an ordinary call go stale', () => {
+    const r = held();
+    r.a.push("⬆ YOU'RE 4TH!", '', 1600, 1);
+    r.block = 2;
+    r.advance(16);
+    r.advance(6000);
+    r.block = 0;
+    r.advance(16);
+    expect(r.visible).toBe(null);
+  });
+
+  it('a call pushed during the hold is fresh when it ends', () => {
+    const r = held();
+    r.block = 2;
+    r.advance(16);
+    r.a.push('CONTRACT DONE', '', 900, 1);
+    r.advance(2900);
+    r.block = 0;
+    r.advance(16);
+    expect(r.visible && r.visible.main).toBe('CONTRACT DONE');
+  });
+
+  it('time under the fork cards ages a call, time under a crash line does not, whichever comes first', () => {
+    for (const order of [[1, 2], [2, 1]]) {
+      const r = held();
+      r.a.push("⬆ YOU'RE 4TH!", '', 1600, 1);
+      r.block = order[0];
+      r.advance(16);
+      r.advance(order[0] === 1 ? 2000 : 2900);
+      r.block = order[1];
+      r.advance(16);
+      r.advance(order[1] === 1 ? 2000 : 2900);
+      r.block = 0;
+      r.advance(16);
+      expect(r.visible && r.visible.main).toBe("⬆ YOU'RE 4TH!"); // ~2 s of fork time: still fresh
+    }
+    const r = held();
+    r.a.push("⬆ YOU'RE 4TH!", '', 1600, 1);
+    r.block = 2; r.advance(16); r.advance(2900);
+    r.block = 1; r.advance(16); r.advance(2600); // fork time alone past 2.5 s: stale
+    r.block = 0; r.advance(16);
+    expect(r.visible).toBe(null);
+  });
+
+  it('a boolean blocked() is the fork kind', () => {
+    let t = 0, block = false, visible = null;
+    const a = createAnnouncer({ now: () => t, show: (m) => { visible = m; }, hide: () => { visible = null; }, blocked: () => block });
+    a.push('A', '', 1600, 1);
+    block = true; t += 16; a.update();
+    expect(visible).toBe(null);
+    t += 3000; a.update();
+    block = false; t += 16; a.update();
+    expect(visible).toBe(null); // aged like the fork hold
   });
 
   it('a fork-card hold still lets an ordinary call go stale (0347 unchanged)', () => {
