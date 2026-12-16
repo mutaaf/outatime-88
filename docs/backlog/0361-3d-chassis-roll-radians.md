@@ -1,12 +1,12 @@
 ---
 id: 0361
 title: The 3D view rolls the body by radians, not degrees, so cornering lean actually shows
-status: ready        # proposed | ready | in-progress | shipped | dropped
+status: shipped        # proposed | ready | in-progress | shipped | dropped
 priority: P2
 size: S
 lens: player-feel
 created: 2026-12-16
-pr:
+pr: 417
 ---
 
 ## Why
