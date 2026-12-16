@@ -1,6 +1,6 @@
 // Ticket 0359: media keys / lock screen pause and resume a solo race (Media Session API).
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { initMediaSession, playbackFor, eraLine } from '../../src/media-session.js';
+import { initMediaSession, playbackFor, eraLine, panelUp } from '../../src/media-session.js';
 
 class Meta { constructor(init) { Object.assign(this, init); } }
 
@@ -74,7 +74,7 @@ describe('initMediaSession', () => {
     const state = { status: 'PLAYING', mode: 'ARCADE', eraIndex: 0 };
     const pause = vi.fn(() => { state.status = 'PAUSED'; });
     const resume = vi.fn(() => { state.status = 'PLAYING'; });
-    init({ ms, Meta, state, pause, resume });
+    init({ ms, Meta, state, pause, resume, canResume: () => true });
     ms.handlers.play(); // already playing
     expect(resume).not.toHaveBeenCalled();
     ms.handlers.pause();
@@ -91,7 +91,7 @@ describe('initMediaSession', () => {
     const ms = fakeSession();
     const state = { status: 'PLAYING', mode: 'LIVE' };
     const pause = vi.fn(), resume = vi.fn();
-    init({ ms, Meta, state, pause, resume });
+    init({ ms, Meta, state, pause, resume, canResume: () => true });
     ms.handlers.pause();
     state.status = 'PAUSED';
     ms.handlers.play();
@@ -114,6 +114,31 @@ describe('initMediaSession', () => {
     expect(ms.metadata).not.toBe(first);
     expect(ms.metadata.artist).toBe(eraLine({ eraIndex: 1 }));
     expect(ms.playbackState).toBe('playing');
+  });
+});
+
+describe('▶ resumes only the panel ⏸ put up, on a page in view', () => {
+  const doc = ({ hidden = false, panel = true, shown = true } = {}) => ({
+    hidden,
+    getElementById: (id) => (id === 'settingsModal' && panel ? { classList: { contains: (c) => c === 'hidden' && !shown } } : null),
+  });
+  it('panelUp: the settings panel showing on a visible page', () => {
+    expect(panelUp(doc())).toBe(true);
+    expect(panelUp(doc({ shown: false }))).toBe(false); // touch-controls editor / Escape garage sheet
+    expect(panelUp(doc({ hidden: true }))).toBe(false); // locked phone, hidden tab
+    expect(panelUp(doc({ panel: false }))).toBe(false);
+    expect(panelUp(null)).toBe(false);
+  });
+  it('play leaves a paused race alone when canResume says no', () => {
+    const ms = fakeSession();
+    const resume = vi.fn();
+    let ok = false;
+    init({ ms, Meta, state: { status: 'PAUSED', mode: 'ARCADE' }, pause() {}, resume, canResume: () => ok });
+    ms.handlers.play();
+    expect(resume).not.toHaveBeenCalled();
+    ok = true;
+    ms.handlers.play();
+    expect(resume).toHaveBeenCalledTimes(1);
   });
 });
 

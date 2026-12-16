@@ -12,6 +12,18 @@ import { ERAS } from './data.js';
 /** The app icon, on our own origin under the base path (invariant 3.2). */
 const ART = [{ src: `${import.meta.env.BASE_URL}icons/icon-192.png`, sizes: '192x192', type: 'image/png' }];
 
+/**
+ * ▶ resumes only the sheet ⏸ (or the blur / headphones pause) put up: the settings panel, on a
+ * page the player can see. Not under the touch-controls editor (the panel hides while the race
+ * stays PAUSED there), not while the phone is locked or the tab hidden (a headset or car stereo
+ * can send play on its own when it reconnects), and not the Escape garage sheet.
+ */
+export function panelUp(doc = globalThis.document) {
+  if (!doc || doc.hidden) return false;
+  const panel = doc.getElementById('settingsModal');
+  return Boolean(panel && !panel.classList.contains('hidden'));
+}
+
 /** What the OS should show: 'playing' while a solo race runs, 'paused' under its pause sheet. */
 export function playbackFor(state) {
   if (!state || state.mode === 'LIVE') return 'none';
@@ -30,14 +42,14 @@ export function eraLine(state, eras = ERAS) {
  * Registers pause/play with `ms` (navigator.mediaSession) and keeps its metadata and playback
  * state in step with `state` (GameState). `pause()` is the blur pause (opens the panel with
  * RESUME over a solo race); `resume()` closes it, which resumes through the 3-2-1 beat (0231).
- * `resume()` may be called with no panel up (it then does nothing). `Meta` is the MediaMetadata
+ * `canResume()` gates ▶ (panelUp by default). `Meta` is the MediaMetadata
  * constructor (the browser's by default). Returns a stop function (tests), or null.
  */
-export function initMediaSession({ ms, Meta = globalThis.MediaMetadata, state, pause, resume, artwork = ART, every = 500 } = {}) {
+export function initMediaSession({ ms, Meta = globalThis.MediaMetadata, state, pause, resume, canResume = panelUp, artwork = ART, every = 500 } = {}) {
   if (!ms || typeof ms !== 'object' || !state) return null;
   const on = (action, fn) => { try { ms.setActionHandler(action, fn); } catch { /* unsupported action */ } };
   on('pause', () => { if (state.status === 'PLAYING' && state.mode !== 'LIVE') pause(); sync(); });
-  on('play', () => { if (state.status === 'PAUSED' && state.mode !== 'LIVE') resume(); sync(); });
+  on('play', () => { if (state.status === 'PAUSED' && state.mode !== 'LIVE' && canResume()) resume(); sync(); });
   let shownEra = null;
   let shownState = null;
   const sync = () => {

@@ -54,6 +54,27 @@ test('⏸ pauses with RESUME up, ▶ resumes; the OS card names the game', async
   expect(problems).toEqual([]);
 });
 
+test('▶ leaves a pause alone when the panel is not the sheet up (touch-controls editor) or the page is hidden', async ({ page }) => {
+  await capture(page);
+  await race(page);
+  await page.waitForFunction(() => window.__ms.pause);
+  await press(page, 'pause');
+  await expect.poll(() => status(page)).toBe('PAUSED');
+  // The layout editor hides the panel and keeps the race PAUSED (settings-ui registerControlsEditor).
+  await page.evaluate(() => document.getElementById('settingsModal').classList.add('hidden'));
+  await press(page, 'play');
+  await nextFrames(page, 3);
+  expect(await status(page)).toBe('PAUSED');
+  // Panel back but the page hidden (phone locked): a headset's ▶ does not resume either.
+  await page.evaluate(() => {
+    document.getElementById('settingsModal').classList.remove('hidden');
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+  });
+  await press(page, 'play');
+  await nextFrames(page, 3);
+  expect(await status(page)).toBe('PAUSED');
+});
+
 test('a live race ignores ⏸ and ▶', async ({ page }) => {
   await capture(page);
   await race(page);
