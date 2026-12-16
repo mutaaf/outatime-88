@@ -344,6 +344,8 @@ src/ads.js          Marquee ad glue (2026-10-30), lazy: onResults (2× COINS rew
                       the frame loop (main's adHeld, which also refuses race starts) and silence the mix. Main only has adCue()
 src/wake.js         Screen wake lock keeper (0350): createWakeKeeper, shared by the touch kit (re-exported from
                       src/touch/device.js, held while racing) and TV mode (src/tv/tv.js, held while TV mode runs)
+src/media-session.js Media keys (0359): play/pause handlers (the blur pause / closeSettings; ▶ only while the settings panel is up on a
+                      visible page), OS card title, era and own-origin icon, playbackState; Web Audio only, so browsers may not route keys; merged into the lazy output-watch chunk (0358 headphones-out pause) settings-ui arms
 src/onboarding.js   First-run steer prompt (the race teaches; the title is one tap)
 src/play-hints.js   In-race prompts worded for the input in hand (0007), pure: pad X/RB/Y, phone BOOST, else keys;
                       InputState.lastInput is set only through setLastInput (src/input.js), which keeps body.input-pad
@@ -355,7 +357,8 @@ src/home.js         Home flow (0185), lazy chunk + home.css: draws the hooks or 
                       main.js showTitle() is the ONE way back to the title — reuse it, never hand-roll it
 src/raceflow.js     Race rules: field, laps, length, rival pace, standings, gaps, finish timing
 src/racecall.js     Race ceremony rules: start timeline, rocket start, callouts, finish order, headlines
-src/racestage.js    Ceremony on screen: lineup cards, lights, flag, podium rows, beeps, fanfare, speech
+src/racestage.js    Ceremony on screen: lineup cards, lights, flag, podium rows, beeps, fanfare, speech; on the
+                      two-column card Endless results move missions, goals and the shop into the left column (0360)
 src/sharelink.js    Challenge links (?track=&beat=&by=), share copy — pure
 src/share-ui.js     Share button/sheet, challenge banner (lazy chunk)
 src/share.js        Share card renderer, native share / copy / save (lazy chunk); scripts/make-og.mjs → public/og.jpg

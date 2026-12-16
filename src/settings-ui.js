@@ -234,12 +234,13 @@ export function initSettings({ announce } = {}) {
     if (!/[?&](screen=tv|tv)(&|=?$|=&)/.test(location.search)) pause();
   });
   // Headphones out / headset dropped (0358): the same pause, from the lazy src/output-watch.js,
-  // fetched after the first gesture where the browser has devicechange. Not on the TV (as blur).
-  const md = navigator.mediaDevices;
-  if (md && md.addEventListener && !/[?&](screen=tv|tv)(&|=?$|=&)/.test(location.search)) {
+  // fetched after the first gesture where the browser has devicechange. Media keys and the lock
+  // screen (0359, src/media-session.js) pause with it and ▶ resumes. Neither on the TV (as blur).
+  const md = navigator.mediaDevices, ms = navigator.mediaSession;
+  if ((md && md.addEventListener || ms) && !/[?&](screen=tv|tv)(&|=?$|=&)/.test(location.search)) {
     const arm = () => {
       for (const t of ['pointerdown', 'keydown']) window.removeEventListener(t, arm, true);
-      import('./output-watch.js').then((m) => m.watchOutputs({ mediaDevices: md, state: GameState, pause }), () => {});
+      import('./output-watch.js').then((m) => m.armDevices({ mediaDevices: md, ms, state: GameState, pause, resume: closeSettings }), () => {});
     };
     for (const t of ['pointerdown', 'keydown']) window.addEventListener(t, arm, true);
   }

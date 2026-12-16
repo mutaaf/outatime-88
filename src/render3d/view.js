@@ -107,7 +107,7 @@ export function createView3D({ container, state, track, era, collectCars, obstac
   const canvas = document.createElement('canvas');
   canvas.id = 'gameCanvas3d';
   canvas.setAttribute('aria-hidden', 'true');
-  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;';
+  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:0';
   container.insertBefore(canvas, container.firstChild);
 
   const renderer = new WebGLRenderer({ canvas, antialias: (window.devicePixelRatio || 1) < 1.5, powerPreference: 'high-performance', alpha: false });
@@ -893,9 +893,11 @@ export function createView3D({ container, state, track, era, collectCars, obstac
     playerPose(s, pp);
     const pz = pp.z;
     const lift = pp.y * JUMP_SCALE - (s.suspOffset || 0) * 0.01;
-    const roll = -((s.chassisRoll || 0) * 0.6 + (s.stuntSpinAngle || 0)) * DEG;
+    // chassisRoll is radians (0.09 rests a full-load corner, ~5°); side-slam kicks overshoot to ~1 rad,
+    // so it is soft-capped at 0.25 rad (14°). The stunt spin is degrees.
+    const roll = stats.roll = -0.25 * Math.tanh(s.chassisRoll * 4) - (s.stuntSpinAngle || 0) * DEG;
     const pitch = ((s.chassisPitch || 0) * 0.4 - (s.trickPitchAngle || 0)) * DEG;
-    poseCar(playerCar, pz, pp.x, lift, -(s.carYaw || 0), roll, pitch);
+    poseCar(playerCar, pz, pp.x, lift, -s.carYaw, roll, pitch);
     const p = player();
     if (p.shape !== playerCar.userData.shape) { disposeCar(playerCar); playerCar = buildPlayer(p.shape); poseCar(playerCar, pz, pp.x, lift, 0, roll, pitch); }
     playerCar.userData.paint.color.set(p.body || '#c9ced6');
@@ -975,7 +977,7 @@ export function createView3D({ container, state, track, era, collectCars, obstac
     camera.lookAt(camLook);
     // A little lean into the corner and with the chassis roll, like a real chase cam.
     if (rig.lag !== 0 && !s.reducedMotion) {
-      lean += ((-(s.chassisRoll || 0) * 0.35 - (s.playerVX || 0) * 0.8) * DEG - lean) * Math.min(1, dt * 4);
+      lean += (-s.chassisRoll * 0.35 - (s.playerVX || 0) * 0.8 * DEG - lean) * Math.min(1, dt * 4);
       camera.rotateZ(Math.max(-0.06, Math.min(0.06, lean)));
     }
     const warpKick = (!s.reducedMotion && s.warpFxTimer > 0) ? (s.warpFxTimer / 0.9) * 16 * s.cameraFx : 0;
@@ -1196,7 +1198,6 @@ export function createView3D({ container, state, track, era, collectCars, obstac
         renderer.render(scene, camera);
       }
       stats.frames++;
-      stats.dpr = dpr;
       stats.chunks = chunks.size;
       stats.chunkObjects = chunkObjects; // pooled: stays flat on an endless road
       stats.cars = usedCars.length;
@@ -1214,7 +1215,7 @@ export function createView3D({ container, state, track, era, collectCars, obstac
       q = next;
       AHEAD = q.ahead;
       const want = Math.min(window.devicePixelRatio || 1, q.dpr);
-      if (want !== dpr) { dpr = want; renderer.setPixelRatio(dpr); sizeDirty = true; }
+      if (want !== dpr) { dpr = stats.dpr = want; renderer.setPixelRatio(dpr); sizeDirty = true; }
       stats.step = q.step || 0;
       const shadowsOn = q.shadows > 0;
       if (shadowsOn !== renderer.shadowMap.enabled || (shadowsOn && sunLight.shadow.mapSize.x !== q.shadows)) {
