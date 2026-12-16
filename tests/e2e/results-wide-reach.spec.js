@@ -54,6 +54,9 @@ const overlaps = (a, b) => a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5 && a
 // labels to fit its ~266-280 px right column. With NEXT too the row is still ~70 px wider than that column (follow-up),
 // so those two run without NEXT: PLAY AGAIN and the rest of the row are held on screen and inside the card.
 const NO_NEXT = new Set(['640x480', '667x375', '568x320']);
+// 0360 moved Endless's missions, goals and shop into the empty left column, so on the roomier
+// two-column cards the Endless card now fits without a scroll; these sizes still scroll.
+const SCROLLS = new Set(['844x390', '740x560', '667x375', '568x320']);
 for (const vp of [{ width: 1366, height: 600 }, { width: 1280, height: 720 }, { width: 1024, height: 560 }, { width: 1366, height: 500 }, { width: 932, height: 430 }, { width: 844, height: 390 },
   { width: 740, height: 560 }, { width: 640, height: 480 }, { width: 667, height: 375 }, { width: 568, height: 320 }]) {
   for (const mode of ['INFINITE', 'ARCADE']) {
@@ -62,7 +65,7 @@ for (const vp of [{ width: 1366, height: 600 }, { width: 1280, height: 720 }, { 
       const problems = await results(page, vp, mode, next);
       // Focus is untouched: with no initials yet the card focuses the initials box, as before.
       await expect(page.locator('#initialsInput')).toBeFocused();
-      if (mode === 'INFINITE') {
+      if (mode === 'INFINITE' && SCROLLS.has(`${vp.width}x${vp.height}`)) {
         // The worst case is real: the card scrolls.
         expect(await page.evaluate(() => { const m = document.getElementById('gameOverModal'); return m.scrollHeight - m.clientHeight; })).toBeGreaterThan(0);
       }

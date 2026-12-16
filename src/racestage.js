@@ -242,6 +242,27 @@ export const reducedMotion = () => Boolean(GameState.reducedMotion);
  * GameState.lastResult (the run's story, used by the share card). Lives in this lazy chunk so
  * the main bundle stays small; main.js passes in what it owns.
  */
+// Endless results use both columns (0360): with no finish order the left column of the two-column
+// card (styles.css: the same media queries) was ~75% blank while the right one stacked ~700 px, so
+// the run's missions, goals and power-up shop move under the headline there (the shop too: without
+// it the left column stays over half blank). One-column cards and races keep them on the right,
+// above the bonus-ad button. Same nodes: ids and aria labels are unchanged.
+const TWO_COL = '(min-width: 760px) and (orientation: landscape), (min-width: 900px), (max-height: 520px) and (orientation: landscape)';
+let listsLeft = false;
+let twoCol = null;
+function placeRunLists(endless = listsLeft) {
+  listsLeft = endless;
+  if (!twoCol && window.matchMedia) {
+    twoCol = window.matchMedia(TWO_COL);
+    twoCol.addEventListener?.('change', () => placeRunLists()); // a turned phone or resized window
+  }
+  const left = document.querySelector('#gameOverModal .res-left');
+  const lists = [$('endMissions'), $('endGoals'), $('endShop')], anchor = $('btnBonusAd');
+  if (!left || !anchor || !lists.every(Boolean)) return;
+  if (endless && twoCol && twoCol.matches) { if (lists[0].parentNode !== left) left.append(...lists); }
+  else if (lists[0].parentNode !== anchor.parentNode) anchor.before(...lists);
+}
+
 export function renderResults({ badgeText, lvl, next, racers, speedToWorld, playerZ, me, myLook, color, unlockedLevel, fieldSize }) {
   stage.hide();
   GameState.racePhase = 'RACING';
@@ -273,6 +294,7 @@ export function renderResults({ badgeText, lvl, next, racers, speedToWorld, play
   headLine.classList.toggle('hidden', !head.line);
   headLine.classList.toggle('is-win', Boolean(er && er.isBest));
   $('endPodiumBox').classList.toggle('hidden', infinite);
+  placeRunLists(infinite);
   const marginEl = $('endMargin');
   if (marginEl) {
     marginEl.textContent = marginText(margin);

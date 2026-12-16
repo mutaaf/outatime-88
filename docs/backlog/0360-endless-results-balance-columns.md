@@ -1,7 +1,7 @@
 ---
 id: 0360
 title: Endless results on desktop use the empty left column instead of a 700 px right column
-status: ready        # proposed | ready | in-progress | shipped | dropped
+status: shipped      # proposed | ready | in-progress | shipped | dropped
 priority: P2
 size: M
 lens: player-feel
