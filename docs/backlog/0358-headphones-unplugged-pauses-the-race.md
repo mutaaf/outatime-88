@@ -1,12 +1,12 @@
 ---
 id: 0358
 title: Unplugging headphones or dropping a Bluetooth headset pauses a solo race instead of blasting the speaker
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: player-feel
 created: 2026-12-16
-pr:
+pr: 413
 ---
 
 ## Why
@@ -32,10 +32,10 @@ partial (Chromium/Firefox yes, Safari limited), so it must be a silent enhanceme
 - No effect in LIVE races or on the TV page, same exclusions as the blur pause.
 
 ## Acceptance criteria
-- [ ] Unit: a pure `shouldPauseOnOutputChange(prev, next, state)` returns true only for next < prev while a solo race plays; false for equal/greater counts, for LIVE mode and for a non-PLAYING status.
-- [ ] E2E (Chromium): stub `navigator.mediaDevices.enumerateDevices` to return 2 then 1 `audiooutput` entries and dispatch `devicechange`; the pause sheet opens. Returning to 2 entries does not resume or pause anything by itself.
-- [ ] E2E: with `mediaDevices` absent or `enumerateDevices` rejecting, no console error and the race keeps running.
-- [ ] No per-frame work; at most one `enumerateDevices` call per `devicechange`.
+- [x] Unit: a pure `shouldPauseOnOutputChange(prev, next, state)` returns true only for next < prev while a solo race plays; false for equal/greater counts, for LIVE mode and for a non-PLAYING status.
+- [x] E2E (Chromium): stub `navigator.mediaDevices.enumerateDevices` to return 2 then 1 `audiooutput` entries and dispatch `devicechange`; the pause sheet opens. Returning to 2 entries does not resume or pause anything by itself.
+- [x] E2E: with `mediaDevices` absent or `enumerateDevices` rejecting, no console error and the race keeps running.
+- [x] No per-frame work; at most one `enumerateDevices` call per `devicechange`.
 
 ## Test plan
 One unit test for the predicate, one very short e2e spec (stub, start a race with

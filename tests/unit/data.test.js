@@ -25,6 +25,18 @@ describe('game content integrity', () => {
     }
   });
 
+  it('level names and subtitles carry no stray prototype tags (0357)', () => {
+    const was = { LVL1_CLOCK_HOLLOW: 27, LVL2_RED_ROCK: 30, LVL3_TOKYO_2015: 26, LVL4_MULHOLLAND_2088: 30 };
+    for (const lvl of WORLD_LEVELS) {
+      expect(lvl.name).toMatch(/^LVL \d: \S/);
+      for (const text of [lvl.name, lvl.subtitle]) expect(text).not.toMatch(/\b(3D|HEAT|EXPRESS|DUB)\b/i);
+      if (was[lvl.id]) expect(lvl.name.length).toBeLessThan(was[lvl.id]);
+    }
+    expect(WORLD_LEVELS.slice(0, 4).map((l) => l.name)).toEqual([
+      'LVL 1: CLOCK HOLLOW 2026', 'LVL 2: RED ROCK CANYON', 'LVL 3: NEO-2015 SKYWAY', 'LVL 4: CEDAR RIDGE 2088',
+    ]);
+  });
+
   it('has non-empty upgrade, pace and camera tables', () => {
     expect(UPGRADE_DEFS.length).toBeGreaterThan(0);
     expect(PACE_MODES.length).toBeGreaterThan(0);

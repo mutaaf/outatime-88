@@ -233,6 +233,16 @@ export function initSettings({ announce } = {}) {
     $('virtualWheel')?.dispatchEvent(new Event('pointercancel')); // a wheel drag let go outside the window
     if (!/[?&](screen=tv|tv)(&|=?$|=&)/.test(location.search)) pause();
   });
+  // Headphones out / headset dropped (0358): the same pause, from the lazy src/output-watch.js,
+  // fetched after the first gesture where the browser has devicechange. Not on the TV (as blur).
+  const md = navigator.mediaDevices;
+  if (md && md.addEventListener && !/[?&](screen=tv|tv)(&|=?$|=&)/.test(location.search)) {
+    const arm = () => {
+      for (const t of ['pointerdown', 'keydown']) window.removeEventListener(t, arm, true);
+      import('./output-watch.js').then((m) => m.watchOutputs({ mediaDevices: md, state: GameState, pause }), () => {});
+    };
+    for (const t of ['pointerdown', 'keydown']) window.addEventListener(t, arm, true);
+  }
   $('settingsModal').addEventListener('click', (e) => { if (e.target.id === 'settingsModal') closeSettings(); });
   // While the panel is open the race neither steers nor starts behind it: keys aimed at the
   // panel's own controls stop at the panel; anything else stops before the game sees it.
