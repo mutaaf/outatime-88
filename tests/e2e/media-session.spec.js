@@ -60,6 +60,9 @@ test('▶ leaves a pause alone when the panel is not the sheet up (touch-control
   await page.waitForFunction(() => window.__ms.pause);
   await press(page, 'pause');
   await expect.poll(() => status(page)).toBe('PAUSED');
+  // The panel is a lazy chunk: wait until it is up, or its late open() un-hides it after the
+  // test hides it (caught by the CI flake guard, 1 in 5).
+  await expect(page.locator('#settingsModal')).toBeVisible();
   // The layout editor hides the panel and keeps the race PAUSED (settings-ui registerControlsEditor).
   await page.evaluate(() => document.getElementById('settingsModal').classList.add('hidden'));
   await press(page, 'play');
