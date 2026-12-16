@@ -5,8 +5,8 @@ export const WORLD_LEVELS = [
   {
     index: 0,
     id: 'LVL1_CLOCK_HOLLOW',
-    name: 'LVL 1: CLOCK HOLLOW 2026 3D',
-    subtitle: '3D Orange Toy-Track • Town Square Clock Tower',
+    name: 'LVL 1: CLOCK HOLLOW 2026',
+    subtitle: 'Orange Toy-Track • Town Square Clock Tower',
     startEra: 0,
     startingHeat: 1,
     rivalDensity: 1.0,
@@ -17,7 +17,7 @@ export const WORLD_LEVELS = [
   {
     index: 1,
     id: 'LVL2_RED_ROCK',
-    name: 'LVL 2: RED ROCK CANYON EXPRESS',
+    name: 'LVL 2: RED ROCK CANYON',
     subtitle: '1885 Ravine Loops & Canyon Mega-Jumps',
     startEra: 1,
     startingHeat: 2,
@@ -29,7 +29,7 @@ export const WORLD_LEVELS = [
   {
     index: 2,
     id: 'LVL3_TOKYO_2015',
-    name: 'LVL 3: NEO-2015 SKYWAY DUB',
+    name: 'LVL 3: NEO-2015 SKYWAY',
     subtitle: 'Wet-Asphalt Reflections & Skyway Boost Tunnels',
     startEra: 2,
     startingHeat: 3,
@@ -41,7 +41,7 @@ export const WORLD_LEVELS = [
   {
     index: 3,
     id: 'LVL4_MULHOLLAND_2088',
-    name: 'LVL 4: CEDAR RIDGE 2088 HEAT 5',
+    name: 'LVL 4: CEDAR RIDGE 2088',
     subtitle: 'Modern HD Synthwave • Maximum Police Pursuit',
     startEra: 3,
     startingHeat: 5,

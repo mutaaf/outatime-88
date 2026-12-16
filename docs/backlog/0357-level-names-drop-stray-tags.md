@@ -1,7 +1,7 @@
 ---
 id: 0357
 title: Level names lose the stray "3D", "HEAT 5", "EXPRESS" and "DUB" tags
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: content
@@ -28,10 +28,10 @@ Tower`. Levels 5 and 6 unchanged. No id, index or save field changes (ids are th
 Update any test or doc that quotes the old strings.
 
 ## Acceptance criteria
-- [ ] No `WORLD_LEVELS[*].name` or `subtitle` contains `3D`, `HEAT`, `EXPRESS` or `DUB`
-- [ ] Banner, grid sheet, pause sheet and event cards show the new names (screenshot 1280x720 and 390x844)
-- [ ] Ids, indices and the save key are untouched; old saves still load
-- [ ] No name is longer than before, so no new wrapping on the 390 px phone banner
+- [x] No `WORLD_LEVELS[*].name` or `subtitle` contains `3D`, `HEAT`, `EXPRESS` or `DUB`
+- [x] Banner, grid sheet, pause sheet and event cards show the new names (screenshot 1280x720 and 390x844)
+- [x] Ids, indices and the save key are untouched; old saves still load
+- [x] No name is longer than before, so no new wrapping on the 390 px phone banner
 
 ## Test plan
 Unit test over `WORLD_LEVELS` asserting the forbidden words are absent and every name still
