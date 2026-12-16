@@ -357,7 +357,8 @@ src/home.js         Home flow (0185), lazy chunk + home.css: draws the hooks or 
                       main.js showTitle() is the ONE way back to the title — reuse it, never hand-roll it
 src/raceflow.js     Race rules: field, laps, length, rival pace, standings, gaps, finish timing
 src/racecall.js     Race ceremony rules: start timeline, rocket start, callouts, finish order, headlines
-src/racestage.js    Ceremony on screen: lineup cards, lights, flag, podium rows, beeps, fanfare, speech
+src/racestage.js    Ceremony on screen: lineup cards, lights, flag, podium rows, beeps, fanfare, speech; on the
+                      two-column card Endless results move missions, goals and the shop into the left column (0360)
 src/sharelink.js    Challenge links (?track=&beat=&by=), share copy — pure
 src/share-ui.js     Share button/sheet, challenge banner (lazy chunk)
 src/share.js        Share card renderer, native share / copy / save (lazy chunk); scripts/make-og.mjs → public/og.jpg
