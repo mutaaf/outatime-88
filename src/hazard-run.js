@@ -7,7 +7,7 @@ import { RACE_DEPS, RS, runStats, storm, touch, triggerAnnouncement } from './ma
 import { endOrContinue, shieldBreak } from './race-step.js';
 import {
   HZ, RULES, FUEL, HEAT, STALL, PATROL, CHECK, LANES, causeOf, planHazard, gapZ, timeTo, armTrain, trainPos,
-  hits, endZ, nearestLane, burnFuel, stepHeat, stepStall, stepPatrol, checkSecs, ensureHz, recordDeath,
+  hits, endZ, nearestLane, burnFuel, stepHeat, stepStall, stepPatrol, checkSecs, ensureHz, recordDeath, endBadge,
 } from './hazards.js';
 import { allowFlash } from './flash-budget.js';
 
@@ -274,14 +274,16 @@ export function onContinue() {
   S.dying = null; G.hzFall = 0;
 }
 
-/** An Endless run ended (or is offering a continue): note the cause and fill the death card. */
+/** An Endless run ended (or is offering a continue): note the cause and fill the death card.
+ *  Returns the results badge text: the reason, unless the card already says it (0356). */
 export function noteEnd(reason) {
-  if (!S.on) return;
+  if (!S.on) return reason;
   const id = S.cause || (/STORM/.test(reason || '') ? 'STORM' : 'WRECK');
   S.cause = '';
   recordDeath(SaveStore.data, id);
   G.deathCause = id;
   card(id);
+  return endBadge(reason, id);
 }
 
 function card(id) {

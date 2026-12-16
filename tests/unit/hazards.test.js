@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import {
   HZ, PLACED, RULES, LANES, FUEL, HEAT, STALL, PATROL, CHECK, lanesAt, nearestLane, kindsFor, planHazard, gapZ,
   timeTo, armTrain, trainPos, hits, endZ, burnFuel, stepHeat, stepStall, stepPatrol, patrolSecs, checkSecs,
-  ensureHz, recordDeath, causeOf,
+  ensureHz, recordDeath, causeOf, endBadge,
 } from '../../src/hazards.js';
 
 const at = (o) => ({ z: 0, x: 0, y: 0, duck: false, now: 0, ...o });
@@ -205,5 +205,21 @@ describe('save bookkeeping', () => {
   it('every hazard has a sign, a call-out, a how-to, a cause and a tip', () => {
     for (const d of Object.values(HZ)) for (const k of ['icon', 'sign', 'act', 'how', 'cause', 'tip']) expect(d[k]).toBeTruthy();
     expect(LANES).toHaveLength(3);
+  });
+});
+
+describe('results badge (0356)', () => {
+  it('a badge that only repeats the death card says the mode instead', () => {
+    expect(endBadge('⛈️ CAUGHT BY THE TIME STORM!', 'STORM')).toBe('ENDLESS RUN OVER');
+    for (const id of ['BRIDGE', 'WRONGWAY', 'BEAM', 'COLLAPSE', 'TRAIN', 'EDGE', 'LIGHTNING', 'FUEL', 'HEAT', 'STALL', 'PATROL', 'TIMEOUT']) {
+      const c = causeOf(id);
+      expect(endBadge(`${c.icon} ${c.cause}`, id)).toBe('ENDLESS RUN OVER');
+    }
+  });
+  it('a badge that says more than the card (wreck at tier n) or something else keeps its text', () => {
+    expect(endBadge('💥 WRECKED — RUN OVER AT TIER 3', 'WRECK')).toBe('💥 WRECKED — RUN OVER AT TIER 3');
+    expect(endBadge('⛈️ CAUGHT BY THE TIME STORM!', 'TRAIN')).toBe('⛈️ CAUGHT BY THE TIME STORM!');
+    expect(endBadge('🏁 FINISH!', 'WRECK')).toBe('🏁 FINISH!');
+    expect(endBadge(null, 'STORM')).toBe(null);
   });
 });

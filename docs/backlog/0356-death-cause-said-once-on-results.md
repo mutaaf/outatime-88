@@ -1,7 +1,7 @@
 ---
 id: 0356
 title: An Endless death names its cause once on the results card, not in two boxes
-status: ready        # proposed | ready | in-progress | shipped | dropped
+status: shipped      # proposed | ready | in-progress | shipped | dropped
 priority: P1
 size: S
 lens: player-feel

@@ -23,7 +23,7 @@ async function ignore(page, kind, ahead = 1.6, lane = -1, keep = true) {
   if (keep) await G(page, () => { const g = window.__OT.GameState, l = window.__OT.lateral(); (function hold() { if (g.status !== 'PLAYING') return; l.x = 0; g.playerX = 0; requestAnimationFrame(hold); })(); });
   await G(page, ([k, a, l]) => window.__OT.hazard(k, a, l), [kind, ahead, lane]);
   await page.waitForFunction(() => window.__OT.GameState.status === 'GAMEOVER', null, { timeout: 12000 });
-  return G(page, () => ({ cause: window.__OT.GameState.deathCause, card: (document.getElementById('hzCause') || {}).textContent || '', badge: document.getElementById('endModalBadge').textContent }));
+  return G(page, () => ({ cause: window.__OT.GameState.deathCause, card: (document.getElementById('hzCause') || {}).textContent || '', badge: document.getElementById('endModalBadge').textContent, dialog: document.getElementById('gameOverModal').innerText }));
 }
 
 const cases = [
@@ -42,7 +42,9 @@ for (const [kind, text, ahead, lane] of cases) {
     expect(end.cause).toBe(kind);
     expect(end.card).toMatch(text);
     expect(end.card).toMatch(/TIP:/);
-    expect(end.badge).toMatch(text);
+    // The cause is said once (0356): the card names it, the badge says the mode.
+    expect(end.badge).toBe('ENDLESS RUN OVER');
+    expect(end.dialog.match(new RegExp(text.source, 'g'))).toHaveLength(1);
     expect(problems).toEqual([]);
   });
 }
