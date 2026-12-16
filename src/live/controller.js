@@ -57,7 +57,7 @@ export function setRoomParam(c) {
 
 const carOf = (i) => ROSTER[i] || ROSTER[0];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-/** "LVL 1: CLOCK HOLLOW 2026 3D" → "CLOCK HOLLOW 2026 3D" */
+/** "LVL 1: CLOCK HOLLOW 2026" → "CLOCK HOLLOW 2026" */
 const trackName = (l) => (l ? l.name.replace(/^LVL \d+:\s*/, '') : 'LIVE RACE');
 
 /** Gap label between two progress values, in seconds at the chaser's pace (progress = mph·s). */
