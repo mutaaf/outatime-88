@@ -7,10 +7,10 @@ import { APP, watchPage } from './helpers.js';
 
 const KEY = 'outatime_cruisn_88_save_v2';
 
-async function results(page, vp, mode) {
+async function results(page, vp, mode, save = { onboarded: true }) {
   const problems = watchPage(page);
   await page.setViewportSize(vp);
-  await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ onboarded: true })), KEY);
+  await page.addInitScript(([k, s]) => localStorage.setItem(k, JSON.stringify(s)), [KEY, save]);
   await page.goto(`${APP}?debug`);
   await page.waitForFunction(() => window.__OT?.startRace);
   await page.evaluate(() => window.__OT.ready());
@@ -42,7 +42,7 @@ const layout = (page) => page.evaluate(() => {
     goals: col(document.getElementById('endGoals')), missions: col(document.getElementById('endMissions')), shop: col(document.getElementById('endShop')),
     goalsShown: !document.getElementById('endGoals').classList.contains('hidden'),
     cardH: card.height, left: filled('#gameOverModal .res-left'), right: filled('#gameOverModal .res-right'),
-    rightH: document.querySelector('#gameOverModal .res-right').getBoundingClientRect().height,
+    scroll: (() => { const m = document.getElementById('gameOverModal'); return m.scrollHeight - m.clientHeight; })(),
   };
 });
 
@@ -57,6 +57,8 @@ for (const vp of [{ width: 1280, height: 720 }, { width: 1366, height: 600 }]) {
     // Neither column is more than 40% blank (the left one was ~75% blank before 0360).
     expect(1 - l.left / l.cardH, 'left column blank share').toBeLessThanOrEqual(0.4);
     expect(1 - l.right / l.cardH, 'right column blank share').toBeLessThanOrEqual(0.4);
+    // The shorter card fits without a scroll here (it scrolled before 0360).
+    expect(l.scroll, 'card overflow').toBeLessThanOrEqual(0);
     // Selectors and labels are unchanged.
     await expect(page.locator('#endGoals')).toHaveAttribute('aria-label', 'Endless goals');
     await expect(page.locator('#endMissions')).toHaveAttribute('aria-label', 'Missions');
@@ -94,5 +96,19 @@ test('an Arcade race after an Endless run puts the lists back on the right', asy
   const l = await layout(page);
   expect([l.goals, l.missions, l.shop]).toEqual(['right', 'right', 'right']);
   await expect(page.locator('#endShop + #btnBonusAd')).toBeAttached();
+  expect(problems).toEqual([]);
+});
+
+test('turning to one column with the card open moves the lists back, and keeps focus on the shop', async ({ page }) => {
+  // Enough FLUX cash that the upgrade buttons are enabled (a disabled button can't take focus).
+  const problems = await results(page, { width: 1280, height: 720 }, 'INFINITE', { onboarded: true, fluxCoins: 5000 });
+  const btn = page.locator('#endShop button:not([disabled])').first();
+  await btn.focus();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(async () => (await layout(page)).shop).toBe('right');
+  await expect(btn).toBeFocused();
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect.poll(async () => (await layout(page)).shop).toBe('left');
+  await expect(btn).toBeFocused();
   expect(problems).toEqual([]);
 });

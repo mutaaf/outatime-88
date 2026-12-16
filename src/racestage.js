@@ -254,13 +254,17 @@ function placeRunLists(endless = listsLeft) {
   listsLeft = endless;
   if (!twoCol && window.matchMedia) {
     twoCol = window.matchMedia(TWO_COL);
-    twoCol.addEventListener?.('change', () => placeRunLists()); // a turned phone or resized window
+    const onTurn = () => placeRunLists(); // a turned phone or resized window
+    if (twoCol.addEventListener) twoCol.addEventListener('change', onTurn); else twoCol.addListener?.(onTurn);
   }
   const left = document.querySelector('#gameOverModal .res-left');
   const lists = [$('endMissions'), $('endGoals'), $('endShop')], anchor = $('btnBonusAd');
   if (!left || !anchor || !lists.every(Boolean)) return;
-  if (endless && twoCol && twoCol.matches) { if (lists[0].parentNode !== left) left.append(...lists); }
-  else if (lists[0].parentNode !== anchor.parentNode) anchor.before(...lists);
+  const into = endless && twoCol && twoCol.matches ? left : anchor.parentNode;
+  if (lists[0].parentNode === into) return;
+  const focused = lists.find((el) => el.contains(document.activeElement)) && document.activeElement; // a move drops focus
+  if (into === left) left.append(...lists); else anchor.before(...lists);
+  if (focused) focused.focus({ preventScroll: true });
 }
 
 export function renderResults({ badgeText, lvl, next, racers, speedToWorld, playerZ, me, myLook, color, unlockedLevel, fieldSize }) {
