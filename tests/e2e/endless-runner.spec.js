@@ -31,8 +31,25 @@ test('the Time Storm closes in, glows, catches you; one paid continue, then the 
   // Caught again: no second continue, straight to the results.
   await G(page, () => { window.__OT.GameState.speed = 20; window.__OT.runner().storm.gap = 1; });
   await expect(page.locator('#gameOverModal')).toBeVisible();
-  await expect(page.locator('#endModalBadge')).toContainText('TIME STORM');
+  // The cause is said once (0356): the red death card names it, the badge says the mode.
+  await expect(page.locator('#hzCause')).toContainText('CAUGHT BY THE TIME STORM');
+  await expect(page.locator('#endModalBadge')).toHaveText('ENDLESS RUN OVER');
+  expect((await page.locator('#gameOverModal').innerText()).split('CAUGHT BY THE TIME STORM')).toHaveLength(2);
   await expect(page.locator('#continueOffer')).toBeHidden();
+  expect(problems).toEqual([]);
+});
+
+test('on a phone a Storm death names its cause once, with the tip and the count (0356)', async ({ page }) => {
+  const problems = watchPage(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await endless(page, { onboarded: true, fluxCoins: 0, endless: { bestDistance: 0, bestTier: 0, runs: 3, hz: { seen: {}, deaths: { STORM: 1 } } } });
+  await page.waitForFunction(() => window.__OT.GameState.hz);
+  await G(page, () => { window.__OT.GameState.invulnTimer = 60; window.__OT.GameState.speed = 0; window.__OT.runner().storm.gap = 0.01; });
+  await expect(page.locator('#gameOverModal')).toBeVisible();
+  await expect(page.locator('#endModalBadge')).toHaveText('ENDLESS RUN OVER');
+  await expect(page.locator('#hzCause')).toContainText('TIP:');
+  await expect(page.locator('#hzCause')).toContainText('(2× so far)');
+  expect((await page.locator('#gameOverModal').innerText()).split('CAUGHT BY THE TIME STORM')).toHaveLength(2);
   expect(problems).toEqual([]);
 });
 

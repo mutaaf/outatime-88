@@ -6,7 +6,7 @@ priority: P1
 size: S
 lens: player-feel
 created: 2026-12-16
-pr:
+pr: 411
 ---
 
 ## Why
@@ -28,11 +28,11 @@ Plain wrecks (cause `WRECK`) and finishes are unchanged. The `role="status"` car
 full cause so screen readers still hear it once.
 
 ## Acceptance criteria
-- [ ] After a Storm death and after a hazard death (e.g. force `S.cause = 'TRAIN'`), the
+- [x] After a Storm death and after a hazard death (e.g. force `S.cause = 'TRAIN'`), the
       results dialog text contains the cause string exactly once (badge + card combined).
-- [ ] The tip line and "(N× so far)" counter still show.
-- [ ] A plain crash, a finish and a daily/continue flow render as before.
-- [ ] Works at 390x844 and 1280x720; no layout shift larger than the removed line.
+- [x] The tip line and "(N× so far)" counter still show.
+- [x] A plain crash, a finish and a daily/continue flow render as before.
+- [x] Works at 390x844 and 1280x720; no layout shift larger than the removed line.
 
 ## Test plan
 e2e (extend the existing hazard-deaths spec, no new spec — flake guard runs new specs 5x):

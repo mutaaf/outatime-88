@@ -23,6 +23,7 @@ async function ignore(page, kind, ahead = 1.6, lane = -1, keep = true) {
   if (keep) await G(page, () => { const g = window.__OT.GameState, l = window.__OT.lateral(); (function hold() { if (g.status !== 'PLAYING') return; l.x = 0; g.playerX = 0; requestAnimationFrame(hold); })(); });
   await G(page, ([k, a, l]) => window.__OT.hazard(k, a, l), [kind, ahead, lane]);
   await page.waitForFunction(() => window.__OT.GameState.status === 'GAMEOVER', null, { timeout: 12000 });
+  await expect(page.locator('#gameOverModal')).toBeVisible();
   return G(page, () => ({ cause: window.__OT.GameState.deathCause, card: (document.getElementById('hzCause') || {}).textContent || '', badge: document.getElementById('endModalBadge').textContent, dialog: document.getElementById('gameOverModal').innerText }));
 }
 
