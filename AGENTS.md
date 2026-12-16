@@ -344,6 +344,8 @@ src/ads.js          Marquee ad glue (2026-10-30), lazy: onResults (2× COINS rew
                       the frame loop (main's adHeld, which also refuses race starts) and silence the mix. Main only has adCue()
 src/wake.js         Screen wake lock keeper (0350): createWakeKeeper, shared by the touch kit (re-exported from
                       src/touch/device.js, held while racing) and TV mode (src/tv/tv.js, held while TV mode runs)
+src/media-session.js Media keys (0359): play/pause handlers (the blur pause / closeSettings; ▶ only while the settings panel is up on a
+                      visible page), OS card title, era and own-origin icon, playbackState; Web Audio only, so browsers may not route keys; merged into the lazy output-watch chunk (0358 headphones-out pause) settings-ui arms
 src/onboarding.js   First-run steer prompt (the race teaches; the title is one tap)
 src/play-hints.js   In-race prompts worded for the input in hand (0007), pure: pad X/RB/Y, phone BOOST, else keys;
                       InputState.lastInput is set only through setLastInput (src/input.js), which keeps body.input-pad

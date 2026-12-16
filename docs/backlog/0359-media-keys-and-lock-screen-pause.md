@@ -1,12 +1,12 @@
 ---
 id: 0359
 title: Headset button and lock-screen media controls pause and resume the race (Media Session)
-status: ready        # proposed | ready | in-progress | shipped | dropped
+status: shipped       # proposed | ready | in-progress | shipped | dropped
 priority: P2
 size: S
 lens: accessibility
 created: 2026-12-16
-pr:
+pr: 415
 ---
 
 ## Why
@@ -31,10 +31,10 @@ artwork instead of a blank. MDN: https://developer.mozilla.org/en-US/docs/Web/AP
 - No effect in LIVE races or the TV page.
 
 ## Acceptance criteria
-- [ ] Unit: with a fake `navigator.mediaSession`, init registers `pause` and `play` handlers and sets title `OUTATIME 88`; with no `mediaSession`, init does nothing and does not throw; a handler that throws on `setActionHandler` is swallowed.
-- [ ] E2E (Chromium): start a solo race, invoke the captured `pause` handler: the pause sheet opens; invoke `play`: it closes and the race resumes. Handlers in a LIVE race do nothing.
-- [ ] No new network host; artwork URLs are same-origin.
-- [ ] main bundle and the lazy chunks stay inside the budget spec.
+- [x] Unit: with a fake `navigator.mediaSession`, init registers `pause` and `play` handlers and sets title `OUTATIME 88`; with no `mediaSession`, init does nothing and does not throw; a handler that throws on `setActionHandler` is swallowed.
+- [x] E2E (Chromium): start a solo race, invoke the captured `pause` handler: the pause sheet opens; invoke `play`: it closes and the race resumes. Handlers in a LIVE race do nothing.
+- [x] No new network host; artwork URLs are same-origin.
+- [x] main bundle and the lazy chunks stay inside the budget spec.
 
 ## Test plan
 Unit test for init/guards; a short e2e using `page.addInitScript` to capture

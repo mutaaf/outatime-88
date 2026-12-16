@@ -5,6 +5,15 @@
 // stored, no network). Support is partial (Safari barely), so this is a silent enhancement:
 // any missing API or rejected read does nothing. A lazy chunk, fetched by settings-ui after the
 // first gesture; no per-frame work, one enumerateDevices() per devicechange.
+// The same chunk arms the media keys / lock screen (0359, src/media-session.js merges in here),
+// so main pays for one import() hook, not two.
+import { initMediaSession } from './media-session.js';
+
+/** Both device hooks settings-ui arms after the first gesture; each does nothing where unsupported. */
+export function armDevices({ mediaDevices, ms, state, pause, resume }) {
+  watchOutputs({ mediaDevices, state, pause });
+  initMediaSession({ ms, state, pause, resume });
+}
 
 /** True only when the output count went down while a solo race is playing. */
 export function shouldPauseOnOutputChange(prev, next, state) {
