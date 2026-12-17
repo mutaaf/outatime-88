@@ -4,6 +4,13 @@ export const APP = '/outatime/';
 /** Every race-HUD block that other UI must never cover (mirrors [data-hud-rect] in index.html). */
 export const HUD_PANELS = ['#hudPosCard', '#hudTrack', '#hudTimes', '#hudSpeedCard', '#btnHudSettings'];
 
+// Overlay texts that share one lane by design and are never shown together, so the overlap sweeps
+// (layout.spec.js, touch-layouts.spec.js) don't pair them. `viewH` is the viewport height in CSS px.
+export const SAME_LANE = new Set(['#announcerMain', '#coachCard']);
+export function takeTurns(a, b, viewH) {
+  return a !== b && SAME_LANE.has(a) && SAME_LANE.has(b);
+}
+
 /** Default leaderboard API stub: vite preview has no Worker, and a 404 would log an error.
  *  Tests that care about the API register their own page.route afterwards (it wins). */
 export function stubApi(page) {
