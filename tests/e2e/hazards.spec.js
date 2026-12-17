@@ -2,7 +2,7 @@
 // card; reacting the way the call-out asks survives it. Uses the ?debug hooks to lay a hazard
 // right ahead of the car (window.__OT.hazard).
 import { test, expect } from '@playwright/test';
-import { APP, watchPage } from './helpers.js';
+import { APP, watchPage, expectDeathCard } from './helpers.js';
 
 const ALL_SEEN = { BRIDGE: 1, WRONGWAY: 1, BEAM: 1, COLLAPSE: 1, TRAIN: 1, EDGE: 1, LIGHTNING: 1 };
 const G = (page, fn, arg) => page.evaluate(fn, arg);
@@ -40,9 +40,7 @@ for (const [kind, text, ahead, lane] of cases) {
     await endless(page);
     const end = await ignore(page, kind, ahead, lane);
     expect(end.cause).toBe(kind);
-    expect(end.card).toMatch(text);
-    expect(end.card).toMatch(/TIP:/);
-    expect(end.badge).toMatch(text);
+    await expectDeathCard(page, text);
     expect(problems).toEqual([]);
   });
 }

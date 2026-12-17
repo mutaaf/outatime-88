@@ -1,4 +1,6 @@
 // Shared e2e helpers: console-error capture, external-request guard, canvas sampling.
+import { expect } from '@playwright/test';
+
 export const APP = '/outatime/';
 
 /** Every race-HUD block that other UI must never cover (mirrors [data-hud-rect] in index.html). */
@@ -252,4 +254,16 @@ export function flashRises(samples, min = FLASH_MIN) {
     perSecond = Math.max(perSecond, i - j + 1);
   }
   return { flashes: flashes.length, perSecond, peak };
+}
+
+/**
+ * An Endless run ended by a hazard: the results dialog is up and the red death card (#hzCause) names
+ * `cause` (a RegExp) with a tip; the badge names it as well. Shared so a change to what the results
+ * card says edits this rule, not every hazard spec (hazards.spec.js).
+ */
+export async function expectDeathCard(page, cause) {
+  await expect(page.locator('#gameOverModal')).toBeVisible();
+  await expect(page.locator('#hzCause')).toHaveText(cause);
+  await expect(page.locator('#hzCause')).toHaveText(/TIP:/);
+  await expect(page.locator('#endModalBadge')).toHaveText(cause);
 }
