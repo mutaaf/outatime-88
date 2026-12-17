@@ -395,9 +395,10 @@ export const announcer = createAnnouncer({
   // Paused on the fork it stays held (its time left frozen), so it never plays out under the sheet.
   // A crash line up where the banner would draw holds it too (0354): on a short landscape phone the
   // plates stacked over the car reach the banner's slot; elsewhere they stay clear and nothing changes.
-  // There (<= 430 px tall) a chain or coin plate holds it as well (0363).
-  blocked: () => (GameState.status !== 'PLAYING' && GameState.status !== 'PAUSED') || GameState.resumeBeat > 0 ? 0
-    : GameState.forkCue && GameState.forkCue !== 'OFF' ? 1 : GameState.status === 'PLAYING' && GameState.plateTop < GameState.annBottom ? 2 : 0,
+  // There (<= 430 px tall) a chain or coin plate holds it as well, but only a priority-1 call (0363):
+  // those plates can chain for seconds, and a checkpoint, lap, warp or wreck must not wait or go stale.
+  blocked: (p) => (GameState.status !== 'PLAYING' && GameState.status !== 'PAUSED') || GameState.resumeBeat > 0 ? 0
+    : GameState.forkCue && GameState.forkCue !== 'OFF' ? 1 : GameState.status === 'PLAYING' && GameState.plateTop < GameState.annBottom && !(GameState.plateSoft && p > 1) ? 2 : 0,
   show(msg) {
     const mainEl = document.getElementById('announcerMain');
     const subEl = document.getElementById('announcerSub');

@@ -1,6 +1,6 @@
 // Ticket 0363: on a landscape phone a near-miss chain plate plus a coin plate (no crash line) also
 // reached the announcer's slot, so a banner sat on top of them in the middle of the road. 0354's hold
-// now counts any plate there (viewport <= 430 px tall): the banner is held while they are up and comes
+// now counts any plate there (viewport <= 430 px tall): a priority-1 banner is held while they are up and comes
 // back, still fresh, when they fade. 1280x720 and 390x844 are covered by crash-line-banner.spec.js.
 // Every frame is sampled: the banner's rect while painted, each plate's band at every FOV crop.
 import { test, expect } from '@playwright/test';
@@ -24,9 +24,6 @@ for (const vp of [{ width: 844, height: 390 }, { width: 740, height: 360 }]) {
         for (const c of t.racers) c.worldZ = g.trackPos + 90000;
       }, 20);
     });
-    // A long wall-clock duration: a starved runner can't expire it before the moment under test.
-    await page.evaluate(() => window.__OT.announce("⬆ YOU'RE 4TH!", 'KEEP PUSHING', 30000, 1));
-    await page.waitForFunction(() => parseFloat(getComputedStyle(document.getElementById('announcerMain')).opacity) > 0.9);
     await page.evaluate(() => {
       const out = window.__lpSamples = [];
       const main = document.getElementById('announcerMain'), text = document.getElementById('announcerText');
@@ -54,14 +51,18 @@ for (const vp of [{ width: 844, height: 390 }, { width: 740, height: 360 }]) {
         requestAnimationFrame(f);
       })();
     });
-    // A near-miss chain plate and a coin plate, up for 1.5 s of race time; neither is a crash line.
+    // The sampler runs first, so little wall clock passes between the call going up and the hold (a
+    // call is stale after 2.5 s unheld), and a long duration: a starved runner can't expire it.
+    await page.evaluate(() => window.__OT.announce("⬆ YOU'RE 4TH!", 'KEEP PUSHING', 30000, 1));
+    await page.waitForFunction(() => parseFloat(getComputedStyle(document.getElementById('announcerMain')).opacity) > 0.9);
+    // A near-miss chain plate and a coin plate, up for 1.2 s of race time; neither is a crash line.
     const t0 = await page.evaluate(() => {
       const g = window.__OT.GameState;
-      g.hitShockwaves.push({ x: 0, y: -20, radius: 15, maxRadius: 145, color: '#00f0ff', label: '⚡ NEAR MISS x3 +300', chain: true, total: 300, combo: 3, streak: 3, merged: false, life: 1.5, maxLife: 1.5 });
-      g.hitShockwaves.push({ x: 0, y: -20, radius: 15, maxRadius: 145, color: '#fde047', label: '🪙 +100', life: 1.5, maxLife: 1.5 });
+      g.hitShockwaves.push({ x: 0, y: -20, radius: 15, maxRadius: 145, color: '#00f0ff', label: '⚡ NEAR MISS x3 +300', chain: true, total: 300, combo: 3, streak: 3, merged: false, life: 1.2, maxLife: 1.2 });
+      g.hitShockwaves.push({ x: 0, y: -20, radius: 15, maxRadius: 145, color: '#fde047', label: '🪙 +100', life: 1.2, maxLife: 1.2 });
       return g.raceTime;
     });
-    await page.waitForFunction((t) => window.__OT.GameState.raceTime > t + 0.6, t0, { timeout: 20000 });
+    await page.waitForFunction((t) => window.__OT.GameState.raceTime > t + 0.5, t0, { timeout: 20000 });
     await page.screenshot({ path: info.outputPath(`landscape-plates-${vp.width}x${vp.height}.png`) });
     // The plates are gone: the held call is back, not dropped as stale.
     await page.waitForFunction(() => {

@@ -495,5 +495,8 @@ export function drawLabels(ctx, rw, rh, list, box, still, any) {
     } else ctx.fillText(e.label, x + w * 0.5, y + h * 0.5);
   }
   ctx.restore();
+  let hit = false; // only chain / coin plates up: they hold just a priority-1 call (0363, main.js)
+  for (let k = 0; k < n; k++) if (list[slots[k * LABEL.stride + 5]].hit) hit = true;
+  GameState.plateSoft = !hit;
   return plateReach(list, slots, n, rh, still, any);
 }

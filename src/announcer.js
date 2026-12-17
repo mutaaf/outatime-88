@@ -7,7 +7,8 @@
 // A crash line where the banner would draw holds it too (0354; any plate on a landscape phone, 0363): `blocked()` answers 2 for that one,
 // and its hold stops the staleness clock, so a call it held back (a 0.7 s plate) is still fresh after;
 // at most FREEZE_MS of it is credited, so a run of crashes never brings back a call long out of date.
-// `blocked()` may answer a boolean (true = the fork kind, 1) or 0 / 1 / 2.
+// `blocked(priority)` gets the priority of the call on the channel (0 = none), so a hold can spare
+// the important ones (0363). It may answer a boolean (true = the fork kind, 1) or 0 / 1 / 2.
 
 const MAX_QUEUE = 3;
 const STALE_MS = 2500;
@@ -61,7 +62,7 @@ export function createAnnouncer({ now, show, hide, blocked = () => false }) {
 
   return {
     push(main, sub = '', duration = 950, priority = priorityFor(main)) {
-      hold(+blocked() || 0);
+      hold(+blocked(current ? current.priority : 0) || 0);
       const msg = { main, sub, duration, priority, at: now() };
       if (current && current.main === main) { // refresh, don't flicker
         current.until = Math.max(current.until, now() + duration);
@@ -71,7 +72,7 @@ export function createAnnouncer({ now, show, hide, blocked = () => false }) {
         if (current.sub !== sub) { current.sub = sub; if (!held) show(current); }
         return;
       }
-      if (!current || priority > current.priority) { display(msg); return; }
+      if (!current || priority > current.priority) { display(msg); hold(+blocked(priority) || 0); return; }
       // Wait in line: higher priority first, then arrival order.
       let i = queue.length;
       while (i > 0 && queue[i - 1].priority < priority) i--;
@@ -79,12 +80,12 @@ export function createAnnouncer({ now, show, hide, blocked = () => false }) {
       if (queue.length > MAX_QUEUE) queue.pop();
     },
     update() {
-      hold(+blocked() || 0);
+      hold(+blocked(current ? current.priority : 0) || 0);
       if (!held && current && now() >= current.until) next();
     },
     /** Takes `main` down if it is the one showing; the queue waits on (0231's resume beat). */
     dismiss(main) {
-      hold(+blocked() || 0);
+      hold(+blocked(current ? current.priority : 0) || 0);
       if (current && current.main === main) next();
     },
     /** A message holds the channel (shown, or waiting out the fork cards). */
