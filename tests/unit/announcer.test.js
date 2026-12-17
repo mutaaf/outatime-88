@@ -334,3 +334,27 @@ describe('crash-line hold (ticket 0354)', () => {
     expect(r.visible).toBe(null);
   });
 });
+
+describe('chain / coin plate hold on a landscape phone (ticket 0363)', () => {
+  it('passes the priority on the channel to blocked(), so a soft hold spares a priority-2+ call', () => {
+    let t = 0, visible = null, plates = false;
+    const seen = [];
+    // main.js: chain / coin plates hold only a priority-1 call.
+    const blocked = (p) => { seen.push(p); return plates && !(p > 1) ? 2 : 0; };
+    const a = createAnnouncer({ now: () => t, show: (m) => { visible = m; }, hide: () => { visible = null; }, blocked });
+    a.push("⬆ YOU'RE 4TH!", '', 5000, 1);
+    plates = true;
+    t += 16; a.update();
+    expect(visible).toBe(null); // held
+    expect(seen).toContain(1);
+    a.push('CHECKPOINT!', '+5 S', 1000, 2); // preempts and shows through the plates at once
+    expect(visible && visible.main).toBe('CHECKPOINT!');
+    t += 16; a.update();
+    expect(visible && visible.main).toBe('CHECKPOINT!');
+    expect(seen).toContain(2);
+    a.clear(); visible = null;
+    a.push('⚠ WRECKED', '', 1000, 3);
+    t += 16; a.update();
+    expect(visible && visible.main).toBe('⚠ WRECKED');
+  });
+});

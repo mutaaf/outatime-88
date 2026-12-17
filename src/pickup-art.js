@@ -461,9 +461,9 @@ export function markLabels(on, doc = globalThis.document) {
  * The floating labels of `list` (GameState.hitShockwaves) on a dark plate, clear of the car:
  * `box` is the car's screen box from drawPlayerCar, or null to use the fallback (3D view).
  * `still`: reduced motion (labels don't float). Returns plateReach (0354): how high the plates reach
- * on screen while a crash line is up, 2 when none is.
+ * on screen while a crash line is up (any plate when `any`: a short landscape phone, 0363), else 2.
  */
-export function drawLabels(ctx, rw, rh, list, box, still) {
+export function drawLabels(ctx, rw, rh, list, box, still, any) {
   if (!list.length) { stats.labels = 0; markLabels(false); return 2; }
   const b = box && box.y1 > box.y0 ? box : fallbackBox(rw, rh, stats.box);
   if (b !== stats.box) { stats.box.x0 = b.x0; stats.box.y0 = b.y0; stats.box.x1 = b.x1; stats.box.y1 = b.y1; }
@@ -495,5 +495,8 @@ export function drawLabels(ctx, rw, rh, list, box, still) {
     } else ctx.fillText(e.label, x + w * 0.5, y + h * 0.5);
   }
   ctx.restore();
-  return plateReach(list, slots, n, rh, still);
+  let hit = false; // only chain / coin plates up: they hold just a priority-1 call (0363, main.js)
+  for (let k = 0; k < n; k++) if (list[slots[k * LABEL.stride + 5]].hit) hit = true;
+  GameState.plateSoft = !hit;
+  return plateReach(list, slots, n, rh, still, any);
 }

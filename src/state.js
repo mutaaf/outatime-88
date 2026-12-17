@@ -98,6 +98,8 @@ export const GameState = {
   hitShockwaves: [],    // Expanding 3D shockwave rings & floating badges on hit/acquire!
   carBox: { x0: 0, y0: 0, x1: 0, y1: 0 }, // the player car on screen (drawPlayerCar), for labels (0114)
   plateTop: 2, // top of the floating plates while a crash line is up, a fraction of the canvas (2 = none; 0354)
+  shortView: false, // viewport <= 430 px tall (landscape phone): any plate, not just a crash line, holds the banner (0363)
+  plateSoft: false, // the plates up are chain / coin plates only, no crash line (0363)
   annBottom: 0, // the announcer banner's bottom edge + 4 px, a fraction of the canvas (measured on show; 0354)
   carW: 0, // the player car's drawn width in px (drawPlayerCar), for the tyre smoke's scale (0230)
   debrisShards: [],     // 3D spinning shards when smashing obstacles/crates/rivals!

@@ -52,4 +52,21 @@ describe('plateReach', () => {
     const f = (out[1] - LABEL.rise * 0.5) / rh;
     expect(plateReach(list, out, n, rh, false)).toBeCloseTo(Math.min(f, (f - crop) * F), 6);
   });
+
+  // 0363: on a short landscape phone a chain or coin plate reaches the banner's slot too.
+  it('with `any`, reports chain and pickup plates as well (and still 2 with none drawn)', () => {
+    const rw = 844, rh = 390;
+    const list = [
+      { label: '⚡ NEAR MISS x3', chain: true, life: 0.7, maxLife: 0.7 },
+      { label: '🪙 +50', life: 0.7, maxLife: 0.7 },
+    ];
+    const { out, n } = lay(list, rw, rh);
+    expect(n).toBe(2);
+    expect(plateReach(list, out, n, rh, false)).toBe(2);
+    let top = Infinity;
+    for (let k = 0; k < n; k++) top = Math.min(top, out[k * LABEL.stride + 1]);
+    const f = (top - LABEL.rise) / rh;
+    expect(plateReach(list, out, n, rh, false, true)).toBeCloseTo(Math.min(f, (f - crop) * F), 6);
+    expect(plateReach([], labelSlots(), 0, rh, false, true)).toBe(2);
+  });
 });

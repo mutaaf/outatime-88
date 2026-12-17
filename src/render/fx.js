@@ -97,8 +97,9 @@ export function drawCarFx(ctx, rw, rh, over3d) {
     ctx.stroke();
     ctx.restore();
   }
-  // How high the plates reach while a crash line is up: the announcer holds below it (0354, main.js).
-  GameState.plateTop = !pickupArt ? 2 : pickupArt.drawLabels(ctx, rw, rh, GameState.hitShockwaves, over3d || GameState.loopRide || GameState.cameraMode === 2 ? null : GameState.carBox, GameState.reducedMotion);
+  // How high the plates reach while a crash line is up (any plate on a short landscape phone, 0363):
+  // the announcer holds below it (0354, main.js).
+  GameState.plateTop = !pickupArt ? 2 : pickupArt.drawLabels(ctx, rw, rh, GameState.hitShockwaves, over3d || GameState.loopRide || GameState.cameraMode === 2 ? null : GameState.carBox, GameState.reducedMotion, GameState.shortView);
 
   // 5.4 Render 3D Spinning Debris Shards Bouncing off the Orange Toy-Track!
   for (let i = 0; i < GameState.debrisShards.length; i++) {

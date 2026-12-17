@@ -60,6 +60,7 @@ export class RigidBody3D {
     this.oncoming = Boolean(opts.oncoming);
     this.nosActive = false;
     this.nearMissed = false;
+    this.cleared = false; // a jump/slide was credited on it (0362)
     this.takenDown = false;
     this.collected = false;
     this.respawnTimer = 0;
