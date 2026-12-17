@@ -39,12 +39,15 @@ test('the Time Storm closes in, glows, catches you; one paid continue, then the 
   expect(problems).toEqual([]);
 });
 
-test('on a phone a Storm death names its cause once, with the tip and the count (0356)', async ({ page }) => {
+test('on a phone a declined Storm continue names its cause once, with the tip and the count (0356)', async ({ page }) => {
   const problems = watchPage(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await endless(page, { onboarded: true, fluxCoins: 0, endless: { bestDistance: 0, bestTier: 0, runs: 3, hz: { seen: {}, deaths: { STORM: 1 } } } });
+  await endless(page, { onboarded: true, fluxCoins: 400, endless: { bestDistance: 0, bestTier: 0, runs: 3, hz: { seen: {}, deaths: { STORM: 1 } } } });
   await page.waitForFunction(() => window.__OT.GameState.hz);
   await G(page, () => { window.__OT.GameState.invulnTimer = 60; window.__OT.GameState.speed = 0; window.__OT.runner().storm.gap = 0.01; });
+  // The offer still names the cause; declining it goes to the results with the mode badge.
+  await expect(page.locator('#continueReason')).toContainText('TIME STORM');
+  await page.locator('#btnContinueNo').click();
   await expect(page.locator('#gameOverModal')).toBeVisible();
   await expect(page.locator('#endModalBadge')).toHaveText('ENDLESS RUN OVER');
   await expect(page.locator('#hzCause')).toContainText('TIP:');

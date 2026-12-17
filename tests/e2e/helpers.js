@@ -267,6 +267,8 @@ export async function expectDeathCard(page, cause) {
   await expect(page.locator('#hzCause')).toHaveText(cause);
   await expect(page.locator('#hzCause')).toHaveText(/TIP:/);
   await expect(page.locator('#endModalBadge')).toHaveText('ENDLESS RUN OVER');
-  const dialog = await page.locator('#gameOverModal').innerText();
-  expect(dialog.match(new RegExp(cause.source, 'g'))).toHaveLength(1);
+  // Count over the two places that name the run's end (goal labels elsewhere in the dialog may
+  // legitimately mention a hazard, e.g. "JUMP 3 BROKEN BRIDGES").
+  const said = `${await page.locator('#endModalBadge').innerText()}\n${await page.locator('#hzCause').innerText()}`;
+  expect(said.match(new RegExp(cause.source, 'g'))).toHaveLength(1);
 }
