@@ -26,4 +26,18 @@ describe('overlaySlots', () => {
     expect(s.fork).toBeLessThanOrEqual(200);
     expect(s.fork).toBeGreaterThanOrEqual(s.telemetry);
   });
+  it('lifts the fork cards to the message lane under the HUD on short landscape views (0364)', () => {
+    // 844x390: HUD bottom 92, controls from 250. The car's roof starts ~185-210 px down, so the
+    // cards (~28 px tall) must sit right under the HUD, not in the old 202 px band over the car.
+    for (const h of [320, 360, 375, 390, 414, 430]) {
+      const s = overlaySlots(92, 250, h);
+      expect(s.fork, `${h} px tall`).toBe(s.message);
+      expect(s.fork).toBeGreaterThan(92);
+    }
+  });
+  it('keeps the fork slot where it was on taller views (0364)', () => {
+    for (const [hud, ctl, h] of [[122, 844, 844], [124, 720, 720], [92, 480, 480], [60, 200, 431]]) {
+      expect(overlaySlots(hud, ctl, h), `${h} px tall`).toEqual(overlaySlots(hud, ctl));
+    }
+  });
 });

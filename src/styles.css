@@ -116,6 +116,9 @@ body.race-on, body.race-on *, #gameCanvas { touch-action: none; }
 .slot-message { top: var(--slot-message, 72px); }
 .slot-telemetry { top: var(--slot-telemetry, 136px); }
 .slot-fork { top: var(--slot-fork, 176px); }
+/* 0364: on short views the fork cards share the message lane: the coach card is gone (no fade) while they
+   are up, and they step aside for the resume beat's 3, 2, 1 (race-step.js showForkCue / resumeHold). */
+#interactiveCoachBanner.fork-hold, #forkChoiceBanner.beat-hold { visibility: hidden !important; transition: none !important; }
 
 /* Driver badge: bottom centre on the full HUD with keyboard/mouse; touch screens use that room
    for controls (ticket 0061). Steer prompt: bottom-left until the touch controller moves it. */
