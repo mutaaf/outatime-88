@@ -1,12 +1,12 @@
 ---
 id: 0363
 title: On a landscape phone a crash line and a chain plate never stack in the middle of the road
-status: ready        # proposed | ready | in-progress | shipped | dropped
+status: shipped      # proposed | ready | in-progress | shipped | dropped
 priority: P2
 size: S
 lens: player-feel
 created: 2026-12-17
-pr:
+pr: 420
 ---
 
 ## Why

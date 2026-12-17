@@ -217,7 +217,7 @@ export function layoutLabels(list, box, rw, rh, measure, out, still, avoid, nAvo
  * is drawn. main.js holds the announcer while this is above the banner's bottom edge, so a crash
  * line and the pill stacked with it never share pixels with it.
  */
-export function plateReach(list, out, n, rh, still) {
+export function plateReach(list, out, n, rh, still, any = false) {
   let hit = false, top = Infinity;
   for (let k = 0; k < n; k++) {
     const o = k * LABEL.stride, e = list[out[o + 5]];
@@ -225,7 +225,7 @@ export function plateReach(list, out, n, rh, still) {
     const y = out[o + 1] - (still ? 0 : LABEL.rise * Math.max(0, Math.min(1, e.life / e.maxLife)));
     if (y < top) top = y;
   }
-  if (!hit) return 2;
+  if (!hit && !(any && n)) return 2;
   const F = LABEL.fovMax, f = top / rh;
   return Math.min(f, (f - (1 - 1 / F) * 0.46) * F);
 }
