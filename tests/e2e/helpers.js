@@ -258,12 +258,17 @@ export function flashRises(samples, min = FLASH_MIN) {
 
 /**
  * An Endless run ended by a hazard: the results dialog is up and the red death card (#hzCause) names
- * `cause` (a RegExp) with a tip; the badge names it as well. Shared so a change to what the results
- * card says edits this rule, not every hazard spec (hazards.spec.js).
+ * `cause` (a RegExp) with a tip. The cause is said once (0356): the badge says the mode, and the
+ * cause appears exactly once in the whole dialog. Shared so a change to what the results card says
+ * edits this rule, not every hazard spec (hazards.spec.js).
  */
 export async function expectDeathCard(page, cause) {
   await expect(page.locator('#gameOverModal')).toBeVisible();
   await expect(page.locator('#hzCause')).toHaveText(cause);
   await expect(page.locator('#hzCause')).toHaveText(/TIP:/);
-  await expect(page.locator('#endModalBadge')).toHaveText(cause);
+  await expect(page.locator('#endModalBadge')).toHaveText('ENDLESS RUN OVER');
+  // Count over the two places that name the run's end (goal labels elsewhere in the dialog may
+  // legitimately mention a hazard, e.g. "JUMP 3 BROKEN BRIDGES").
+  const said = `${await page.locator('#endModalBadge').innerText()}\n${await page.locator('#hzCause').innerText()}`;
+  expect(said.match(new RegExp(cause.source, 'g'))).toHaveLength(1);
 }

@@ -48,6 +48,13 @@ export const CAUSES = {
 };
 export const causeOf = (id) => HZ[id] || CAUSES[id] || CAUSES.WRECK;
 
+/** The results badge once the death card names the cause (0356): a badge that only repeats the
+ *  card (icon and a trailing "!" aside) says the mode instead, so the cause is said once. */
+export function endBadge(reason, id) {
+  const bare = String(reason || '').replace(/^[^A-Z0-9]+|[\s!]+$/g, '');
+  return reason && bare === causeOf(id).cause ? 'ENDLESS RUN OVER' : reason;
+}
+
 export const RULES = {
   gentle: 4500,        // run distance (mph·s, ≈50 s at 88 mph) before any run-ending hazard
   ahead: 26000,        // Z ahead of the car where a hazard is laid down (just inside draw range)

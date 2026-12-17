@@ -307,15 +307,15 @@ function stepRunner(rawDt) {
 
 /** HP 0 or caught in an endless run: offer the one continue if it's affordable, else end. */
 export function endOrContinue(reason) {
-  if (RS.hz) RS.hz.noteEnd(reason);
-  if (GameState.mode !== 'INFINITE' || GameState.daily || !canContinue(GameState.continued, SaveStore.data.fluxCoins, GameState.tier)) { RF.endRaceRun(reason); return; }
+  const badge = RS.hz ? RS.hz.noteEnd(reason) : reason; // the death card names the cause (0356)
+  if (GameState.mode !== 'INFINITE' || GameState.daily || !canContinue(GameState.continued, SaveStore.data.fluxCoins, GameState.tier)) { RF.endRaceRun(badge); return; }
   GameState.status = 'CONTINUE';
   const cost = continueCost(GameState.tier);
   loadRunnerUi().then((ui) => ui.offerContinue({
     cost, coins: SaveStore.data.fluxCoins, secs: CONTINUE.offerSecs, reason,
     onYes: () => continueRun(cost),
-    onNo: () => RF.endRaceRun(reason),
-  })).catch(() => RF.endRaceRun(reason));
+    onNo: () => RF.endRaceRun(badge),
+  })).catch(() => RF.endRaceRun(badge));
 }
 
 function continueRun(cost) {
