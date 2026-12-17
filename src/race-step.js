@@ -1851,7 +1851,7 @@ export const LiveTrafficMethods = {
 
           if (jumpedOver) {
             if (!ob.nearMissed) {
-              ob.nearMissed = true;
+              ob.nearMissed = ob.cleared = true;
               GameState.lessonsCleared.jump++; const streakPts = addEndlessRunStreak(2, null, 0); GameState.speed = Math.min(135, GameState.speed + 8);
               const pts = 600 * GameState.combo;
               GameState.score += pts;
@@ -1860,7 +1860,7 @@ export const LiveTrafficMethods = {
             }
           } else if (slidUnder) {
             if (!ob.nearMissed) {
-              ob.nearMissed = true;
+              ob.nearMissed = ob.cleared = true;
               GameState.lessonsCleared.slide++; const streakPts = addEndlessRunStreak(2, null, 0); GameState.speed = Math.min(135, GameState.speed + 8);
               const pts = 650 * GameState.combo;
               GameState.score += pts;
@@ -1868,7 +1868,7 @@ export const LiveTrafficMethods = {
               SoundEngine.playStunt();
               chainPlate('PLUTONIUM', 0, '🔽 SLIDE UNDER!', pts + streakPts);
             }
-          } else {
+          } else if (!ob.cleared) { // a credited jump/slide is final (0362)
             // HARD PHYSICAL RIGID-BODY COLLISION: Never let the player pass through the obstacle!
             ob.hitCount++;
             const isBoostSmash = (GameState.agroTimer > 0 || GameState.warpActiveTimer > 0);
@@ -1914,7 +1914,7 @@ export const LiveTrafficMethods = {
             );
           }
         }
-      }
+      } else ob.cleared = false; // past it: solid again (0362)
     }
 
     proxMe.x = GameState.playerX; proxMe.z = playerZ; proxMe.vz = playerWorldVZ;
