@@ -1,7 +1,7 @@
 // Zero overlaps (ticket 0021): on every screen shape we ship to, the HUD panels, the floating
 // message lane and the touch controls never cover each other and never hang off-screen.
 import { test, expect } from '@playwright/test';
-import { APP, watchPage, HUD_PANELS } from './helpers.js';
+import { APP, watchPage, HUD_PANELS, takeTurns } from './helpers.js';
 
 const VIEWPORTS = [
   { width: 390, height: 844 },
@@ -82,12 +82,11 @@ for (const vp of VIEWPORTS) {
       expect(all[sel], `${sel} visible`).toBeTruthy();
       expect(Math.min(all[sel].width, all[sel].height), `${sel} touch target`).toBeGreaterThanOrEqual(44);
     }
-    // Announcer and coach share one lane by design (never shown together), so they're not paired.
-    const sameLane = (a, b) => new Set([a, b]).size === 2 && [a, b].every((s) => s === '#announcerMain' || s === '#coachCard');
+    // Lane-mates (announcer and coach) are never shown together, so they're not paired (helpers.js takeTurns).
     const keys = Object.keys(all);
     for (let i = 0; i < keys.length; i++) {
       for (let j = i + 1; j < keys.length; j++) {
-        if (sameLane(keys[i], keys[j])) continue;
+        if (takeTurns(keys[i], keys[j], vp.height)) continue;
         const ci = CONTROLS.includes(keys[i]); const cj = CONTROLS.includes(keys[j]);
         // Touch controls are discs: compared as circles (each other) or circle-vs-box (HUD).
         const hit = ci && cj ? discs(all[keys[i]], all[keys[j]]) : ci ? discBox(all[keys[i]], all[keys[j]]) : cj ? discBox(all[keys[j]], all[keys[i]]) : overlap(all[keys[i]], all[keys[j]]);

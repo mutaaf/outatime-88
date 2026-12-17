@@ -2,7 +2,7 @@
 // never on each other, the HUD panels or the floating message lane, in both orientations.
 // Screenshots of each preset at phone and tablet sizes are attached to the report.
 import { test, expect } from '@playwright/test';
-import { APP, watchPage } from './helpers.js';
+import { APP, watchPage, takeTurns } from './helpers.js';
 
 const VIEWPORTS = [
   [390, 844], [360, 640], [430, 932], [844, 390], [667, 375],
@@ -11,7 +11,6 @@ const VIEWPORTS = [
 const SHOTS = new Set(['390x844', '844x390', '820x1180', '1180x820']);
 const PRESETS = ['default', 'roblox', 'fortnite', 'lefty', 'claw', 'tablet'];
 const HUD = ['#leftHudPanel', '#centerHudPanel', '#rightHudPanel', '#announcerMain', '#coachCard', '#driftCounterBox', '#forkLeftCard', '#forkRightCard'];
-const SAME_LANE = new Set(['#announcerMain', '#coachCard']);
 
 const overlap = (a, b) => a.x < b.x + b.width - 1 && b.x < a.x + a.width - 1 && a.y < b.y + b.height - 1 && b.y < a.y + a.height - 1;
 // Controls are discs: compare as circles with each other, as circle-vs-box against the HUD.
@@ -67,7 +66,7 @@ for (const [width, height] of VIEWPORTS) {
         const pids = Object.keys(r.panels);
         for (let i = 0; i < pids.length; i++) {
           for (let j = i + 1; j < pids.length; j++) {
-            if (SAME_LANE.has(pids[i]) && SAME_LANE.has(pids[j])) continue;
+            if (takeTurns(pids[i], pids[j], height)) continue;
             expect(overlap(r.panels[pids[i]], r.panels[pids[j]]), `${where}: ${pids[i]} overlaps ${pids[j]}`).toBeFalsy();
           }
         }
