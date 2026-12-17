@@ -4,7 +4,7 @@
 // The fork cards outrank every announcement (0347): while `blocked()` is true the channel is held,
 // the message on it hidden at once with its time left paused, and it comes back when the cards go
 // (a priority-3 one, like the time warp, however long it waited; anything else only if still fresh).
-// A crash line where the banner would draw holds it too (0354): `blocked()` answers 2 for that one,
+// A crash line where the banner would draw holds it too (0354; any plate on a landscape phone, 0363): `blocked()` answers 2 for that one,
 // and its hold stops the staleness clock, so a call it held back (a 0.7 s plate) is still fresh after;
 // at most FREEZE_MS of it is credited, so a run of crashes never brings back a call long out of date.
 // `blocked()` may answer a boolean (true = the fork kind, 1) or 0 / 1 / 2.

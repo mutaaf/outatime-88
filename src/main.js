@@ -385,6 +385,7 @@ export function initTrack() {
 /** Where the banner ends (its 1.06 pop included, + 4 px) as a fraction of the canvas, for the crash-line
  *  hold (0354): measured on show and on resize, kept when the banner isn't laid out (hidden on the title). */
 function measureBanner(mainEl) {
+  GameState.shortView = window.innerHeight <= 430; // there a chain or coin plate reaches the slot too (0363)
   const cv = document.getElementById('gameCanvas')?.getBoundingClientRect();
   if (mainEl && mainEl.offsetHeight && cv && cv.height) GameState.annBottom = (mainEl.parentElement.getBoundingClientRect().top + mainEl.offsetTop + mainEl.offsetHeight * 1.03 + 4 - cv.top) / cv.height;
 }
@@ -394,6 +395,7 @@ export const announcer = createAnnouncer({
   // Paused on the fork it stays held (its time left frozen), so it never plays out under the sheet.
   // A crash line up where the banner would draw holds it too (0354): on a short landscape phone the
   // plates stacked over the car reach the banner's slot; elsewhere they stay clear and nothing changes.
+  // There (<= 430 px tall) a chain or coin plate holds it as well (0363).
   blocked: () => (GameState.status !== 'PLAYING' && GameState.status !== 'PAUSED') || GameState.resumeBeat > 0 ? 0
     : GameState.forkCue && GameState.forkCue !== 'OFF' ? 1 : GameState.status === 'PLAYING' && GameState.plateTop < GameState.annBottom ? 2 : 0,
   show(msg) {
