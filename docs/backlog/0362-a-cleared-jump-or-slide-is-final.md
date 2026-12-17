@@ -1,12 +1,12 @@
 ---
 id: 0362
 title: A jump or slide the game has already paid for can't also crash you on the same obstacle
-status: ready        # proposed | ready | in-progress | shipped | dropped
+status: shipped       # proposed | ready | in-progress | shipped | dropped
 priority: P1
 size: S
 lens: player-feel
 created: 2026-12-17
-pr:
+pr: 419
 ---
 
 ## Why
