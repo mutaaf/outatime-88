@@ -1,12 +1,12 @@
 ---
 id: 0364
 title: SKY-LOOP / TUNNEL fork cards sit on top of your own car on landscape phones
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: player-feel
 created: 2026-12-17
-pr:
+pr: 422
 ---
 
 ## Why
@@ -32,13 +32,13 @@ slot. Touches `src/layout.js` (the fork slot) and, if needed, the CSS that reads
 unchanged.
 
 ## Acceptance criteria
-- [ ] At 844x390, 667x375 and 740x360 with a fork cue up, neither card's rect intersects
+- [x] At 844x390, 667x375 and 740x360 with a fork cue up, neither card's rect intersects
       `GameState.carBox` in any sample across the whole cue.
-- [ ] Neither card intersects the HUD strip or the speed meter, and both stay inside the
+- [x] Neither card intersects the HUD strip or the speed meter, and both stay inside the
       view with 44 px touch targets elsewhere untouched.
-- [ ] 390x844 and 1280x720 slot positions are byte-for-byte unchanged (rects equal to
+- [x] 390x844 and 1280x720 slot positions are byte-for-byte unchanged (rects equal to
       main's within 1 px).
-- [ ] The fork cards still lean (`fork-lean`) with the steer and the board fade still
+- [x] The fork cards still lean (`fork-lean`) with the steer and the board fade still
       uses their rects (existing 0242 spec green).
 
 ## Test plan

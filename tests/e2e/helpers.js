@@ -7,8 +7,15 @@ export const HUD_PANELS = ['#hudPosCard', '#hudTrack', '#hudTimes', '#hudSpeedCa
 // Overlay texts that share one lane by design and are never shown together, so the overlap sweeps
 // (layout.spec.js, touch-layouts.spec.js) don't pair them. `viewH` is the viewport height in CSS px.
 export const SAME_LANE = new Set(['#announcerMain', '#coachCard']);
+// On views <= 430 px tall (src/layout.js SHORT_VIEW_MAX_HEIGHT) the fork cards take that lane too (0364):
+// the announcer yields to them (main.js blocked), the coach is hidden while they are up (.fork-hold) and
+// they step aside for the resume beat (.beat-hold), all checked in fork-cards-landscape.spec.js. They are
+// still checked against each other, the drift counter, the HUD panels and every control.
+const FORK_CARDS = new Set(['#forkLeftCard', '#forkRightCard']);
 export function takeTurns(a, b, viewH) {
-  return a !== b && SAME_LANE.has(a) && SAME_LANE.has(b);
+  if (a === b) return false;
+  if (SAME_LANE.has(a) && SAME_LANE.has(b)) return true;
+  return viewH <= 430 && ((SAME_LANE.has(a) && FORK_CARDS.has(b)) || (FORK_CARDS.has(a) && SAME_LANE.has(b)));
 }
 
 /** Default leaderboard API stub: vite preview has no Worker, and a 404 would log an error.

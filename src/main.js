@@ -39,7 +39,7 @@ setTimeout(() => { import('./hazard-art.js').then((m) => { hzArt = m; }, () => {
 export let carArt = null; // src/car-sprite.js, lazy: each roster car's own model as cached race sprites
 setTimeout(() => { import('./car-sprite.js').then((m) => { carArt = m; }, () => {}); }, 0);
 import { createLine, createHazardPlanner, TRAFFIC_LATERAL } from './cleanline.js';
-import { watchLayout } from './layout.js';
+import { watchLayout, SHORT_VIEW_MAX_HEIGHT } from './layout.js';
 import { createRaceClock } from './race.js';
 import { createHud } from './hud.js';
 // Sharing (ticket 0053) is its own chunk: fetched for the results screen or a challenge link.
@@ -385,13 +385,13 @@ export function initTrack() {
 /** Where the banner ends (its 1.06 pop included, + 4 px) as a fraction of the canvas, for the crash-line
  *  hold (0354): measured on show and on resize, kept when the banner isn't laid out (hidden on the title). */
 function measureBanner(mainEl) {
-  GameState.shortView = window.innerHeight <= 430; // there a chain or coin plate reaches the slot too (0363)
+  GameState.shortView = window.innerHeight <= SHORT_VIEW_MAX_HEIGHT; // there a chain or coin plate reaches the slot too (0363)
   const cv = document.getElementById('gameCanvas')?.getBoundingClientRect();
   if (mainEl && mainEl.offsetHeight && cv && cv.height) GameState.annBottom = (mainEl.parentElement.getBoundingClientRect().top + mainEl.offsetTop + mainEl.offsetHeight * 1.03 + 4 - cv.top) / cv.height;
 }
 export const announcer = createAnnouncer({
   now: () => performance.now(),
-  // The fork cards win the screen (0347); the resume beat's 3, 2, 1 (0231) still shows over them.
+  // The fork cards win the screen (0347); the resume beat's 3, 2, 1 (0231) still shows (the cards step aside, 0364).
   // Paused on the fork it stays held (its time left frozen), so it never plays out under the sheet.
   // A crash line up where the banner would draw holds it too (0354): on a short landscape phone the
   // plates stacked over the car reach the banner's slot; elsewhere they stay clear and nothing changes.

@@ -16,12 +16,18 @@ export function hudMode(width, height) {
  * Vertical slots for the floating overlays, given the HUD's bottom edge and the controls'
  * top edge (both in CSS px). Messages stack below the HUD; the fork banner sits under them
  * but never below the controls.
+ * On a short landscape view (viewH <= SHORT_VIEW_MAX_HEIGHT, the plates' GameState.shortView
+ * rule) that band lands on the car's roof, so the fork cards take the message lane right
+ * under the HUD instead (0364): the announcer yields to them (0347) and the landscape coach
+ * docks in the HUD row (0225), so the lane is theirs while they are up.
  */
-export function overlaySlots(hudBottom, controlsTop) {
+export const SHORT_VIEW_MAX_HEIGHT = 430;
+
+export function overlaySlots(hudBottom, controlsTop, viewH = Infinity) {
   const gap = 6;
   const message = Math.round(hudBottom + gap);
   const telemetry = message + 64; // room for a two-line coach card
-  const fork = Math.min(telemetry + 40, Math.max(telemetry, controlsTop - 48));
+  const fork = viewH <= SHORT_VIEW_MAX_HEIGHT ? message : Math.min(telemetry + 40, Math.max(telemetry, controlsTop - 48));
   return { message, telemetry, fork };
 }
 
@@ -38,7 +44,7 @@ export function applyLayout(doc = document, win = window) {
       if (r.height > 0) controlsTop = Math.min(controlsTop, r.top);
     }
   }
-  const s = overlaySlots(hudBottom, controlsTop);
+  const s = overlaySlots(hudBottom, controlsTop, win.innerHeight);
   root.style.setProperty('--slot-message', `${s.message}px`);
   root.style.setProperty('--slot-telemetry', `${s.telemetry}px`);
   root.style.setProperty('--slot-fork', `${s.fork}px`);
