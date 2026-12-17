@@ -1,8 +1,24 @@
 // Shared e2e helpers: console-error capture, external-request guard, canvas sampling.
+import { expect } from '@playwright/test';
+
 export const APP = '/outatime/';
 
 /** Every race-HUD block that other UI must never cover (mirrors [data-hud-rect] in index.html). */
 export const HUD_PANELS = ['#hudPosCard', '#hudTrack', '#hudTimes', '#hudSpeedCard', '#btnHudSettings'];
+
+// Overlay texts that share one lane by design and are never shown together, so the overlap sweeps
+// (layout.spec.js, touch-layouts.spec.js) don't pair them. `viewH` is the viewport height in CSS px.
+export const SAME_LANE = new Set(['#announcerMain', '#coachCard']);
+// On views <= 430 px tall (src/layout.js SHORT_VIEW_MAX_HEIGHT) the fork cards take that lane too (0364):
+// the announcer yields to them (main.js blocked), the coach is hidden while they are up (.fork-hold) and
+// they step aside for the resume beat (.beat-hold), all checked in fork-cards-landscape.spec.js. They are
+// still checked against each other, the drift counter, the HUD panels and every control.
+const FORK_CARDS = new Set(['#forkLeftCard', '#forkRightCard']);
+export function takeTurns(a, b, viewH) {
+  if (a === b) return false;
+  if (SAME_LANE.has(a) && SAME_LANE.has(b)) return true;
+  return viewH <= 430 && ((SAME_LANE.has(a) && FORK_CARDS.has(b)) || (FORK_CARDS.has(a) && SAME_LANE.has(b)));
+}
 
 /** Default leaderboard API stub: vite preview has no Worker, and a 404 would log an error.
  *  Tests that care about the API register their own page.route afterwards (it wins). */
@@ -238,4 +254,19 @@ export function flashRises(samples, min = FLASH_MIN) {
     perSecond = Math.max(perSecond, i - j + 1);
   }
   return { flashes: flashes.length, perSecond, peak };
+}
+
+/**
+ * An Endless run ended by a hazard: the results dialog is up and the red death card (#hzCause) names
+ * `cause` (a RegExp) with a tip. The cause is said once (0356): the badge says the mode, and the
+ * cause appears exactly once in the whole dialog. Shared so a change to what the results card says
+ * edits this rule, not every hazard spec (hazards.spec.js).
+ */
+export async function expectDeathCard(page, cause) {
+  await expect(page.locator('#gameOverModal')).toBeVisible();
+  await expect(page.locator('#hzCause')).toHaveText(cause);
+  await expect(page.locator('#hzCause')).toHaveText(/TIP:/);
+  await expect(page.locator('#endModalBadge')).toHaveText('ENDLESS RUN OVER');
+  const dialog = await page.locator('#gameOverModal').innerText();
+  expect(dialog.match(new RegExp(cause.source, 'g'))).toHaveLength(1);
 }

@@ -1462,6 +1462,8 @@ export function showForkCue(state) {
   const banner = document.getElementById('forkChoiceBanner');
   if (!banner) return;
   banner.classList.toggle('hidden', state === 'OFF');
+  // The coach card shares the cards' lane on short views (0364): gone at once, never fading under them.
+  document.getElementById('interactiveCoachBanner')?.classList.toggle('fork-hold', state !== 'OFF');
   GameState.forkCue = state; // the 2D boards behind the cards fade (0242, src/billboard-art.js)
   if (state === 'OFF') return;
   document.getElementById('forkLeftCard')?.classList.toggle('fork-lean', state === 'LEFT');
@@ -1484,6 +1486,8 @@ export function resumeHold(frameSeconds, resumed, playing) {
   const was = GameState.resumeBeat;
   if (b.n === was) return b.active;
   GameState.resumeBeat = b.n;
+  // The 3, 2, 1 owns the lane the fork cards take on short views (0364): they step aside while it counts.
+  document.getElementById('forkChoiceBanner')?.classList.toggle('beat-hold', b.n > 0);
   if (b.n) {
     // Each number outranks the last (priority 4, 5, 6: above every callout), so it replaces it in place.
     triggerAnnouncement(String(b.n), 'GET READY', 1000, 7 - b.n);

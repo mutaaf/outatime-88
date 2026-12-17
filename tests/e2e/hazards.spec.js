@@ -2,7 +2,7 @@
 // card; reacting the way the call-out asks survives it. Uses the ?debug hooks to lay a hazard
 // right ahead of the car (window.__OT.hazard).
 import { test, expect } from '@playwright/test';
-import { APP, watchPage } from './helpers.js';
+import { APP, watchPage, expectDeathCard } from './helpers.js';
 
 const ALL_SEEN = { BRIDGE: 1, WRONGWAY: 1, BEAM: 1, COLLAPSE: 1, TRAIN: 1, EDGE: 1, LIGHTNING: 1 };
 const G = (page, fn, arg) => page.evaluate(fn, arg);
@@ -23,8 +23,7 @@ async function ignore(page, kind, ahead = 1.6, lane = -1, keep = true) {
   if (keep) await G(page, () => { const g = window.__OT.GameState, l = window.__OT.lateral(); (function hold() { if (g.status !== 'PLAYING') return; l.x = 0; g.playerX = 0; requestAnimationFrame(hold); })(); });
   await G(page, ([k, a, l]) => window.__OT.hazard(k, a, l), [kind, ahead, lane]);
   await page.waitForFunction(() => window.__OT.GameState.status === 'GAMEOVER', null, { timeout: 12000 });
-  await expect(page.locator('#gameOverModal')).toBeVisible();
-  return G(page, () => ({ cause: window.__OT.GameState.deathCause, card: (document.getElementById('hzCause') || {}).textContent || '', badge: document.getElementById('endModalBadge').textContent, dialog: document.getElementById('gameOverModal').innerText }));
+  return G(page, () => ({ cause: window.__OT.GameState.deathCause, card: (document.getElementById('hzCause') || {}).textContent || '', badge: document.getElementById('endModalBadge').textContent }));
 }
 
 const cases = [
@@ -41,11 +40,7 @@ for (const [kind, text, ahead, lane] of cases) {
     await endless(page);
     const end = await ignore(page, kind, ahead, lane);
     expect(end.cause).toBe(kind);
-    expect(end.card).toMatch(text);
-    expect(end.card).toMatch(/TIP:/);
-    // The cause is said once (0356): the card names it, the badge says the mode.
-    expect(end.badge).toBe('ENDLESS RUN OVER');
-    expect(end.dialog.match(new RegExp(text.source, 'g'))).toHaveLength(1);
+    await expectDeathCard(page, text);
     expect(problems).toEqual([]);
   });
 }
