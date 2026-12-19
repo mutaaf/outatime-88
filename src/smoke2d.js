@@ -4,9 +4,12 @@
 // from tyreSmokeLevel() (src/smoke.js), the 2D frame draws them over the car's tail. One fixed
 // pool and one cached soft sprite per underglow tint; nothing is allocated per frame.
 import { tyreSmokeLevel, smokeRate, createSmokePool } from './smoke.js';
+import { createSkids } from './skids.js';
 
 export function createTyreSmoke2D(capacity = 96) {
   const pool = createSmokePool(capacity);
+  const skids = createSkids(); // skid marks on the road (0369), stepped and drawn with the smoke
+  pool.skids = skids; // ?debug: window.__OT.smoke().skids
   let emit = 0;
   let sprite = null, spriteTint = '';
 
@@ -37,6 +40,7 @@ export function createTyreSmoke2D(capacity = 96) {
      */
     step(dt, s, particles = 1, spawn = true) {
       pool.update(dt, 1.4, -40);
+      skids.step(dt, s, spawn && particles > 0.45); // none in 3D or at LOW
       const lv = tyreSmokeLevel(s);
       s.smokeLevel = lv;
       if (!spawn) { emit = 0; return; }
@@ -66,6 +70,8 @@ export function createTyreSmoke2D(capacity = 96) {
       }
       ctx.restore();
     },
-    clear() { pool.clear(); emit = 0; },
+    /** Skid marks on the road just drawn (src/render/road.js `road.segs`), under everything on it. */
+    marks(ctx, segs, segLen) { skids.draw(ctx, segs, segLen); },
+    clear() { pool.clear(); skids.clear(); emit = 0; },
   };
 }

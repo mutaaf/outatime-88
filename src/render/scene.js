@@ -69,6 +69,7 @@ export function renderScene() {
     ctx.restore();
     return;
   }
+  if (smoke2d) smoke2d.marks(ctx, road.segs, ROAD_CFG.segLength); // skid marks (0369), under all on the road
   drawRoadside(ctx, rw, rh, eraCfg);
   drawOverRoad(ctx, rw, rh);
 
