@@ -10,7 +10,8 @@ import { tyreSmokeLevel } from './smoke.js';
 export const SKID_CAP = 96;
 export const SKID_GAP = 120;   // track units between entries (~one per 1/40 s at 80 mph)
 export const SKID_LIFE = 6;    // seconds of sim time until a mark has faded out
-export const SKID_MIN = 0.5;   // tyre smoke level that marks the road: drifts, real wheelspin, wall grinding
+export const SKID_MIN = 0.5;   // tyre smoke level that starts a mark: drifts, real wheelspin, wall grinding
+export const SKID_OFF = 0.35;  // ...and the level it must drop under to end it (hysteresis: no dashes at the edge)
 export const SKID_WHEEL = 0.11; // rear wheels either side of the car's centre, in road half-widths (as the smoke)
 const MAX_ALPHA = 0.5;
 
@@ -26,13 +27,14 @@ export function createSkids(cap = SKID_CAP) {
   sk.step = (dt, s, on = true) => {
     sk.clock += dt;
     const lv = on ? tyreSmokeLevel(s) : 0;
-    if (lv < SKID_MIN) { sk.lastZ = -Infinity; return; }
+    let run = sk.lastZ > -Infinity;
+    if (lv < (run ? SKID_OFF : SKID_MIN)) { sk.lastZ = -Infinity; return; }
     const z = s.visualPlayerZ || s.trackPos + 1250;
-    const run = sk.lastZ > -Infinity;
-    if (run && z - sk.lastZ < SKID_GAP && z >= sk.lastZ) return;
+    if (z < sk.lastZ) run = false; // shoved back by a hit: a new strip, never one drawn backwards
+    else if (run && z - sk.lastZ < SKID_GAP) return;
     const i = sk.head;
     sk.z[i] = z; sk.x[i] = s.playerX; sk.a[i] = lv > 1 ? 1 : lv; sk.t[i] = sk.clock;
-    sk.link[i] = run && z - sk.lastZ < SKID_GAP * 3 ? 1 : 0;
+    sk.link[i] = run ? 1 : 0;
     sk.lastZ = z;
     sk.head = (i + 1) % cap;
     if (sk.count < cap) sk.count++;

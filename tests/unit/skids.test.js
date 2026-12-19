@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createSkids, SKID_CAP, SKID_GAP, SKID_LIFE, SKID_WHEEL } from '../../src/skids.js';
+import { createSkids, SKID_CAP, SKID_GAP, SKID_LIFE, SKID_WHEEL, SKID_MIN, SKID_OFF } from '../../src/skids.js';
 
 const STEP = 1 / 120;
 const drifting = () => ({ status: 'PLAYING', speed: 80, playerY: 0, playerX: 0.2, wheelSpin: 0, tyreSlip: 0.8, isDrifting: true, braking: false, wallGrind: false, trackPos: 10000, visualPlayerZ: 11250 });
@@ -49,6 +49,35 @@ describe('skid marks (ticket 0369)', () => {
     Object.assign(d, { isDrifting: true, tyreSlip: 0.8 });
     drive(sk, d, 0.3);
     expect(sk.link[n1]).toBe(0); // a new strip, not a line across the gap
+  });
+
+  it('has hysteresis: a slide dipping just under the start level for a moment stays one strip', () => {
+    expect(SKID_OFF).toBeLessThan(SKID_MIN);
+    const sk = createSkids();
+    const d = { ...drifting(), isDrifting: false, tyreSlip: 0.25 + 0.55 / 1.4 }; // level 0.55
+    drive(sk, d, 0.2);
+    const n1 = sk.count;
+    d.tyreSlip = 0.25 + 0.45 / 1.4; // level 0.45: under SKID_MIN, over SKID_OFF
+    drive(sk, d, 0.2);
+    expect(sk.count).toBeGreaterThan(n1);
+    for (let i = 1; i < sk.count; i++) expect(sk.link[i]).toBe(1);
+    d.tyreSlip = 0;
+    drive(sk, d, 0.1);
+    d.tyreSlip = 0.25 + 0.45 / 1.4; // 0.45 does not start a new mark
+    const n2 = sk.count;
+    drive(sk, d, 0.2);
+    expect(sk.count).toBe(n2);
+  });
+
+  it('a hit that shoves the car back mid-drift starts a new strip instead of drawing backwards', () => {
+    const sk = createSkids();
+    const d = drifting();
+    drive(sk, d, 0.2);
+    const n = sk.count;
+    d.trackPos -= 135; d.visualPlayerZ -= 135;
+    sk.step(STEP, d);
+    expect(sk.count).toBe(n + 1);
+    expect(sk.link[n]).toBe(0);
   });
 
   it('writes nothing in the air, off (3D view / LOW tier) or when not racing', () => {
@@ -116,6 +145,16 @@ describe('skid mark drawing', () => {
       expect(y).toBeGreaterThan(500);
       expect(Math.abs(x - 400)).toBeLessThan(300 * (SKID_WHEEL + 0.05)); // at the wheels, near the centre line
     }
+  });
+
+  it('as the road flows on, the same marks draw lower on the screen (z fixed, projected y moves)', () => {
+    const sk = createSkids();
+    drive(sk, { ...drifting(), playerX: 0, trackPos: 10000, visualPlayerZ: 11000 }, 0.2); // z ~11000..11600
+    const ys = (list) => { const c = fakeCtx(); sk.draw(c, list, 200); return c.pts.reduce((m, p) => m + p[1], 0) / c.pts.length; };
+    const before = ys(segs);
+    // One segment of driving: every segment now draws where the one in front of it did last frame.
+    const moved = segs.map((s, k) => (k === 0 ? s : { ...s, p1: { ...s.p1, screen: segs[k - 1].p1.screen }, p2: { ...s.p2, screen: segs[k - 1].p2.screen } }));
+    expect(ys(moved)).toBeGreaterThan(before);
   });
 
   it('skips marks on segments that are not visible this frame (behind the camera, a crest, a jump gap)', () => {

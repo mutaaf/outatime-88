@@ -36,7 +36,7 @@ for (const [w, h] of [[1280, 720], [390, 844]]) {
       const c = document.getElementById('gameCanvas'), ctx = c.getContext('2d');
       const grab = () => { window.dispatchEvent(new Event('resize')); return ctx.getImageData(0, 0, c.width, c.height).data; };
       const changed = (p, q, i) => Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]) > 24;
-      const a = grab(), a2 = grab(); // the rain and a few other details move per redraw: leave those pixels out
+      const a = grab(), a2 = grab(), a3 = grab(); // the rain and a few other details move per redraw: leave those pixels out
       const z0 = sk.z[0], pos0 = g.trackPos;
       const saved = sk.count;
       sk.count = 0; // hide the marks for one redraw
@@ -44,7 +44,7 @@ for (const [w, h] of [[1280, 720], [390, 844]]) {
       sk.count = saved;
       let diff = 0, dark = 0;
       for (let i = 0; i < a.length; i += 4) {
-        if (changed(a, a2, i) || !changed(a, b, i)) continue;
+        if (changed(a, a2, i) || changed(a, a3, i) || !changed(a, b, i)) continue;
         diff++;
         if (a[i] + a[i + 1] + a[i + 2] < b[i] + b[i + 1] + b[i + 2]) dark++;
       }
@@ -56,7 +56,7 @@ for (const [w, h] of [[1280, 720], [390, 844]]) {
     });
     expect(r.diff).toBeGreaterThan(r.px * 0.0005); // marks are on screen
     expect(r.diff).toBeLessThan(r.px * 0.05);      // thin strips, not a smear
-    expect(r.dark / r.diff).toBeGreaterThan(0.9);  // and they darken the road
+    expect(r.dark / r.diff).toBeGreaterThan(0.8);  // and they darken the road (a few rain streaks may slip the mask)
     expect(r.moved).toBeGreaterThan(0);
     expect(r.z1).toBe(r.z0);
     await page.evaluate(() => window.__OT.release());
@@ -66,19 +66,28 @@ for (const [w, h] of [[1280, 720], [390, 844]]) {
   });
 }
 
-test('driving straight at speed leaves no marks', async ({ page }) => {
+test('driving straight at speed leaves no marks (and a drift in the same run does)', async ({ page }) => {
   const problems = watchPage(page);
-  await page.goto(`${APP}?debug`);
-  await page.waitForFunction(() => window.__OT && window.__OT.smoke());
+  await page.goto(`${APP}?debug&gfx=high`); // at LOW (the CI GPU) nothing is ever written, so this could not fail
+  await page.waitForFunction(() => window.__OT && window.__OT.smoke() && window.__OT.gfx && window.__OT.gfx());
+  await page.evaluate(() => { window.__OT.gfx().sample = () => false; });
   await page.evaluate(() => window.__OT.startRace());
   await page.waitForFunction(() => window.__OT.GameState.status === 'PLAYING' && window.__OT.GameState.racePhase !== 'START' && window.__OT.GameState.raceTime > 0.3, null, { timeout: 15_000 });
-  const n = await page.evaluate(() => {
+  const r = await page.evaluate(() => {
     const O = window.__OT, g = O.GameState, sk = O.smoke().skids;
     sk.clear();
     O.sim(240, () => { g.speed = 70; g.playerX = 0; g.playerVX = 0; g.wheelSpin = 0; g.tyreSlip = 0; g.isDrifting = false; });
     O.release();
     return sk.count;
   });
-  expect(n).toBe(0);
+  expect(r).toBe(0);
+  // The same page with a real power drift does mark the road: the check above was live.
+  await page.evaluate(() => { const g = window.__OT.GameState; window.__hold = setInterval(() => { g.speed = 80; g.playerY = 0; g.playerX = 0; g.playerVX = 0; }, 10); });
+  await page.keyboard.down('ArrowDown');
+  await page.keyboard.down('ArrowLeft');
+  await page.waitForFunction(() => window.__OT.smoke().skids.count > 0, null, { timeout: 10_000 });
+  await page.keyboard.up('ArrowDown');
+  await page.keyboard.up('ArrowLeft');
+  await page.evaluate(() => clearInterval(window.__hold));
   expect(problems).toEqual([]);
 });

@@ -334,7 +334,8 @@ src/warp-cue.js     WARP READY cue (0112), pure: createReadyCue(min) is true onc
                       tick on its edge; the HUD label, hints and the touch WARP button (READY + double border) read it
 src/skids.js        Skid marks (0369), pure, merged into the lazy tyre-smoke chunk (src/smoke2d.js steps and draws it): a 96-entry
                       typed-array ring (track z, lateral x, strength, time, link) written while tyreSmokeLevel >= 0.5, one per 120
-                      units; scene.js draws it after the road and before anything on it, through road.segs. None in 3D or at LOW
+                      units; scene.js draws it after the road and before anything on it, through road.segs. None in 3D or while gfxQ.particles <= 0.45
+                      (LOW, or a governor step down). Hysteresis 0.5 on / 0.35 off; a backward z jump starts a new strip
 src/slipstream.js   Slipstream charge cue (0197), lazy (race flow + tuner): draftCharge → rising tone, greener speed
                       lines, an eased edge tint and a 2 Hz READY pulse; main only calls RS.wake from drawSpeedLines
 src/focus-scope.js  Menu focus scope (0207), lazy via home.js: a shown menu takes focus, Tab/Shift+Tab loop inside, focus goes back to
