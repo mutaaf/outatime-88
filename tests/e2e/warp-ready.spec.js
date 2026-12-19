@@ -128,9 +128,19 @@ test.describe('touch, 390x844', () => {
   });
 });
 
+// 0365: what the score's label shows: its text, or the SCORE that CSS draws when it is empty ('' if hidden).
+const defineScoreLabel = (page) => page.addInitScript(() => {
+  window.scoreLabel = () => {
+    const el = document.getElementById('hudFluxLabel');
+    if (!el.getClientRects().length) return '';
+    return el.textContent || getComputedStyle(el, '::before').content.replace(/^"|"$/g, '');
+  };
+});
+
 test('keyboard, 1280x720: HUD label reads WARP READY and the tick plays once', async ({ page }) => {
   const problems = watchPage(page);
   await page.setViewportSize({ width: 1280, height: 720 });
+  await defineScoreLabel(page);
   await page.goto(`${APP}?debug`);
   await page.evaluate(() => window.__OT.startRace({ mode: 'ARCADE' }));
   await racing(page);
@@ -138,19 +148,47 @@ test('keyboard, 1280x720: HUD label reads WARP READY and the tick plays once', a
   await hold(page, 40);
   // 0365: the score line under the FLUX meter says SCORE, so the number never reads as flux;
   // the meter keeps its own FLUX caption.
-  await page.waitForFunction(() => document.getElementById('hudFluxLabel').textContent === 'SCORE');
+  await page.waitForFunction(() => window.scoreLabel() === 'SCORE');
   expect(await page.locator('#hudSpeedCard .flux-meter .cap').textContent()).toBe('FLUX');
   expect(await cues(page)).toBe(0);
   await hold(page, 93, 2); // in range but inside the cooldown: a boost would only purge nitro
   await simWait(page, 0.3);
-  expect(await page.locator('#hudFluxLabel').textContent()).toBe('SCORE');
+  expect(await page.evaluate(() => window.scoreLabel())).toBe('SCORE');
   expect(await cues(page)).toBe(0);
   await hold(page, 93); // a boost fires the warp from 92 up, so the HUD says so from there too
   await page.waitForFunction(() => document.getElementById('hudFluxLabel').textContent.includes('WARP READY'));
   await simWait(page, 1);
   expect(await cues(page)).toBe(1);
   await hold(page, 40); // out of range again: back to SCORE
-  await page.waitForFunction(() => document.getElementById('hudFluxLabel').textContent === 'SCORE');
+  await page.waitForFunction(() => window.scoreLabel() === 'SCORE');
   await page.evaluate(() => clearInterval(window.__hold));
   expect(problems).toEqual([]);
 });
+
+// 0365: SCORE is ~30% wider than the old FLUX label. On phones (portrait under 600 px, landscape under
+// 520 px tall) the not-ready label is hidden, so the speed card is no wider or taller than before and the
+// coach can still dock beside it; WARP READY still shows.
+for (const vp of [{ width: 360, height: 640 }, { width: 740, height: 360 }]) {
+  test(`phone ${vp.width}x${vp.height}: the score stands alone on one line, WARP READY still shows`, async ({ page }) => {
+    const problems = watchPage(page);
+    await page.setViewportSize(vp);
+    await defineScoreLabel(page);
+    await page.goto(`${APP}?debug`);
+    await page.evaluate(() => window.__OT.startRace({ mode: 'ARCADE' }));
+    await racing(page, { minTime: 0.5 });
+    await hold(page, 40);
+    await page.evaluate(() => { window.__OT.GameState.score = 76929; });
+    await page.waitForFunction(() => document.getElementById('hudScore').textContent === '76,929 PTS');
+    const foot = () => page.evaluate(() => {
+      const s = document.getElementById('hudScore');
+      return { label: window.scoreLabel(), footH: s.parentElement.getBoundingClientRect().height, lineH: s.getBoundingClientRect().height };
+    });
+    let f = await foot();
+    expect(f.label).toBe('');
+    expect(f.footH).toBeLessThan(f.lineH * 1.5);
+    await hold(page, 93);
+    await page.waitForFunction(() => window.scoreLabel().includes('WARP READY'));
+    await page.evaluate(() => clearInterval(window.__hold));
+    expect(problems).toEqual([]);
+  });
+}

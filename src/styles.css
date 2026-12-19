@@ -515,6 +515,10 @@ body.input-pad .steer-hint .hint-pad { display: inline; }
 .hud-score.is-pen::after { content: 'PENALTY'; display: block; font-size: max(.75em, 10px); color: #94a3b8; }
 .hud-speed.is-ready { border-color: #fde047; }
 .hud-speed.is-ready #hudFluxLabel { color: #fde047; }
+/* 0365: the score's label. Empty when not ready (src/hud.js), so SCORE costs phones no room: there the
+   number's PTS says it alone, and the speed card is no wider or taller than with the old FLUX label. */
+#hudFluxLabel:empty::before { content: 'SCORE'; }
+@media (max-width: 599px) and (orientation: portrait), (max-height: 520px) and (orientation: landscape) { #hudFluxLabel:empty { display: none; } }
 .hud-gearcol { grid-area: gear; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 /* Steering-mode pill (ticket 0130) under the gear: tap cycles, hold opens the picker. */
 .hud-steer { display: inline-flex; align-items: center; gap: 3px; min-height: 26px; padding: 2px 8px; border-radius: 9999px; white-space: nowrap;

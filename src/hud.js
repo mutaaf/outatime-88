@@ -150,9 +150,10 @@ export function createHud(doc = document, marks = () => [], place = placeExact) 
         flag(el.speedCard, 'nosOn', 'is-nos', Boolean(s.nosOn));
       }
       const ready = !!s.ready; // GameState.warpReady (0112): a boost would fire the warp now
-      text(el.fluxLabel, 'fluxLabel', ready ? '⚡ WARP READY' : 'SCORE');
+      text(el.fluxLabel, 'fluxLabel', ready ? '⚡ WARP READY' : ''); // '' = SCORE, drawn by CSS (0365)
       flag(el.speedCard, 'ready', 'is-ready', ready);
-      // The score sits under the FLUX meter; its label says SCORE (0365) and the number says PTS, so it never reads as flux.
+      // The score sits under the FLUX meter; its label says SCORE (0365, styles.css) and the number says PTS, so it never
+      // reads as flux. On phones the empty label is hidden: SCORE is ~30% wider than FLUX and would wrap or widen the card.
       // Ticket 0199: never below 0 (see scoreText); a negative total is tagged PENALTY instead.
       const pts = Math.round(s.score);
       text(el.score, 'score', scoreText(pts));
