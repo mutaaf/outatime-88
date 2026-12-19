@@ -516,6 +516,8 @@ function hudStrip() {
 // TR: null, then the chunk's import promise, then the module. Offline with the chunk uncached the
 // promise settles quietly (no console error) and the title just keeps its boards as before.
 let TR = null;
+// The same chunk carries the portrait-phone board rule (0366, src/narrow-board.js), for the same reason:
+// the first board drawn anywhere fetches it.
 
 // ── 2D ─────────────────────────────────────────────────────────────────────────────────
 /**
@@ -556,9 +558,15 @@ export function draw2D(ctx, item, n, x, roadY, roadW, rw, rh, eraId, drawn, now 
   const sf = stripFade(hudStrip(), left - b, top - b, left + w + b, bottom + b, rw, rh, crop);
   const cover = boardAlpha(item.bh ? (now - item.bh) / 1000 : Infinity);
   // Under the desktop title's PLAY row (0274) it all but vanishes: the buttons read on a clean sky.
-  const alpha = GameState.status === 'TITLE' && (TR ||= import('./title-row.js').then((m) => { TR = m; }, () => {})).fade
-    ? TR.fade(left - b, top - b, left + w + b, bottom + b, rw, rh, crop, now, Math.min(cover, sf), ef)
-    : Math.min(cover, sf) * ef;
+  // On a race view the same chunk fits a board to a portrait phone (0366): nearing the width cap it
+  // dims, and one too wide for the screen or that would ghost faintly over the road centre isn't
+  // drawn (-1): clearly a board or gone. Views 500 px and wider come back unchanged.
+  let alpha = Math.min(cover, sf) * ef;
+  if ((TR ||= import('./title-row.js').then((m) => { TR = m; }, () => {})).fade) {
+    alpha = GameState.status === 'TITLE' ? TR.fade(left - b, top - b, left + w + b, bottom + b, rw, rh, crop, now, Math.min(cover, sf), ef)
+      : TR.fit(left - b, left + w + b, alpha, rw, crop, hit >= 0 || underCue);
+    if (alpha < 0) return;
+  }
   if (sf < 1) { strip.hits++; if (alpha > strip.maxAlpha) strip.maxAlpha = alpha; }
   if (underCue) {
     cue.hits++; if (alpha > cue.maxAlpha) cue.maxAlpha = alpha;
@@ -607,9 +615,10 @@ export function draw2D(ctx, item, n, x, roadY, roadW, rw, rh, eraId, drawn, now 
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(item.fc, left, top, w, h);
     ctx.imageSmoothingEnabled = smooth;
-    // A see-through face (0203, 0244) or one mostly faded at the edge (0221) isn't a viewed ad; one
+    // A see-through face (0203, 0244), one dimmed near its cap on a phone (0366: alpha under sf × ef)
+    // or one mostly faded at the edge (0221) isn't a viewed ad; one
     // that only grazes the HUD strip (still near solid) is.
-    if (cover === 1 && sf >= 0.9 && ef >= 0.5) noteView(item, cid, left, top, w, h, rw, rh, now);
+    if (cover === 1 && sf >= 0.9 && ef >= 0.5 && alpha === sf * ef) noteView(item, cid, left, top, w, h, rw, rh, now);
   }
   if (night && w > 20) {
     // Two lamp heads on the top bezel washing the face with warm light.
