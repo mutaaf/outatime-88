@@ -1,12 +1,12 @@
 ---
 id: 0368
 title: The screen stays awake mid-race for gamepad and desktop players, not only on phones
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: accessibility
 created: 2026-12-19
-pr:
+pr: 430
 ---
 
 ## Why
@@ -28,11 +28,11 @@ stepping (not PAUSED, not results, not the title). It does nothing when the touc
 holds a keeper (touch context) or in TV mode, so a lock is never requested twice. Silent: no UI.
 
 ## Acceptance criteria
-- [ ] On a non-touch desktop context a race start requests `navigator.wakeLock` `'screen'`; pause, results and the title release it
-- [ ] Hiding then showing the tab re-requests it while racing, never while paused
-- [ ] On a touch context only one lock is ever requested
-- [ ] A browser without `navigator.wakeLock`, or a refused request, is silent: zero console errors
-- [ ] `race-late` stays at or under 3 kB gz and main under its budget (`budget.spec.js`)
+- [x] On a non-touch desktop context a race start requests `navigator.wakeLock` `'screen'`; pause, results and the title release it
+- [x] Hiding then showing the tab re-requests it while racing, never while paused
+- [x] On a touch context only one lock is ever requested
+- [x] A browser without `navigator.wakeLock`, or a refused request, is silent: zero console errors
+- [x] `race-late` stays at or under 3 kB gz and main under its budget (`budget.spec.js`)
 
 ## Test plan
 Unit: reuse the fake-`navigator` pattern of the existing wake keeper tests, covering the new glue
