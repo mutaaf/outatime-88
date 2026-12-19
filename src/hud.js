@@ -150,9 +150,9 @@ export function createHud(doc = document, marks = () => [], place = placeExact) 
         flag(el.speedCard, 'nosOn', 'is-nos', Boolean(s.nosOn));
       }
       const ready = !!s.ready; // GameState.warpReady (0112): a boost would fire the warp now
-      text(el.fluxLabel, 'fluxLabel', ready ? '⚡ WARP READY' : 'FLUX');
+      text(el.fluxLabel, 'fluxLabel', ready ? '⚡ WARP READY' : 'SCORE');
       flag(el.speedCard, 'ready', 'is-ready', ready);
-      // The score sits under the FLUX meter; labelled as points so it never reads as flux.
+      // The score sits under the FLUX meter; its label says SCORE (0365) and the number says PTS, so it never reads as flux.
       // Ticket 0199: never below 0 (see scoreText); a negative total is tagged PENALTY instead.
       const pts = Math.round(s.score);
       text(el.score, 'score', scoreText(pts));

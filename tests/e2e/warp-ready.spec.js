@@ -1,6 +1,6 @@
 // Ticket 0112: WARP READY must not rely on colour or glow alone. When a boost would fire the warp,
 // the touch WARP button changes its label and its border turns double (both survive greyscale), the
-// keyboard HUD's FLUX label reads WARP READY, and one rising tick plays through the SFX bus, once
+// keyboard HUD's score label (SCORE, 0365) reads WARP READY, and one rising tick plays through the SFX bus, once
 // per fill. Reduced motion (the OS setting or the in-game calm setting) keeps the static marker
 // and stops the pulse.
 import { test, expect } from '@playwright/test';
@@ -136,16 +136,21 @@ test('keyboard, 1280x720: HUD label reads WARP READY and the tick plays once', a
   await racing(page);
   await spyCue(page);
   await hold(page, 40);
-  await page.waitForFunction(() => document.getElementById('hudFluxLabel').textContent === 'FLUX');
+  // 0365: the score line under the FLUX meter says SCORE, so the number never reads as flux;
+  // the meter keeps its own FLUX caption.
+  await page.waitForFunction(() => document.getElementById('hudFluxLabel').textContent === 'SCORE');
+  expect(await page.locator('#hudSpeedCard .flux-meter .cap').textContent()).toBe('FLUX');
   expect(await cues(page)).toBe(0);
   await hold(page, 93, 2); // in range but inside the cooldown: a boost would only purge nitro
   await simWait(page, 0.3);
-  expect(await page.locator('#hudFluxLabel').textContent()).toBe('FLUX');
+  expect(await page.locator('#hudFluxLabel').textContent()).toBe('SCORE');
   expect(await cues(page)).toBe(0);
   await hold(page, 93); // a boost fires the warp from 92 up, so the HUD says so from there too
   await page.waitForFunction(() => document.getElementById('hudFluxLabel').textContent.includes('WARP READY'));
   await simWait(page, 1);
   expect(await cues(page)).toBe(1);
+  await hold(page, 40); // out of range again: back to SCORE
+  await page.waitForFunction(() => document.getElementById('hudFluxLabel').textContent === 'SCORE');
   await page.evaluate(() => clearInterval(window.__hold));
   expect(problems).toEqual([]);
 });
