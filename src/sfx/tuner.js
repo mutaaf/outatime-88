@@ -9,18 +9,20 @@
 //   the screech · a drift-hold tone · Doppler pass-bys · wind rush · tunnel reverb · metal
 //   crunch by impact · slow-mo bass drops · countdown heartbeat, GO hit, level-up and run-over
 //   stingers · music ducking under the big moments · the slipstream charge tone (0197): it
-//   rises with draftCharge while you sit in a wake and ticks from READY until the slingshot.
+//   rises with draftCharge while you sit in a wake and ticks from READY until the slingshot ·
+//   the warp approach riser (0367): with the meter warp-ready, an octave climb from 78 to 88 mph.
 //
 // The per-frame work is param targets on a fixed set of nodes (no allocation). One-shots build
 // a handful of short-lived nodes, like SoundEngine.playTone, and are capped by `live`.
 import {
   CHARACTERS, characterFor, boostTarget, stepBoost, spoolVoice, blowOff, shiftChirp, onLimiter,
   crackleRate, squealLayer, driftTone, windFor, dopplerRatio, passedBy, passByGain, crunchFor,
-  reverbFor, musicCutoff, BIG_AIR_S,
+  reverbFor, musicCutoff, BIG_AIR_S, warpApproach, WARP_APPROACH_SUB,
 } from './street-params.js';
 import { draftCue, inWake } from '../slipstream.js';
 
 const MAX_LIVE = 14;
+const WARP_BASE_HZ = 220; // the warp approach riser's note at 78 mph (0367); 440 Hz by 88
 const DRAFT_HOLD = 0.06; // s a wake may drop out before the slipstream tone lets go // one-shots alive at once; past this, new ones are dropped
 
 /**
@@ -160,7 +162,44 @@ export function createTuner(ctx, se) {
     spool: 0, squeal: 0, drift: 0, wind: 0, wet: 0, passes: 0, nosOpens: 0,
     // Slipstream tone (0197): on, its gain and pitch this frame, READY ticks played, tones started.
     draftOn: false, draft: 0, draftHz: 0, draftTicks: 0, draftStarts: 0, tickAcc: 0, draftGone: 0,
+    // Warp approach riser (0367): on, its target gain and pitch multiple this frame, voices built.
+    warpOn: false, warp: 0, warpRate: 0, warpStarts: 0,
   };
+  // The warp approach riser: one sine plus a sub an octave down, built the first time it sounds
+  // and kept for the session; off is a gain target of zero, never a new node.
+  const wa = {};
+  let wv = null;
+  function warpVoice(t) {
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.connect(se.sfxBus);
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(WARP_BASE_HZ, t);
+    const sub = ctx.createOscillator(); sub.type = 'sine'; sub.frequency.setValueAtTime(WARP_BASE_HZ / 2, t);
+    const subG = ctx.createGain(); subG.gain.value = WARP_APPROACH_SUB;
+    o.connect(g); sub.connect(subG); subG.connect(g);
+    o.start(t); sub.start(t);
+    st.warpStarts++;
+    return { g, o, sub };
+  }
+  /** Silence the riser: ~150 ms out, or a hard cut (`tc` 0.015) when the warp itself fires. */
+  function warpOff(t, tc = 0.05) {
+    if (wv && st.warpOn) { wv.g.gain.cancelScheduledValues(t); wv.g.gain.setTargetAtTime(0, t, tc); }
+    st.warpOn = false; st.warp = 0; st.warpRate = 0;
+  }
+  function warpRiser(G, t) {
+    if (quiet() || (G.warpActiveTimer || 0) > 0) { warpOff(t, 0.015); return; }
+    warpApproach(G.speed, Boolean(G.warpReady) && G.racePhase === 'RACING', wa);
+    if (wa.gain <= 0) { warpOff(t); return; }
+    if (!wv) wv = warpVoice(t);
+    const hz = WARP_BASE_HZ * wa.rate;
+    if (st.warpOn) {
+      wv.o.frequency.setTargetAtTime(hz, t, 0.03);
+      wv.sub.frequency.setTargetAtTime(hz / 2, t, 0.03);
+    } else { // coming back on: start at today's pitch, never glide down from the last climb's
+      wv.o.frequency.cancelScheduledValues(t); wv.o.frequency.setValueAtTime(hz, t);
+      wv.sub.frequency.cancelScheduledValues(t); wv.sub.frequency.setValueAtTime(hz / 2, t);
+    }
+    wv.g.gain.setTargetAtTime(wa.gain * se.sfxMix, t, 0.05); // ~95% in 150 ms
+    st.warpOn = true; st.warp = wa.gain; st.warpRate = wa.rate;
+  }
   const cue = {};
   // The slipstream tone exists only while you are in a wake: built on entry, stopped on exit.
   let dv = null;
@@ -326,6 +365,7 @@ export function createTuner(ctx, se) {
 
       if (!playing) {
         if (dv || st.draftOn) draftOff(t);
+        if (st.warpOn) warpOff(t, 0.015);
         if (st.active) {
           st.active = false;
           if (v) for (const g of [v.spoolG, v.windG, v.sqG, v.driftG]) g.gain.setTargetAtTime(0, t, 0.08);
@@ -390,6 +430,7 @@ export function createTuner(ctx, se) {
       st.drift = dtn.gain;
 
       slipstream(G, t, dt);
+      warpRiser(G, t);
 
       // Wind.
       const w = windFor(mph);

@@ -1,12 +1,12 @@
 ---
 id: 0367
 title: The last 10 mph before a warp rise in pitch, so reaching 88 is a climb you hear
-status: ready
+status: shipped
 priority: P1
 size: M
 lens: player-feel
 created: 2026-12-19
-pr:
+pr: 429
 ---
 
 ## Why
