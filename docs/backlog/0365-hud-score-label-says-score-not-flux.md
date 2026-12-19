@@ -1,12 +1,12 @@
 ---
 id: 0365
 title: The HUD score line is labelled FLUX, the same word as the meter above it; label it SCORE
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: player-feel
 created: 2026-12-18
-pr:
+pr: 426
 ---
 
 ## Why
@@ -27,12 +27,12 @@ stale comment. Update `tests/e2e/warp-ready.spec.js` (lines asserting `'FLUX'`) 
 expect `SCORE`.
 
 ## Acceptance criteria
-- [ ] With warp not ready the foot label reads exactly `SCORE` and the meter caption
+- [x] With warp not ready the foot label reads exactly `SCORE` and the meter caption
       (`.flux-meter .cap`) still reads `FLUX`.
-- [ ] With warp ready the label reads `⚡ WARP READY`, then returns to `SCORE`.
-- [ ] No overlap or wrap regressions: `hud.spec.js` / `hud-type.spec.js` box checks pass at
+- [x] With warp ready the label reads `⚡ WARP READY`, then returns to `SCORE`.
+- [x] No overlap or wrap regressions: `hud.spec.js` / `hud-type.spec.js` box checks pass at
       390x844, 844x390 and 1280x720 (SCORE is no longer than FLUX + 1 letter; check 320 px).
-- [ ] Bundle budgets unchanged (`npm run check:fast`).
+- [x] Bundle budgets unchanged (`npm run check:fast`).
 
 ## Test plan
 Change `tests/e2e/warp-ready.spec.js` expectations from `FLUX` to `SCORE`; add one
