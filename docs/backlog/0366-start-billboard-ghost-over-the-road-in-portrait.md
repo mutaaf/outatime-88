@@ -1,12 +1,12 @@
 ---
 id: 0366
 title: The first billboard ghosts across the road as a giant translucent band on portrait phones
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: player-feel
 created: 2026-12-18
-pr:
+pr: 427
 ---
 
 ## Why
