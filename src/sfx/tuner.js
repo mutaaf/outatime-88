@@ -17,7 +17,7 @@
 import {
   CHARACTERS, characterFor, boostTarget, stepBoost, spoolVoice, blowOff, shiftChirp, onLimiter,
   crackleRate, squealLayer, driftTone, windFor, dopplerRatio, passedBy, passByGain, crunchFor,
-  reverbFor, musicCutoff, BIG_AIR_S, warpApproach,
+  reverbFor, musicCutoff, BIG_AIR_S, warpApproach, WARP_APPROACH_SUB,
 } from './street-params.js';
 import { draftCue, inWake } from '../slipstream.js';
 
@@ -173,7 +173,7 @@ export function createTuner(ctx, se) {
     const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.connect(se.sfxBus);
     const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(WARP_BASE_HZ, t);
     const sub = ctx.createOscillator(); sub.type = 'sine'; sub.frequency.setValueAtTime(WARP_BASE_HZ / 2, t);
-    const subG = ctx.createGain(); subG.gain.value = 0.5;
+    const subG = ctx.createGain(); subG.gain.value = WARP_APPROACH_SUB;
     o.connect(g); sub.connect(subG); subG.connect(g);
     o.start(t); sub.start(t);
     st.warpStarts++;
@@ -190,8 +190,13 @@ export function createTuner(ctx, se) {
     if (wa.gain <= 0) { warpOff(t); return; }
     if (!wv) wv = warpVoice(t);
     const hz = WARP_BASE_HZ * wa.rate;
-    wv.o.frequency.setTargetAtTime(hz, t, 0.03);
-    wv.sub.frequency.setTargetAtTime(hz / 2, t, 0.03);
+    if (st.warpOn) {
+      wv.o.frequency.setTargetAtTime(hz, t, 0.03);
+      wv.sub.frequency.setTargetAtTime(hz / 2, t, 0.03);
+    } else { // coming back on: start at today's pitch, never glide down from the last climb's
+      wv.o.frequency.cancelScheduledValues(t); wv.o.frequency.setValueAtTime(hz, t);
+      wv.sub.frequency.cancelScheduledValues(t); wv.sub.frequency.setValueAtTime(hz / 2, t);
+    }
     wv.g.gain.setTargetAtTime(wa.gain * se.sfxMix, t, 0.05); // ~95% in 150 ms
     st.warpOn = true; st.warp = wa.gain; st.warpRate = wa.rate;
   }

@@ -35,7 +35,7 @@ test('the riser sounds from 78 mph with a ready meter, climbs with speed, and st
   expect(a.rate).toBeLessThan(2);
   expect(a.gain).toBeGreaterThan(0);
 
-  await hold(page, 87);
+  await hold(page, 85.5); // under the fade, well clear of 88 so nothing can warp between holds
   await expect.poll(async () => (await riser(page)).rate, { timeout: 5000 }).toBeGreaterThan(a.rate);
 
   await hold(page, 70);
@@ -49,6 +49,17 @@ test('the riser sounds from 78 mph with a ready meter, climbs with speed, and st
   // A meter that is not warp-ready keeps it silent at the same speed.
   await hold(page, 84, 60);
   await expect.poll(async () => (await riser(page)).on, { timeout: 5000 }).toBe(false);
+  await page.evaluate(() => clearInterval(window.__hold));
+  expect(problems).toEqual([]);
+});
+
+test('reduced motion keeps it (it is sound, not motion)', async ({ page }) => {
+  const problems = watchPage(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await startRace(page);
+  await page.waitForFunction(() => window.__OT.GameState.reducedMotion, null, { timeout: 5000 });
+  await hold(page, 84);
+  await expect.poll(async () => (await riser(page)).on, { timeout: 8000 }).toBe(true);
   await page.evaluate(() => clearInterval(window.__hold));
   expect(problems).toEqual([]);
 });

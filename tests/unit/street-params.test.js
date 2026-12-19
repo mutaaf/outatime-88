@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import {
   CHARACTERS, characterFor, boostTarget, stepBoost, spoolVoice, blowOff, shiftChirp, onLimiter,
   crackleRate, squealLayer, driftTone, windFor, dopplerRatio, passedBy, passByGain, crunchFor,
-  reverbFor, musicCutoff, warpApproach, WARP_APPROACH_FROM, WARP_APPROACH_PEAK,
+  reverbFor, musicCutoff, warpApproach, WARP_APPROACH_FROM, WARP_APPROACH_PEAK, WARP_APPROACH_SUB,
 } from '../../src/sfx/street-params.js';
 import { ROSTER } from '../../src/data.js';
 
@@ -167,12 +167,18 @@ describe('warp approach riser (0367)', () => {
     }
     expect(warpApproach(87.99, true).rate).toBeCloseTo(2, 2);
   });
-  it('stays quiet: never above about -24 dBFS, under the slipstream tone ceiling', () => {
-    for (let mph = 78; mph < 88; mph += 0.5) {
-      const g = warpApproach(mph, true).gain;
-      expect(g).toBeLessThanOrEqual(WARP_APPROACH_PEAK);
-    }
-    expect(20 * Math.log10(WARP_APPROACH_PEAK)).toBeLessThanOrEqual(-24);
+  it('stays quiet: the voice (main sine + sub) peaks at about -24 dBFS, under the slipstream tone', () => {
+    let top = 0;
+    for (let mph = 78; mph < 88; mph += 0.25) top = Math.max(top, warpApproach(mph, true).gain);
+    expect(top).toBeLessThanOrEqual(WARP_APPROACH_PEAK);
+    const voicePeak = top * (1 + WARP_APPROACH_SUB);
+    expect(20 * Math.log10(voicePeak)).toBeLessThanOrEqual(-23.9);
+    expect(voicePeak).toBeLessThan(0.07 * 1.35); // slipstream tone: 0.07 triangle + 0.35 sine (tuner.js)
+  });
+  it('fades out over the last mph so crossing 88 (or hovering at it) never cuts at full level', () => {
+    expect(warpApproach(87.99, true).gain).toBeLessThan(0.01 * WARP_APPROACH_PEAK);
+    expect(warpApproach(87.5, true).gain).toBeLessThan(warpApproach(86, true).gain);
+    expect(warpApproach(86, true).gain).toBeGreaterThan(warpApproach(80, true).gain);
   });
   it('fills and returns the object it is given (no per-frame allocation)', () => {
     const out = {};
