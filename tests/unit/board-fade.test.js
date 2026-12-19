@@ -2,6 +2,7 @@
 // pickup drawn further up the road this frame draws see-through, and eases back once clear.
 import { describe, it, expect, beforeEach, beforeAll, afterAll } from 'vitest';
 import { BOARD_FADE, STRIP, covers, boardAlpha, stripBox, stripFade } from '../../src/board-fade.js';
+import { NARROW, narrow, narrowFade, narrowGone } from '../../src/narrow-board.js';
 import { seen, noteSeen } from '../../src/billboards.js';
 import { draw2D, SPEC, applyManifest, debug } from '../../src/billboard-art.js';
 import { GameState } from '../../src/state.js';
@@ -252,5 +253,101 @@ describe('draw2D reaching into the HUD strip (0244)', () => {
       GameState.status = st;
       for (const a of draw(13000)) expect(a).toBe(1);
     }
+  });
+});
+
+// Ticket 0366: on a portrait phone a board is either clearly a board or gone, never a giant
+// washed-out band over the vanishing point.
+describe('narrow views (0366)', () => {
+  it('leaves out a board wider than the cap on a view narrower than 500 px, at any alpha', () => {
+    const vw = 390, cap = NARROW.maxW * vw;
+    expect(narrowGone(0, cap + 1, 1, vw)).toBe(true);
+    expect(narrowGone(-100, 490, 1, vw)).toBe(true);   // the start arch spanning the screen
+    expect(narrowGone(100, 100 + cap - 1, 1, vw)).toBe(false);
+    // The FOV push-in shows the buffer's middle 1/crop, so a face just under the cap in the buffer is over it on screen.
+    expect(narrowGone(100, 100 + cap - 5, 1, vw, 1.1)).toBe(true);
+  });
+
+  it('leaves out a faint board over the road centre, keeps a solid one and one off to the side', () => {
+    const vw = 390;
+    expect(narrowGone(120, 270, BOARD_FADE.alpha, vw)).toBe(true);   // see-through over a car: gone
+    expect(narrowGone(120, 270, 0.2, vw)).toBe(true);
+    expect(narrowGone(120, 270, NARROW.solid, vw)).toBe(false);      // clearly a board
+    expect(narrowGone(120, 270, 1, vw)).toBe(false);
+    expect(narrowGone(280, 380, 0.3, vw)).toBe(false);               // fading at the edge, beside the road
+    expect(narrowGone(10, 110, 0.3, vw)).toBe(false);
+  });
+
+  it('dims a board growing towards the cap instead of popping it, and never past solid', () => {
+    const vw = 390, at = (share) => narrowFade(0, share * vw, vw);
+    expect(at(0.3)).toBe(1);
+    expect(at(NARROW.ease)).toBe(1);
+    const mid = at((NARROW.ease + NARROW.maxW) / 2);
+    expect(mid).toBeLessThan(1);
+    expect(mid).toBeGreaterThan(NARROW.solid);
+    expect(at(NARROW.maxW)).toBeCloseTo(NARROW.solid, 5);
+    expect(at(NARROW.maxW + 0.01)).toBe(0);
+    for (let k = 0.5; k <= 0.6; k += 0.005) expect(at(k)).toBeLessThanOrEqual(at(k - 0.005));
+    expect(narrowFade(0, 3 * 1280, 1280)).toBe(1);
+  });
+
+  it('changes nothing on views 500 px and wider', () => {
+    for (const vw of [500, 844, 1280]) {
+      expect(narrowGone(-vw, vw * 2, 0.35, vw)).toBe(false);
+      expect(narrowGone(0, vw, 0.2, vw, 1.1)).toBe(false);
+    }
+  });
+
+  describe('draw2D on a 390 × 844 race view', () => {
+    const noop = () => {};
+    const paint = new Proxy({}, { get: (_, k) => (k === 'measureText' ? () => ({ width: 10 }) : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop: noop }) : noop), set: () => true });
+    const x = 195, roadY = 420;
+    const arch = (slot) => ({ type: 'BILLBOARD', kind: 'START_ARCH', slot, cid: '', mv: -1 });
+    const draw = (item, roadW, rw = 390, rh = 844, now = 1000) => { const { ctx, ops } = fakeCtx(); draw2D(ctx, item, 0, x, roadY, roadW, rw, rh, '1985', seen, now); return ops; };
+
+    beforeAll(async () => {
+      globalThis.OffscreenCanvas = class { constructor(w, h) { this.width = w; this.height = h; } getContext() { return paint; } };
+      // The rule is lazy (it rides in the title-row chunk): the first board drawn fetches it, and until
+      // it lands that board draws as before.
+      GameState.status = 'PLAYING';
+      draw(arch(29), 150);
+      await import('../../src/title-row.js');
+      for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0));
+    });
+    afterAll(() => { delete globalThis.OffscreenCanvas; GameState.status = 'TITLE'; GameState.reducedMotion = undefined; });
+    beforeEach(() => { seen.n = 0; GameState.status = 'PLAYING'; GameState.reducedMotion = true; });
+
+    it('does not draw an arch wider than 60% of the view, and counts it as left out', () => {
+      const n0 = narrow.gone;
+      expect(draw(arch(30), 150)).toEqual([]); // face 285 px of 390
+      expect(narrow.gone).toBe(n0 + 1);
+    });
+
+    it('draws an arch nearing the cap dimmed, but never faint enough to ghost', () => {
+      const roadW = 0.55 * 390 / SPEC.START_ARCH.w; // face 55% of the view
+      const ops = draw(arch(35), roadW);
+      expect(ops.length).toBeGreaterThan(2);
+      for (const a of ops) { expect(a).toBeLessThan(1); expect(a).toBeGreaterThanOrEqual(NARROW.solid); }
+    });
+
+    it('draws a narrower arch solid, and leaves it out rather than ghosting it over a car', () => {
+      const roadW = 50, w = SPEC.START_ARCH.w * roadW, h = w / SPEC.START_ARCH.aspect, bottom = roadY - SPEC.START_ARCH.lift * roadW;
+      const solid = draw(arch(31), roadW);
+      expect(solid.length).toBeGreaterThan(2);
+      for (const a of solid) expect(a).toBe(1);
+      noteSeen(x - 10, bottom - h / 2 - 6, x + 10, bottom - h / 2 + 6); // a rival behind its face
+      const c0 = narrow.covered;
+      expect(draw(arch(32), roadW)).toEqual([]);
+      expect(narrow.covered).toBe(c0 + 1);
+    });
+
+    it('draws the same arch see-through as before on a wide view', () => {
+      const roadW = 150, w = SPEC.START_ARCH.w * roadW, h = w / SPEC.START_ARCH.aspect, bottom = roadY - SPEC.START_ARCH.lift * roadW;
+      expect(draw(arch(33), roadW, 1280, 720).every((a) => a === 1)).toBe(true);
+      noteSeen(x - 10, bottom - h / 2 - 6, x + 10, bottom - h / 2 + 6);
+      const ops = draw(arch(34), roadW, 1280, 720);
+      expect(ops.length).toBeGreaterThan(2);
+      for (const a of ops) expect(a).toBeCloseTo(BOARD_FADE.alpha, 5);
+    });
   });
 });

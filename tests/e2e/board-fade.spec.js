@@ -53,9 +53,11 @@ const carBehindBoard = (page) => page.evaluate(() => new Promise((done) => {
         tried.add(i);
         for (const back of [3800, 3400, 4200, 3000, 2600]) {
           boardZ = i * 200; camZ = Math.max(0, boardZ - back);
-          const k = ads().covered;
+          const k = ads().covered, nb = window.__OT.narrowBoards, kn = nb ? nb.covered : 0;
           await frames(3);
           if (rec && ads().covered > k) { finish(rec); return; }
+          // On a portrait phone (0366) the board over the car may be left out instead.
+          if (nb && nb.covered > kn) { finish({ gone: true, P0: null }); return; }
           rec = null;
         }
       }
@@ -66,13 +68,13 @@ const carBehindBoard = (page) => page.evaluate(() => new Promise((done) => {
   })();
 }));
 
-// The tall phone view is where it happens for real: the start arch over the grid sits across
-// the lanes a few hundred metres on (on every level; at 1280x720 and on tablets the boards stay
-// above or beside the lanes, see the next test).
-test('a car behind the start arch shows through it (390x844)', async ({ page }, info) => {
+// A tall view is where it happens for real: the start arch over the grid sits across the lanes a
+// few hundred metres on (on every level; at 1280x720 the boards stay above or beside the lanes, see
+// the next test). Just wide enough (500 px) that the portrait-phone rule (0366) leaves it be.
+test('a car behind the start arch shows through it (520x900)', async ({ page }, info) => {
   test.slow();
   const problems = watchPage(page);
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 520, height: 900 });
   await page.goto(`${APP}?debug&view=2d`);
   await page.locator('#btnStartRace').click();
   await racing(page);
@@ -81,6 +83,7 @@ test('a car behind the start arch shows through it (390x844)', async ({ page }, 
 
   const r = await carBehindBoard(page);
   expect(r, 'no spot up the road put a car behind a board').not.toBeNull();
+  expect(r.gone, 'a board over a car on a 520 px view is see-through, not left out').toBeUndefined();
   expect(r.alpha).toBeLessThanOrEqual(0.4);
   // Drawn solid, the face would have moved that pixel all the way to its own colour; drawn
   // see-through it moves it well under half way, so the car behind it still reads.
@@ -88,6 +91,26 @@ test('a car behind the start arch shows through it (390x844)', async ({ page }, 
   const full = dist(r.F, r.P0);
   expect(full, `face ${r.F} vs car ${r.P0}`).toBeGreaterThan(30);
   expect(dist(r.P1, r.P0)).toBeLessThan(full * 0.5);
+  await nextFrames(page, 2);
+  await page.screenshot({ path: info.outputPath('board-fade-520x900.png') });
+  expect(problems).toEqual([]);
+});
+
+// On a portrait phone (0366) the same arch over a car is left out rather than ghosted over the
+// road: the car behind it reads in full.
+test('a car behind the start arch is never hidden by it (390x844)', async ({ page }, info) => {
+  test.slow();
+  const problems = watchPage(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${APP}?debug&view=2d`);
+  await page.locator('#btnStartRace').click();
+  await racing(page);
+  await page.waitForFunction(() => window.__OT.ads && window.__OT.ads() && window.__OT.narrowBoards, null, { timeout: 10000 });
+  await nextFrames(page, 3);
+
+  const r = await carBehindBoard(page);
+  expect(r, 'no spot up the road put a car behind a board').not.toBeNull();
+  expect(r.gone, `a board drew over the car at alpha ${r.alpha}`).toBe(true);
   await nextFrames(page, 2);
   await page.screenshot({ path: info.outputPath('board-fade-390x844.png') });
   expect(problems).toEqual([]);
@@ -128,5 +151,47 @@ test('a roadside board beside the traffic stays solid (1280x720)', async ({ page
   for (const a of r.alphas) expect(a).toBe(1);
   expect(r.covered).toBe(0);
   await page.screenshot({ path: info.outputPath('board-solid-1280x720.png') });
+  expect(problems).toEqual([]);
+});
+
+// Ticket 0366: on a portrait phone the start arch used to span the whole view right over the
+// vanishing point as a giant washed-out band ("DAILY CHALLENG"). For the first 100 m of a race every
+// board is now either clearly a board or gone: none wider than 60% of the canvas, none drawn
+// faint (alpha 0.05 to 0.5) across the middle of the road. Render-only: the race just runs.
+test('no board ghosts across the road in the first 100 m (390x844)', async ({ page }, info) => {
+  const problems = watchPage(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${APP}?debug&view=2d`);
+  await page.evaluate(() => {
+    const P = CanvasRenderingContext2D.prototype, orig = P.drawImage;
+    window.__boards = [];
+    P.drawImage = function (img, ...a) {
+      const g = window.__OT.GameState, T = window.__OT.track && window.__OT.track();
+      if (T && a.length === 4 && g.status === 'PLAYING' && g.distance < 100) {
+        for (let i = T.start; i < T.end; i++) {
+          const s = T.seg(i);
+          if (!s || !s.items.some((it) => it.type === 'BILLBOARD' && it.fc === img)) continue;
+          const m = this.getTransform(), vw = this.canvas.width / m.a;
+          window.__boards.push({ l: a[0] / vw, r: (a[0] + a[2]) / vw, alpha: this.globalAlpha, d: g.distance });
+          break;
+        }
+      }
+      return orig.call(this, img, ...a);
+    };
+  });
+  await page.locator('#btnStartRace').click();
+  await racing(page);
+  await page.waitForFunction(() => window.__OT.ads && window.__OT.ads(), null, { timeout: 10000 });
+  await page.waitForFunction(() => window.__OT.GameState.distance >= 100, null, { timeout: 40000 });
+  const r = await page.evaluate(() => ({ boards: window.__boards, gone: window.__OT.narrowBoards?.gone ?? 0 }));
+  // The start arch over the grid was met, and left out rather than ghosted.
+  expect(r.gone).toBeGreaterThan(0);
+  expect(r.boards.length, 'boards beside the road still draw').toBeGreaterThan(0);
+  for (const b of r.boards) {
+    expect(b.r - b.l, `board at ${b.d.toFixed(0)} m`).toBeLessThanOrEqual(0.6);
+    const overCentre = b.l < 0.5 && b.r > 0.5;
+    if (overCentre) expect(b.alpha > 0.05 && b.alpha < 0.5, `faint board over the road at ${b.d.toFixed(0)} m: alpha ${b.alpha}`).toBe(false);
+  }
+  await page.screenshot({ path: info.outputPath('no-ghost-board-390x844.png') });
   expect(problems).toEqual([]);
 });

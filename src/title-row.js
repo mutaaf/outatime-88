@@ -1,6 +1,8 @@
 // Title PLAY row vs road boards (ticket 0274 desktop, 0279 portrait phones). A lazy chunk of its own, loaded by
 // src/billboard-art.js on the first title frame: the board-art chunk rides along with the 3D view,
-// whose budget has no room for this. It imports nothing, so loading it fetches one small file.
+// whose budget has no room for this. It imports only src/narrow-board.js (the portrait-phone board
+// rule, 0366, which board-art reaches through this chunk for the same reason), so loading it is small.
+export { fit, narrow } from './narrow-board.js';
 
 // Ticket 0274: on the desktop title the attract road drives boards under the PLAY row, so the
 // 88 MPH sign sat half-hidden behind RACE FRIENDS and VIEW. A board face reaching under one of
