@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import {
   CHARACTERS, characterFor, boostTarget, stepBoost, spoolVoice, blowOff, shiftChirp, onLimiter,
   crackleRate, squealLayer, driftTone, windFor, dopplerRatio, passedBy, passByGain, crunchFor,
-  reverbFor, musicCutoff,
+  reverbFor, musicCutoff, warpApproach, WARP_APPROACH_FROM, WARP_APPROACH_PEAK,
 } from '../../src/sfx/street-params.js';
 import { ROSTER } from '../../src/data.js';
 
@@ -139,5 +139,45 @@ describe('impacts and moments', () => {
     expect(musicCutoff({ nos: true })).toBeLessThan(open);
     expect(musicCutoff({ slowmo: true, nos: true })).toBeLessThan(musicCutoff({ nos: true }));
     expect(musicCutoff({ air: true })).toBeGreaterThan(musicCutoff({ nos: true }));
+  });
+});
+
+describe('warp approach riser (0367)', () => {
+  it('is silent under 78 mph, without a full meter, and at the warp itself', () => {
+    expect(warpApproach(77, true).gain).toBe(0);
+    expect(warpApproach(77.99, true).gain).toBe(0);
+    expect(warpApproach(85, false).gain).toBe(0);
+    expect(warpApproach(88, true).gain).toBe(0);
+    expect(warpApproach(120, true).gain).toBe(0);
+    expect(warpApproach(NaN, true).gain).toBe(0);
+    expect(WARP_APPROACH_FROM).toBe(78);
+  });
+  it('starts at 78 and climbs one octave, strictly, up to 88', () => {
+    const a = warpApproach(78, true);
+    expect(a.gain).toBeGreaterThan(0);
+    expect(a.rate).toBeCloseTo(1, 5);
+    expect(warpApproach(83, true).rate).toBeCloseTo(1.5, 5);
+    let prev = 0;
+    for (let mph = 78; mph < 88; mph += 0.25) {
+      const r = warpApproach(mph, true).rate;
+      expect(r).toBeGreaterThan(prev);
+      expect(r).toBeGreaterThanOrEqual(1);
+      expect(r).toBeLessThan(2);
+      prev = r;
+    }
+    expect(warpApproach(87.99, true).rate).toBeCloseTo(2, 2);
+  });
+  it('stays quiet: never above about -24 dBFS, under the slipstream tone ceiling', () => {
+    for (let mph = 78; mph < 88; mph += 0.5) {
+      const g = warpApproach(mph, true).gain;
+      expect(g).toBeLessThanOrEqual(WARP_APPROACH_PEAK);
+    }
+    expect(20 * Math.log10(WARP_APPROACH_PEAK)).toBeLessThanOrEqual(-24);
+  });
+  it('fills and returns the object it is given (no per-frame allocation)', () => {
+    const out = {};
+    expect(warpApproach(80, true, out)).toBe(out);
+    expect(warpApproach(70, true, out)).toBe(out);
+    expect(out.gain).toBe(0);
   });
 });

@@ -148,3 +148,25 @@ export function musicCutoff({ nos = false, slowmo = false, air = false } = {}) {
 
 /** Airborne long enough (s) to count as a big jump. */
 export const BIG_AIR_S = 0.45;
+
+/** Warp approach riser (0367): from this speed (mph) with a full meter, a tone climbs to 88. */
+export const WARP_APPROACH_FROM = 78;
+/** The speed the warp fires at; the riser has gone silent by then. */
+export const WARP_APPROACH_TO = 88;
+/** Loudest the riser gets (linear, before the SFX mix): about -24.4 dBFS. */
+export const WARP_APPROACH_PEAK = 0.06;
+
+/**
+ * The riser for this speed: while the meter is warp-ready and mph is in [78, 88), pitch (`rate`,
+ * a multiple of the base note) rises linearly 1.0 → 2.0 and the level swells gently to the peak.
+ * Anything else is silence. Fills and returns `out` (reused once a frame).
+ */
+export function warpApproach(mph, ready, out = {}) {
+  const s = Number(mph) || 0;
+  const span = WARP_APPROACH_TO - WARP_APPROACH_FROM;
+  const k = (s - WARP_APPROACH_FROM) / span;
+  if (!ready || !(k >= 0) || k >= 1) { out.gain = 0; out.rate = k >= 1 ? 2 : 1; return out; }
+  out.rate = 1 + k;
+  out.gain = WARP_APPROACH_PEAK * (0.6 + 0.4 * k);
+  return out;
+}
