@@ -114,7 +114,6 @@ export const GameState = {
   chassisRoll: 0,     // Body roll angle on cornering (compresses outside tire!)
   chassisRollVel: 0,
   prevRoadSlope: 0,
-  skidmarks: [],      // Persistent tire skidmarks & rubber marks on the track!
   // HP, Wave Difficulty, Character & Interactive Coach State
   selectedCharIdx: 0,
   hp: 100,

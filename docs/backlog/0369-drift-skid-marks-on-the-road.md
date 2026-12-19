@@ -1,12 +1,12 @@
 ---
 id: 0369
 title: A hard drift leaves skid marks on the road that scroll away behind you
-status: ready
+status: shipped
 priority: P2
 size: M
 lens: player-feel
 created: 2026-12-19
-pr:
+pr: 431
 ---
 
 ## Why

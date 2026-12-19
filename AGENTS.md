@@ -332,6 +332,9 @@ src/near-fade.js    Near-camera traffic (0200), pure: a car passing beside the c
 src/warp-cue.js     WARP READY cue (0112), pure: createReadyCue(min) is true once per fill (re-arms 5 below). The race step
                       sets GameState.warpReady (a boost would warp now: meter ≥ 92, cooldown over, racing) and plays a rising
                       tick on its edge; the HUD label, hints and the touch WARP button (READY + double border) read it
+src/skids.js        Skid marks (0369), pure, merged into the lazy tyre-smoke chunk (src/smoke2d.js steps and draws it): a 96-entry
+                      typed-array ring (track z, lateral x, strength, time, link) written while tyreSmokeLevel >= 0.5, one per 120
+                      units; scene.js draws it after the road and before anything on it, through road.segs. None in 3D or at LOW
 src/slipstream.js   Slipstream charge cue (0197), lazy (race flow + tuner): draftCharge → rising tone, greener speed
                       lines, an eased edge tint and a 2 Hz READY pulse; main only calls RS.wake from drawSpeedLines
 src/focus-scope.js  Menu focus scope (0207), lazy via home.js: a shown menu takes focus, Tab/Shift+Tab loop inside, focus goes back to
