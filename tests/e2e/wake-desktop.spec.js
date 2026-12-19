@@ -34,13 +34,13 @@ const setHidden = (page, hidden) => page.evaluate((h) => {
   document.dispatchEvent(new Event('visibilitychange'));
 }, hidden);
 
-/** A campaign race past the lights, with the restart-race chunk (which holds the wake glue) in. */
+/** A campaign race past the lights, with the restart-race chunk and the wake glue it fetches in. */
 async function race(page) {
   await page.goto(`${APP}?debug`);
   await page.evaluate(() => window.__OT.ready());
   await page.evaluate(() => window.__OT.startRace({ mode: 'ARCADE' }));
   await racing(page);
-  await page.waitForFunction(() => performance.getEntriesByType('resource').some((e) => /\/restart-race-[^/]*\.js/.test(e.name)));
+  await page.waitForFunction(() => performance.getEntriesByType('resource').some((e) => /\/wake-run-[^/]*\.js/.test(e.name)));
   await nextFrames(page, 3);
 }
 

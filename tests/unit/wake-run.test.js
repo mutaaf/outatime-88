@@ -58,6 +58,22 @@ describe('wake glue for non-touch racers (0368)', () => {
     expect(nav.requests).toBe(2);
   });
 
+  it('a race paused while hidden (no frames run) asks for nothing on show', async () => {
+    const nav = fakeNav(), doc = fakeDoc();
+    const run = createWakeRun(nav, doc);
+    const G = { status: 'PLAYING' };
+    run.frame(G, null, false);
+    await tick();
+    expect(nav.requests).toBe(1);
+    nav.dropAll(); doc.show(true);
+    G.status = 'PAUSED'; // the blur pause, with no frame in between
+    doc.show(false);
+    await tick();
+    expect(nav.requests).toBe(1);
+    G.status = 'PLAYING'; run.frame(G, null, false); await tick();
+    expect(nav.requests).toBe(2); // resume takes it again
+  });
+
   it('defers to the touch kit or TV mode: never a second lock', async () => {
     const nav = fakeNav(), doc = fakeDoc();
     const run = createWakeRun(nav, doc);
