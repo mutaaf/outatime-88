@@ -52,6 +52,9 @@ function skyMaterial() {
   });
 }
 
+// Retro scan bands across the lower half, thicker toward the horizon. In orbit (ticket 0155) the
+// sun is a small white-hot disc with a wide glare, no bands. (Comments stay out of the GLSL
+// strings: they would ship in the bundle, and the lazy 3D view sits at its budget.)
 function sunMaterial() {
   return new ShaderMaterial({
     transparent: true, depthWrite: false, fog: false,
@@ -62,10 +65,8 @@ function sunMaterial() {
       vec3 col = mix(vec3(1.0,0.0,0.43), vec3(1.0,0.95,0.69), smoothstep(-0.9, 0.85, p.y));
       col = mix(col, vec3(1.0,0.48,0.0), smoothstep(0.2,0.0,abs(p.y-0.05))*0.5);
       float disc = 1.0 - smoothstep(0.62, 0.635, r);
-      // Retro scan bands across the lower half, thicker toward the horizon.
       float y = (p.y + 0.1) * -1.0;
       float band = y > 0.0 ? step(0.5 + y * 0.9, fract(y * 9.0 - t * 0.25)) * (1.0 - space) : 0.0;
-      // In orbit (ticket 0155) the sun is a small white-hot disc with a wide glare, no bands.
       disc = mix(disc, 1.0 - smoothstep(0.18, 0.2, r), space);
       float halo = mix(exp(-max(r - 0.6, 0.0) * 5.0) * 0.55, exp(-r * 4.0) * 0.9, space);
       float a = max(disc * (1.0 - band), halo * (1.0 - disc));
@@ -814,6 +815,7 @@ export function createView3D({ container, state, track, era, collectCars, obstac
   sGeo.setAttribute('position', new BufferAttribute(sPos, 3).setUsage(DynamicDrawUsage));
   sGeo.setAttribute('size', new BufferAttribute(sSize, 1).setUsage(DynamicDrawUsage));
   sGeo.setAttribute('alpha', new BufferAttribute(sAlpha, 1).setUsage(DynamicDrawUsage));
+  // Smoke fades out right at the camera, so none smears over the lens.
   const sMat = new ShaderMaterial({
     transparent: true, depthWrite: false, fog: true,
     uniforms: { color: { value: new Color('#d9dbe2') }, scale: { value: 600 }, fogColor: { value: new Color() }, fogNear: { value: 1 }, fogFar: { value: 1000 } },
@@ -823,7 +825,7 @@ export function createView3D({ container, state, track, era, collectCars, obstac
         vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
         gl_Position = projectionMatrix * mvPosition;
         gl_PointSize = size * scale / max(0.5, -mvPosition.z);
-        vA = alpha * smoothstep(0.6, 2.5, -mvPosition.z); // no smoke smeared over the lens
+        vA = alpha * smoothstep(0.6, 2.5, -mvPosition.z);
         #include <fog_vertex>
       }`,
     fragmentShader: `uniform vec3 color; varying float vA;
@@ -1083,6 +1085,7 @@ export function createView3D({ container, state, track, era, collectCars, obstac
   }
   const wGeo = new BufferGeometry();
   wGeo.setAttribute('position', new BufferAttribute(seeds, 3));
+  // The drops wrap around the camera so the field always surrounds it; none get giant on the lens.
   const wMat = new ShaderMaterial({
     transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false, toneMapped: false,
     uniforms: { t: { value: 0 }, box: { value: new Vector3(WX, WY, WZ) }, cam: { value: new Vector3() }, color: { value: new Color('#9fb7d8') }, fall: { value: 38 }, drift: { value: 0 }, size: { value: 34 }, streak: { value: 1 } },
@@ -1092,14 +1095,13 @@ export function createView3D({ container, state, track, era, collectCars, obstac
         vec3 p = position * box;
         p.y = mod(p.y - t * fall * (0.8 + position.z * 0.4), box.y);
         p.x = mod(p.x + t * drift + sin(t * 0.7 + position.z * 30.0) * drift * 0.3, box.x);
-        // Wrap around the camera so the field always surrounds it.
         vec3 w = cam + vec3(p.x - box.x * 0.5, p.y - box.y * 0.35, p.z - box.z * 0.8);
         w.x = cam.x + mod(w.x - cam.x + box.x * 0.5, box.x) - box.x * 0.5;
         w.z = cam.z + mod(w.z - cam.z + box.z * 0.8, box.z) - box.z * 0.8;
         vec4 mv = modelViewMatrix * vec4(w, 1.0);
         gl_Position = projectionMatrix * mv;
         gl_PointSize = size / max(1.0, -mv.z);
-        vA = clamp(1.0 - (-mv.z) / box.z, 0.0, 1.0) * smoothstep(3.0, 12.0, -mv.z); // no giant drops on the lens
+        vA = clamp(1.0 - (-mv.z) / box.z, 0.0, 1.0) * smoothstep(3.0, 12.0, -mv.z);
       }`,
     fragmentShader: `uniform vec3 color; uniform float streak; varying float vA;
       void main(){
