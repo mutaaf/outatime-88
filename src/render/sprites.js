@@ -343,7 +343,7 @@ export function drawOverRoad(ctx, rw, rh) {
     ctx.restore();
   }
 
-  // 4.5 LUMEN Holographic AR Racing Line, Target Lock-On Reticles & Pulse Beam Laser
+  // 4.5 LUMEN AR racing line, Target Lock-On Reticles & Pulse Beam Laser
   if (GameState.jarvisArEnabled) {
     // Project Optimal Racing Line Chevrons on the Road
     ctx.strokeStyle = 'rgba(0, 240, 255, 0.38)';
@@ -360,7 +360,7 @@ export function drawOverRoad(ctx, rw, rh) {
       ctx.stroke();
     }
 
-    // Draw Arc Target Lock-On Diamond Bracket around Primary Threat Ahead
+    // Draw the target lock-on diamond bracket around Primary Threat Ahead
     if (GameState.lockedTarget && GameState.lockedTarget.seg && GameState.lockedTarget.seg.p1 && GameState.lockedTarget.seg.p1.screen) {
       const tSeg = GameState.lockedTarget.seg;
       const tCar = GameState.lockedTarget.car;

@@ -934,13 +934,13 @@ export function updateGame(rawDt) {
   // Periodic LUMEN Tactical Telemetry Advisories
   if (Math.floor(GameState.trackPos / 1800) !== Math.floor((GameState.trackPos - worldSpeed * dt) / 1800)) {
     if (GameState.fluxCharge >= 90) {
-      JarvisAI.setStatus('LUMEN: flux core full. Hit 88 MPH to jump.', false);
+      JarvisAI.setStatus('Flux core full. Hit 88 MPH to jump.', false);
     } else if (nearestThreat && nearestThreat.distSegs < 15) {
       JarvisAI.setStatus(`Target locked: ${nearestThreat.car.name} (${nearestThreat.distSegs * 8}m ahead). Press B for Pulse Beam.`, false);
     } else if (Math.abs(curveAhead) > 6) {
       JarvisAI.setStatus(`Sharp ${curveAhead > 0 ? 'right' : 'left'} apex ahead. Recommend counter-steer drift.`, false);
     } else {
-      JarvisAI.setStatus(`LUMEN: ${Math.round(GameState.speed)} MPH. Line and flux core steady.`, false);
+      JarvisAI.setStatus(`${Math.round(GameState.speed)} MPH. Line and flux core steady.`, false);
     }
   }
 

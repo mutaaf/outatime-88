@@ -1229,8 +1229,8 @@ function toggleJarvisArHud() {
   }
   JarvisAI.setStatus(
     GameState.jarvisArEnabled
-      ? 'LUMEN: AR visor and target lock back on.'
-      : 'LUMEN: AR visor off for a clear street view.',
+      ? 'AR visor and target lock back on.'
+      : 'AR visor off for a clear street view.',
     false
   );
 }

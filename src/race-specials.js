@@ -157,7 +157,7 @@ export function activateMidnightSpecial(type) {
 export function fireUnibeam() {
   SoundEngine.init();
   if (GameState.fluxCharge < 18 && GameState.specialCharges <= 0) {
-    JarvisAI.setStatus('LUMEN: the flux core needs 18% charge to fire the pulse beam.', false);
+    JarvisAI.setStatus('The flux core needs 18% charge to fire the pulse beam.', false);
     return;
   }
   GameState.fluxCharge = Math.max(0, GameState.fluxCharge - 18);
@@ -178,10 +178,10 @@ export function fireUnibeam() {
 
   if (hitCar) {
     triggerRivalTakedown(hitCar, '💠 PULSE BEAM TAKEDOWN!');
-    JarvisAI.setStatus(`LUMEN: target ${hitCar.name} down. Pulse beam hit.`, true);
+    JarvisAI.setStatus(`Target ${hitCar.name} down. Pulse beam hit.`, true);
   } else {
     GameState.speed = Math.min(135, GameState.speed + 14);
-    JarvisAI.setStatus('LUMEN: pulse beam fired clear. Overboost applied.', false);
+    JarvisAI.setStatus('Pulse beam fired clear. Overboost applied.', false);
     triggerAnnouncement('💠 PULSE BEAM FIRED!', '+14 MPH PULSE THRUST!', 1100);
   }
 }

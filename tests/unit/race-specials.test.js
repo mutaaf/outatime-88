@@ -194,7 +194,7 @@ describe('fireUnibeam', () => {
     expect(GameState.unibeamTimer).toBe(0.42);
     expect(near.takenDown).toBe(true);
     // LUMEN still names the target, in our own words (0370)
-    expect(called('status')[0][1]).toBe('LUMEN: target NEAR down. Pulse beam hit.');
+    expect(called('status')[0][1]).toBe('Target NEAR down. Pulse beam hit.');
     expect(farther.takenDown || tooClose.takenDown || outOfRange.takenDown).toBe(false);
   });
 

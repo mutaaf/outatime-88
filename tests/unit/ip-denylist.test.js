@@ -24,12 +24,12 @@ const DENYLIST = [
   // ticket 0287: legacy identifiers that advertised borrowed homages (the roster is ROSTER, the pool CAR_POOL)
   'POP_CULTURE', 'MULTIVERSE_POOL',
   // ticket 0370: the co-pilot and roadster borrowed an armoured-suit hero's vocabulary
-  'Arc Mark', 'Arc Pulse', 'Arc-Flux', 'Arc Core',
+  'Arc Mark', 'Arc Pulse', 'Arc-Flux', 'Arc Flux', 'Arc Core', 'Arc-Core', 'Arc Roadster',
 ];
 // Short terms that are substrings of ordinary words ("Orbitron"): matched only when not
 // flanked by letters.
-// 'Mark-88' sits here so the title's .wordmark-88 class is not a hit (0370).
-const DENYLIST_WORDS = ['Tron', 'BMW', 'GMC', 'Honda', 'Akira', 'DMC', 'Mark-88', 'Mark 88'];
+// 'Mark-88' sits here so the title's .wordmark-88 class is not a hit; no bare 'Mk88': the saved ids ARC_MK88 / STARK_MK88 stay (0370).
+const DENYLIST_WORDS = ['Tron', 'BMW', 'GMC', 'Honda', 'Akira', 'DMC', 'Mark-88', 'Mark 88', 'Mark88', 'Mk-88', 'Mk 88'];
 
 // Legacy save-data ids that must stay readable so old saves migrate (AGENTS.md invariant 6).
 // Exact token + exact file only; never player-visible.
@@ -56,6 +56,13 @@ function sourceFiles() {
 }
 
 describe('IP denylist', () => {
+  it('still catches the strings removed in 0370, and not the title wordmark class', () => {
+    for (const old of ['Mark-88 Arc Roadster', 'Arc Mark-88', 'ARC PULSE BEAM FIRED!', 'Arc-Flux core', 'Arc-Core AI', 'MK-88']) {
+      expect(old.match(PATTERN), old).not.toBeNull();
+    }
+    expect('<span class="wordmark-88">88</span>'.match(PATTERN)).toBeNull();
+  });
+
   it('src/ and index.html name no trademarked people, brands or cars', () => {
     const hits = [];
     for (const file of sourceFiles()) {
