@@ -1259,26 +1259,42 @@ function cycleVisualMode() {
   updateEraHud();
 }
 
+// The open still waiting on the garage chunk (null when none): a second Escape/P while it loads
+// takes the pause back instead of asking for the sheet again, which left the race PAUSED.
+let garageOpening = null;
+
 function openGarageModal(focusCarId) {
   InputState.nosOn = false; // a tapped-on NOS (0222) stops when the menu opens, live races included
   const paused = GameState.status === 'PLAYING' && GameState.mode !== 'LIVE';
   if (paused) GameState.status = 'PAUSED'; // live races can't pause
   const focus = typeof focusCarId === 'string' ? focusCarId : null;
+  const req = { paused: paused || !!garageOpening?.paused }; // a superseded open's pause carries over
+  garageOpening = req;
   // Show it once its chunk (and styles) are in, so it never flashes unstyled.
   loadGarageUI().then((ui) => {
+    if (garageOpening !== req) return; // taken back (or superseded) while it loaded
+    garageOpening = null;
     menuNote();
     if (GameState.status === 'PLAYING') return; // a race started while it loaded
     document.getElementById('garageModal').classList.remove('hidden');
     ui.open(focus);
   }, () => { // no sheet came up (0349): a race it paused drives on, and the note says why
-    if (paused && GameState.status === 'PAUSED') GameState.status = 'PLAYING';
+    if (garageOpening !== req) return;
+    garageOpening = null;
+    if (req.paused && GameState.status === 'PAUSED') GameState.status = 'PLAYING';
     menuNote('GARAGE');
   });
 }
 
 function toggleGarageModal() {
   const modal = document.getElementById('garageModal');
-  if (modal.classList.contains('hidden')) {
+  // A race already driving again (pad START, a new race) makes a pending open stale: drop it and pause.
+  if (garageOpening && GameState.status === 'PLAYING') garageOpening = null;
+  if (garageOpening) { // pressed again before the sheet came up: never mind, drive on
+    const { paused } = garageOpening;
+    garageOpening = null;
+    if (paused && GameState.status === 'PAUSED') GameState.status = 'PLAYING';
+  } else if (modal.classList.contains('hidden')) {
     openGarageModal();
   } else {
     modal.classList.add('hidden');
