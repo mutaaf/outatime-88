@@ -102,8 +102,8 @@ export function connectTouch(game) {
     GameState.autoGas = c.autoAccel !== false;
     const gasBtn = document.getElementById('btnGasPedal');
     if (gasBtn) gasBtn.textContent = GameState.autoGas ? '🟢 AUTO-GAS: ON (W)' : '⚪ AUTO-GAS: OFF (W)';
-    if (c.steerAssist && GameState.jarvisMode === 2) GameState.jarvisMode = 0;
-    if (!c.steerAssist && GameState.jarvisMode === 0) GameState.jarvisMode = 2;
+    if (c.steerAssist && GameState.copilotMode === 2) GameState.copilotMode = 0;
+    if (!c.steerAssist && GameState.copilotMode === 0) GameState.copilotMode = 2;
     controls.applySettings();
   }
 

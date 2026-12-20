@@ -1356,7 +1356,7 @@ body.rc-grid-up .tc-guide { opacity: 0 !important; transition: none; }
   .hud-clockbox, .gap, .hud-steer, .hud-gear { background: #020617; }
   #announcerMain, :root #coachCard, #garageModal, #gameOverModal, #startModal, #leaderboardModal, #shareSheet, #settingsModal,
   #leftHudPanel, #centerHudPanel, #rightHudPanel, .racer-modal, .continue-offer { background-color: #020617; }
-  #driftCounterBox, #steerHint, #driverBadgeBar, #jarvisHudBar, #tiltHudBar, .steer-picker { background-color: #020617; }
+  #driftCounterBox, #steerHint, #driverBadgeBar, #copilotHudBar, #tiltHudBar, .steer-picker { background-color: #020617; }
   #startBar { background-color: #0e1629; }
   :root .tc-panel { background: #04050f; }
   :root .home-hook { background: linear-gradient(160deg, #0d0926, #050513); }

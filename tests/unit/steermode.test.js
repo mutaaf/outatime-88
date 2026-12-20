@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   STEER_MODES, STEER_IDS, ASSISTS, availableModes, resolveMode, nextMode, nextAssist, effectiveAssist,
-  savedAssist, assistById, assistForJarvis, mouseSteer, touchMovementFor, MOUSE,
+  savedAssist, assistById, assistForCopilot, mouseSteer, touchMovementFor, MOUSE,
 } from '../../src/steermode.js';
 import { normalizeSettings } from '../../src/settings.js';
 
@@ -45,14 +45,14 @@ describe('modes per device', () => {
 });
 
 describe('co-pilot', () => {
-  it('cycles OFF → SMART ASSIST → AUTOPILOT → OFF on GameState.jarvisMode', () => {
+  it('cycles OFF → SMART ASSIST → AUTOPILOT → OFF on GameState.copilotMode', () => {
     expect(nextAssist('off')).toBe('assist');
     expect(nextAssist('assist')).toBe('auto');
     expect(nextAssist('auto')).toBe('off');
-    expect(assistById('off').jarvis).toBe(2);
-    expect(assistById('assist').jarvis).toBe(0);
-    expect(assistById('auto').jarvis).toBe(1);
-    expect(assistForJarvis(1).id).toBe('auto');
+    expect(assistById('off').copilot).toBe(2);
+    expect(assistById('assist').copilot).toBe(0);
+    expect(assistById('auto').copilot).toBe(1);
+    expect(assistForCopilot(1).id).toBe('auto');
     expect(ASSISTS).toHaveLength(3);
   });
   it('live races skip autopilot (friends drive their own cars) but keep smart assist', () => {

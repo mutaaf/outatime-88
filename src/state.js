@@ -85,8 +85,8 @@ export const GameState = {
   flyingWrecks: [], // Rivals launched into the air on Takedown!
   missions: null, // this run's three missions (src/missions.js, ticket 0026)
   // LUMEN co-pilot state
-  jarvisMode: 2, // Default to 100% pure manual player control
-  jarvisArEnabled: true,
+  copilotMode: 2, // Default to 100% pure manual player control
+  copilotArEnabled: true,
   lockedTarget: null,
   unibeamTimer: 0,
   unibeamTargetX: 0,

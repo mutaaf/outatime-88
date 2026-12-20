@@ -50,12 +50,12 @@ test.describe('desktop', () => {
   test('I cycles the co-pilot; the pill tap cycles steering and a right-click opens the picker', async ({ page }) => {
     const problems = watchPage(page);
     await race(page);
-    const jarvis = () => page.evaluate(() => window.__OT.GameState.jarvisMode);
-    expect(await jarvis()).toBe(2); // ASSIST OFF
+    const copilot = () => page.evaluate(() => window.__OT.GameState.copilotMode);
+    expect(await copilot()).toBe(2); // ASSIST OFF
     await page.keyboard.press('KeyI');
-    expect(await jarvis()).toBe(0); // SMART ASSIST
+    expect(await copilot()).toBe(0); // SMART ASSIST
     await page.keyboard.press('KeyI');
-    expect(await jarvis()).toBe(1); // AUTOPILOT
+    expect(await copilot()).toBe(1); // AUTOPILOT
     await expect(pill(page)).toHaveAttribute('data-assist', 'auto');
     await pill(page).click();
     await expect(pill(page)).toHaveAttribute('data-mode', 'mouse');
@@ -65,7 +65,7 @@ test.describe('desktop', () => {
     await expect(picker.locator('[data-steer-mode="mouse"]')).toHaveAttribute('aria-pressed', 'true');
     await picker.locator('[data-assist="off"]').click();
     await expect(picker).toBeHidden();
-    expect(await jarvis()).toBe(2);
+    expect(await copilot()).toBe(2);
     await expect(pill(page)).toHaveAttribute('data-assist', 'off');
     expect(problems).toEqual([]);
   });
@@ -81,7 +81,7 @@ test.describe('desktop', () => {
     await modal.locator('[data-steer-mode="mouse"]').click();
     await expect(modal.locator('[data-steer-mode="mouse"]')).toHaveAttribute('aria-pressed', 'true');
     await modal.locator('[data-assist="assist"]').click();
-    expect(await page.evaluate(() => window.__OT.GameState.jarvisMode)).toBe(0);
+    expect(await page.evaluate(() => window.__OT.GameState.copilotMode)).toBe(0);
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('outatime_cruisn_88_save_v2')).settings)).toMatchObject({ steer: 'mouse', assist: 'assist' });
     expect(problems).toEqual([]);
   });

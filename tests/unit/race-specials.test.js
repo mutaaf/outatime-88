@@ -26,7 +26,7 @@ vi.mock('../../src/main.js', () => ({
     SoundEngine: h.SoundEngine,
     track: h.track
   },
-  JarvisAI: { setStatus: h.log('status') },
+  CoPilot: { setStatus: h.log('status') },
   LiveTraffic: h.LiveTraffic,
   burstSparks: h.log('sparks'),
   triggerAnnouncement: h.log('announce')

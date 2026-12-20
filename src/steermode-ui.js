@@ -87,10 +87,10 @@ export function initSteerModes({ announce, toggleTilt, recenterTilt, touch }) {
 
   function applyAssist() {
     const a = assistById(effectiveAssist(assist, live()));
-    GameState.jarvisMode = a.jarvis;
+    GameState.copilotMode = a.copilot;
     const c = SaveStore.data.controls;
     if (c) c.steerAssist = a.id === 'assist';
-    const legacy = $('btnJarvisMode');
+    const legacy = $('btnCopilotMode');
     if (legacy) legacy.textContent = `${a.icon} AI: ${a.label} (I)`;
   }
 

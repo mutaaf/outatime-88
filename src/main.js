@@ -2,7 +2,7 @@ import './fonts.js';
 import './styles.css';
 import { boardsDebug } from './billboards.js';
 import { preloadBackdrops, resetBackdrop, backdropDebug, setBackdropQuality } from './backdrop.js';
-import { WORLD_LEVELS, ERAS, UNDERGLOW_OPTIONS, LIVERY_OPTIONS, ROSTER, CAR_POOL, UPGRADE_DEFS, JARVIS_MODES, ROAD_CFG, PACE_MODES, CAMERA_MODES } from './data.js';
+import { WORLD_LEVELS, ERAS, UNDERGLOW_OPTIONS, LIVERY_OPTIONS, ROSTER, UPGRADE_DEFS, COPILOT_MODES, ROAD_CFG, PACE_MODES, CAMERA_MODES } from './data.js';
 import { SaveStore, freshSaveData } from './save.js';
 import { GameState } from './state.js';
 import { SoundEngine, setAudioHooks, loadMusic } from './audio.js';
@@ -144,12 +144,12 @@ export function burstSparks(count, hue, power = 1) {
 // --- GLOBAL GAME STATE ---
 
 
-export const JarvisAI = {
+export const CoPilot = {
   lastSpokenTime: 0,
   setStatus(text, speakAloud = false) {
-    const el = document.getElementById('jarvisStatusText');
+    const el = document.getElementById('copilotStatusText');
     if (el) el.textContent = text;
-    if (speakAloud && GameState.jarvisArEnabled && !SoundEngine.muted && SoundEngine.volume > 0 && window.speechSynthesis) {
+    if (speakAloud && GameState.copilotArEnabled && !SoundEngine.muted && SoundEngine.volume > 0 && window.speechSynthesis) {
       const now = Date.now();
       if (now - this.lastSpokenTime > 4500) {
         this.lastSpokenTime = now;
@@ -952,9 +952,9 @@ function bindAllControls() {
     if (c === 'KeyQ') InputState.twoWheelPressed = true;
     if (c === 'KeyF') InputState.slamPressed = true;
     if (c === 'KeyB') fireUnibeam();
-    if (c === 'KeyI') cycleJarvisMode();
+    if (c === 'KeyI') cycleCopilotMode();
     if (c === 'KeyK' && steerModes) steerModes.cycleMode(e.shiftKey ? -1 : 1);
-    if (c === 'KeyJ') toggleJarvisArHud();
+    if (c === 'KeyJ') toggleCopilotArHud();
     if (c === 'KeyG') cyclePaceMode();
     if (c === 'KeyC') cycleCameraMode();
     if (c === 'KeyV') cycleVisualMode();
@@ -1007,8 +1007,8 @@ function bindAllControls() {
   document.getElementById('btnAbilityAgro').addEventListener('click', () => activateMidnightSpecial('AGRO'));
   document.getElementById('btnAbilityRoar').addEventListener('click', () => activateMidnightSpecial('ROAR'));
   document.getElementById('btnPulseBeam').addEventListener('click', () => { fireUnibeam(); });
-  document.getElementById('btnJarvisMode').addEventListener('click', cycleJarvisMode);
-  document.getElementById('btnJarvisArToggle').addEventListener('click', toggleJarvisArHud);
+  document.getElementById('btnCopilotMode').addEventListener('click', cycleCopilotMode);
+  document.getElementById('btnCopilotArToggle').addEventListener('click', toggleCopilotArHud);
   document.getElementById('btnTwoWheel').addEventListener('click', () => { SoundEngine.init(); InputState.twoWheelPressed = true; });
   document.getElementById('btnSideSlam').addEventListener('click', () => { SoundEngine.init(); InputState.slamPressed = true; });
 
@@ -1215,20 +1215,20 @@ export function syncAudioUI() {
 }
 
 // The co-pilot: OFF → SMART ASSIST → AUTOPILOT (src/steermode-ui.js saves it; I or the pill).
-function cycleJarvisMode() {
+function cycleCopilotMode() {
   if (steerModes) steerModes.cycleAssist();
-  const m = JARVIS_MODES[GameState.jarvisMode];
-  if (m) JarvisAI.setStatus(m.desc, true);
+  const m = COPILOT_MODES[GameState.copilotMode];
+  if (m) CoPilot.setStatus(m.desc, true);
 }
 
-function toggleJarvisArHud() {
-  GameState.jarvisArEnabled = !GameState.jarvisArEnabled;
-  const btn = document.getElementById('btnJarvisArToggle');
+function toggleCopilotArHud() {
+  GameState.copilotArEnabled = !GameState.copilotArEnabled;
+  const btn = document.getElementById('btnCopilotArToggle');
   if (btn) {
-    btn.textContent = GameState.jarvisArEnabled ? '💠 AR HUD: ON (J)' : '💠 AR HUD: OFF (J)';
+    btn.textContent = GameState.copilotArEnabled ? '💠 AR HUD: ON (J)' : '💠 AR HUD: OFF (J)';
   }
-  JarvisAI.setStatus(
-    GameState.jarvisArEnabled
+  CoPilot.setStatus(
+    GameState.copilotArEnabled
       ? 'AR visor and target lock back on.'
       : 'AR visor off for a clear street view.',
     false

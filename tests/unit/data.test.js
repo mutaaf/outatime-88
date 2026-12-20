@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { SCENE_IDS } from '../../src/scenes/stage.js';
-import { WORLD_LEVELS, ERAS, ROSTER, CAR_POOL, LIVERY_OPTIONS, UPGRADE_DEFS, PACE_MODES, CAMERA_MODES } from '../../src/data.js';
+import { WORLD_LEVELS, ERAS, ROSTER, LIVERY_OPTIONS, UPGRADE_DEFS, PACE_MODES, CAMERA_MODES } from '../../src/data.js';
 
 describe('game content integrity', () => {
   it('levels are indexed contiguously and reference valid eras', () => {
@@ -53,9 +53,9 @@ describe('game content integrity', () => {
     expect(CAMERA_MODES.length).toBeGreaterThan(0);
   });
 
-  it('every roster and multiverse car uses a body shape the renderer knows', () => {
+  it('every roster car uses a body shape the renderer knows', () => {
     const SHAPES = ['GULLWING', 'MUSCLE', 'SCANNER', 'ROCKET', 'LIGHTCYCLE', 'TUNER_WING', 'HEAVY_VAN', 'ROADSTER'];
-    for (const c of [...ROSTER, ...CAR_POOL]) expect(SHAPES).toContain(c.shape);
+    for (const c of ROSTER) expect(SHAPES).toContain(c.shape);
   });
 
   it('livery ids are unique', () => {

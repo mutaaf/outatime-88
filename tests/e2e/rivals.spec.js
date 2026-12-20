@@ -11,7 +11,7 @@ for (const mode of ['ARCADE', 'INFINITE']) test(`rivals race for real (${mode}):
   // The AI chunk is fetched at boot; every rival on the grid drives with a brain.
   await page.waitForFunction(() => window.__OT.traffic().racers.length === 5 && window.__OT.traffic().racers.every((r) => r.ai));
   // Let the co-pilot drive you so the race plays out the same way on any machine.
-  await page.evaluate(() => { window.__OT.GameState.jarvisMode = 1; window.__OT.GameState.autoGas = true; });
+  await page.evaluate(() => { window.__OT.GameState.copilotMode = 1; window.__OT.GameState.autoGas = true; });
   await page.waitForFunction(() => window.__OT.GameState.racePhase === 'RACING', null, { timeout: 20_000 });
 
   const sample = () => page.evaluate(() => {
