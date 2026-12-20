@@ -25,7 +25,7 @@ const frozenFrames = (page, frames, busy = false) => page.evaluate(([frames, bus
     [...t.racers, ...t.traffic].slice(0, 4).forEach((c, i) => Object.assign(c, {
       worldZ: g.trackPos + 400 + i * 250, offset: i % 2 ? 0.45 : -0.45, takenDown: false, yaw: 0, y: 0, suspY: 0, nosActive: i % 2 === 0,
     }));
-    Object.assign(g, { jarvisArEnabled: true, warpFxTimer: 0.5, nosBurning: true });
+    Object.assign(g, { copilotArEnabled: true, warpFxTimer: 0.5, nosBurning: true });
   }
   const c = document.getElementById('gameCanvas'), ctx = c.getContext('2d');
   const out = [];

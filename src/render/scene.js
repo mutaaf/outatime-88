@@ -133,7 +133,7 @@ export function renderScene() {
   drawWeather(ctx, rw, rh);
 
   // 5.5 Draw LUMEN Curved Helmet Visor Telemetry Brackets on Screen Edges
-  if (GameState.jarvisArEnabled) {
+  if (GameState.copilotArEnabled) {
     ctx.strokeStyle = 'rgba(0, 240, 255, 0.28)';
     ctx.lineWidth = 1.5;
     // Left Visor Arc

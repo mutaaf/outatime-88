@@ -1,7 +1,7 @@
 ---
 id: 0371
 title: Retire the JarvisAI identifiers and delete the unused CAR_POOL table (no behaviour change)
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: tech-health

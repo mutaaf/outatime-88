@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { UPGRADE_DEFS, ROSTER, CAR_POOL } from '../../src/data.js';
+import { UPGRADE_DEFS, ROSTER } from '../../src/data.js';
 import { CAUSES, causeOf } from '../../src/hazards.js';
 import { PICKUPS } from '../../src/pickups.js';
 
@@ -51,7 +51,7 @@ describe('fuel vocabulary is FLUX, not the film\'s (0355)', () => {
   });
 
   it('perks, car titles, upgrades and death causes use invented words', () => {
-    const tables = [UPGRADE_DEFS, ROSTER, CAR_POOL, Object.values(CAUSES)];
+    const tables = [UPGRADE_DEFS, ROSTER, Object.values(CAUSES)];
     for (const row of tables.flat()) {
       for (const [k, v] of Object.entries(row)) if (typeof v === 'string') expect(v, k).not.toMatch(BANNED);
     }

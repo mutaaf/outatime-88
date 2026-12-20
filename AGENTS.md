@@ -148,7 +148,7 @@ index.html          Markup: canvas, HUD, touch controls, start/garage/results mo
                       watchdog shows 10 s in (once the tab is in view) unless main's boot set window.__otBooted (taken down if it boots late)
 guide/              Player guide (0261): static page at /outatime/guide/, its own Vite entry; NO script, ads or
                       analytics. Keep its facts true when gameplay changes (controls, numbers, modes)
-src/main.js         Entry: what the title needs on its first frame — JarvisAI assist modes ·
+src/main.js         Entry: what the title needs on its first frame — CoPilot assist modes ·
                       LiveTraffic's data and init · UI (roster, level select, garage) ·
                       bindAllControls() · mainLoop(); exports what the race step and src/render/
                       read (RS = state both write, RACE_DEPS = shared modules)

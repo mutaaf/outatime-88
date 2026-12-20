@@ -344,7 +344,7 @@ export function drawOverRoad(ctx, rw, rh) {
   }
 
   // 4.5 LUMEN AR racing line, Target Lock-On Reticles & Pulse Beam Laser
-  if (GameState.jarvisArEnabled) {
+  if (GameState.copilotArEnabled) {
     // Project Optimal Racing Line Chevrons on the Road
     ctx.strokeStyle = 'rgba(0, 240, 255, 0.38)';
     ctx.lineWidth = 1.5;

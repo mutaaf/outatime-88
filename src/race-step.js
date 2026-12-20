@@ -4,7 +4,7 @@
 // in a race ever waits. It reads main's state through main.js's exports; anything both sides
 // write lives on the shared RS object.
 import {
-  RACE_DEPS, DEBUG_MODE, JarvisAI, LiveTraffic, RAI, RS, activeCarParams,
+  RACE_DEPS, DEBUG_MODE, CoPilot, LiveTraffic, RAI, RS, activeCarParams,
   announcer, aiRoad, burstSparks, coarsePointer, drive, gfxQ, lateral, live,
   loadRunnerUi, pickupArt, runStats, runnerMod,
   smoke2d, sparks, steerModes, storm, syncRunnerUi, touch, triggerAnnouncement, updateEraHud, view3d
@@ -848,7 +848,7 @@ export function updateGame(rawDt) {
   const distBefore = GameState.distance;
   GameState.distance += GameState.speed * dt;
   GameState.raceTime += rawDt;
-  fairStep(RS.fair, rawDt * 1000, GameState.playerY, GameState.speed, GameState.jarvisMode === 1); // ticket 0180
+  fairStep(RS.fair, rawDt * 1000, GameState.playerY, GameState.speed, GameState.copilotMode === 1); // ticket 0180
   ghostRecorder.sample(GameState.raceTime, GameState.distance, GameState.playerX); // ticket 0092
   GameState.score += Math.floor(GameState.speed * dt * 2.2 * GameState.combo * (GameState.runMult || 1)); // ×Endless level (0151)
   // The finish line (ticket 0051): three laps of the level's race length.
@@ -904,7 +904,7 @@ export function updateGame(rawDt) {
   }
 
   // LUMEN Co-Pilot Steering Logic (Mode 0: Smart Assist, Mode 1: Full Autopilot)
-  if (GameState.jarvisMode === 1) {
+  if (GameState.copilotMode === 1) {
     // FULL AUTOPILOT: Steer toward optimal lane, dodge non-rammable traffic, grab plutonium, and auto-warp!
     let desiredX = 0;
     if (bestCollectible && bestCollectible.distSegs < 16) {
@@ -922,7 +922,7 @@ export function updateGame(rawDt) {
     if (GameState.fluxCharge >= 95 && GameState.speed >= 86) {
       InputState.boostPressed = true;
     }
-  } else if (GameState.jarvisMode === 0 && Math.abs(steerInput) < 0.08 && digitalSteer === 0) {
+  } else if (GameState.copilotMode === 0 && Math.abs(steerInput) < 0.08 && digitalSteer === 0) {
     // SMART ASSIST: Gently keep the player car centered on curves & nudge away from head-on bumper hits
     const recenter = -GameState.playerX * 0.35 + (currentSeg ? currentSeg.curve * 0.08 : 0);
     steerInput += Math.max(-0.45, Math.min(0.45, recenter));
@@ -934,18 +934,18 @@ export function updateGame(rawDt) {
   // Periodic LUMEN Tactical Telemetry Advisories
   if (Math.floor(GameState.trackPos / 1800) !== Math.floor((GameState.trackPos - worldSpeed * dt) / 1800)) {
     if (GameState.fluxCharge >= 90) {
-      JarvisAI.setStatus('Flux core full. Hit 88 MPH to jump.', false);
+      CoPilot.setStatus('Flux core full. Hit 88 MPH to jump.', false);
     } else if (nearestThreat && nearestThreat.distSegs < 15) {
-      JarvisAI.setStatus(`Target locked: ${nearestThreat.car.name} (${nearestThreat.distSegs * 8}m ahead). Press B for Pulse Beam.`, false);
+      CoPilot.setStatus(`Target locked: ${nearestThreat.car.name} (${nearestThreat.distSegs * 8}m ahead). Press B for Pulse Beam.`, false);
     } else if (Math.abs(curveAhead) > 6) {
-      JarvisAI.setStatus(`Sharp ${curveAhead > 0 ? 'right' : 'left'} apex ahead. Recommend counter-steer drift.`, false);
+      CoPilot.setStatus(`Sharp ${curveAhead > 0 ? 'right' : 'left'} apex ahead. Recommend counter-steer drift.`, false);
     } else {
-      JarvisAI.setStatus(`${Math.round(GameState.speed)} MPH. Line and flux core steady.`, false);
+      CoPilot.setStatus(`${Math.round(GameState.speed)} MPH. Line and flux core steady.`, false);
     }
   }
 
   const analogSteer = Math.max(-1.25, Math.min(1.25, steerInput));
-  const autopilot = GameState.jarvisMode === 1;
+  const autopilot = GameState.copilotMode === 1;
   steerInput = stepSteer(steerWheel, autopilot ? 0 : digitalSteer, analogSteer, rawDt, GameState.speed, GameState.isDrifting);
   GameState.steerInput = steerInput; // published for the renderers (3D front wheels)
   GameState.braking = Boolean(braking);

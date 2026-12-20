@@ -21,8 +21,10 @@ const DENYLIST = [
   'Vandura', 'La Bomba',
   // ticket 0018: real places/routes and parody car names
   'Mulholland', 'Wangan', 'Tokyo', 'Sentry-2000', 'Sentry 2000', 'Sentry2000', 'Go-Rocket', 'Go Rocket',
-  // ticket 0287: legacy identifiers that advertised borrowed homages (the roster is ROSTER, the pool CAR_POOL)
+  // ticket 0287: legacy identifiers that advertised borrowed homages (the roster is ROSTER)
   'POP_CULTURE', 'MULTIVERSE_POOL',
+  // ticket 0371: the co-pilot is CoPilot / copilot* (LUMEN on screen); the unused driver pool is gone
+  'Jarvis', 'CAR_POOL',
   // ticket 0370: the co-pilot and roadster borrowed an armoured-suit hero's vocabulary
   'Arc Mark', 'Arc Pulse', 'Arc-Flux', 'Arc Flux', 'Arc Core', 'Arc-Core', 'Arc Roadster',
 ];
@@ -61,6 +63,13 @@ describe('IP denylist', () => {
       expect(old.match(PATTERN), old).not.toBeNull();
     }
     expect('<span class="wordmark-88">88</span>'.match(PATTERN)).toBeNull();
+  });
+
+  it('still catches the legacy identifiers retired in 0371', () => {
+    for (const old of ['JarvisAI', 'JARVIS_MODES', 'jarvisStatusText', 'GameState.jarvisMode', 'btnJarvisArToggle', 'CAR_POOL']) {
+      expect(old.match(PATTERN), old).not.toBeNull();
+    }
+    expect('CoPilot.setStatus(); GameState.copilotMode'.match(PATTERN)).toBeNull();
   });
 
   it('src/ and index.html name no trademarked people, brands or cars', () => {

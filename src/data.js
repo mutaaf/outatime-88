@@ -448,24 +448,6 @@ export const ROSTER = [
   }
 ];
 
-export const CAR_POOL = [
-  { driver: 'Drs. Penn & Okafor', car: 'Spectre-1 Wagon', franchise: 'Paranormal Patrol', body: '#f8fafc', cabin: '#dc2626', glow: '#22c55e', shape: 'HEAVY_VAN' },
-  { driver: 'Lulu Baxter', car: 'Lucky Bug #35', franchise: 'Garage Gremlins', body: '#f8fafc', cabin: '#2563eb', glow: '#ef4444', shape: 'TUNER_WING' },
-  { driver: 'Sunset Hero', car: "'86 Rosso Spider", franchise: 'Coastline Cruisers', body: '#dc2626', cabin: '#fde047', glow: '#ff5500', shape: 'GULLWING' },
-  { driver: 'Blade Ito', car: 'M-Spec Street Legend', franchise: 'Harbor Ten', body: '#e2e8f0', cabin: '#1d4ed8', glow: '#38bdf8', shape: 'TUNER_WING' },
-  { driver: 'Commander Vireo', car: 'Blue Vireo #07', franchise: 'Zero-G League', body: '#1d4ed8', cabin: '#facc15', glow: '#00f0ff', shape: 'ROCKET' },
-  { driver: 'Nyx Halden', car: 'Turbo-R Vector', franchise: 'Neon Sprawl', body: '#1e293b', cabin: '#00f0ff', glow: '#ff007f', shape: 'GULLWING' },
-  { driver: 'The Night Warden', car: 'Warden Tank Coupe', franchise: 'Old Harbor City', body: '#090a0f', cabin: '#f59e0b', glow: '#f59e0b', shape: 'HEAVY_VAN' },
-  { driver: 'Mika Rose', car: 'Pink Spec Roadster S2', franchise: 'Harbor Tuners', body: '#ec4899', cabin: '#fbcfe8', glow: '#f43f5e', shape: 'TUNER_WING' },
-  { driver: 'Jun Sato', car: 'Fortune Widebody Rotary', franchise: 'Drift Kings East', body: '#ea580c', cabin: '#090a0f', glow: '#ff5500', shape: 'TUNER_WING' },
-  { driver: 'Cody & Clay Brandt', car: "'69 Moonshine Stocker", franchise: 'Backroads County', body: '#ea580c', cabin: '#fef08a', glow: '#f59e0b', shape: 'MUSCLE' },
-  { driver: 'The Outlaw', car: "'77 Black & Gold Eagle", franchise: 'Long-Haul Run', body: '#090a0f', cabin: '#eab308', glow: '#eab308', shape: 'SCANNER' },
-  { driver: 'Vic Harlan', car: "'58 Crimson Widow", franchise: 'Haunted Garage', body: '#b91c1c', cabin: '#f8fafc', glow: '#ff1e1e', shape: 'MUSCLE' },
-  { driver: 'Aya Kisaragi', car: 'Solace Type-S', franchise: 'Ridgeline Circuit', body: '#f8fafc', cabin: '#e11d48', glow: '#00f0ff', shape: 'ROCKET' },
-  { driver: 'Sgt. Dana Pike', car: 'Frontier Scout Buggy', franchise: 'Colony Marines', body: '#3f6212', cabin: '#a3e635', glow: '#84cc16', shape: 'HEAVY_VAN' },
-  { driver: 'Coast-to-Coast Champ', car: 'Boulevard Bomber Lowrider', franchise: 'Boulevard Kings', body: '#eab308', cabin: '#7c3aed', glow: '#d946ef', shape: 'MUSCLE' }
-];
-
 // --- UPGRADE DEFINITIONS ---
 export const UPGRADE_DEFS = [
   {
@@ -500,7 +482,7 @@ export const UPGRADE_DEFS = [
 
 // --- SYNTHESIZED AUDIO ENGINE (Engine RPM + Drift Screech + Siren + Synthwave) ---
 
-export const JARVIS_MODES = [
+export const COPILOT_MODES = [
   { id: 'ASSIST', label: '🤖 AI: ASSIST (I)', desc: 'LUMEN Smart Trajectory & Cornering Assist engaged.' },
   { id: 'AUTOPILOT', label: '🤖 AI: AUTOPILOT (I)', desc: 'Full LUMEN Autonomous Driving Protocol engaged. Sit back.' },
   { id: 'MANUAL', label: '🤖 AI: MANUAL (I)', desc: 'Manual flight control transferred to you. AR HUD remains online.' }

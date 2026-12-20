@@ -14,11 +14,11 @@ export const STEER_MODES = Object.freeze({
 });
 export const STEER_IDS = Object.keys(STEER_MODES);
 
-// Co-pilot levels, mapped onto GameState.jarvisMode (0 assist, 1 autopilot, 2 manual).
+// Co-pilot levels, mapped onto GameState.copilotMode (0 assist, 1 autopilot, 2 manual).
 export const ASSISTS = Object.freeze([
-  { id: 'off', jarvis: 2, label: 'ASSIST OFF', icon: '🙌', hint: 'ALL YOU' },
-  { id: 'assist', jarvis: 0, label: 'SMART ASSIST', icon: '🛟', hint: 'KEEPS YOU OFF THE WALLS WHEN YOU LET GO' },
-  { id: 'auto', jarvis: 1, label: 'AUTOPILOT', icon: '🤖', hint: 'THE CAR DRIVES ITSELF' },
+  { id: 'off', copilot: 2, label: 'ASSIST OFF', icon: '🙌', hint: 'ALL YOU' },
+  { id: 'assist', copilot: 0, label: 'SMART ASSIST', icon: '🛟', hint: 'KEEPS YOU OFF THE WALLS WHEN YOU LET GO' },
+  { id: 'auto', copilot: 1, label: 'AUTOPILOT', icon: '🤖', hint: 'THE CAR DRIVES ITSELF' },
 ]);
 export const ASSIST_IDS = ASSISTS.map((a) => a.id);
 
@@ -50,7 +50,7 @@ export function nextMode(cur, list, dir = 1) {
 }
 
 export const assistById = (id) => ASSISTS.find((a) => a.id === id) || ASSISTS[0];
-export const assistForJarvis = (j) => ASSISTS.find((a) => a.jarvis === j) || ASSISTS[0];
+export const assistForCopilot = (j) => ASSISTS.find((a) => a.copilot === j) || ASSISTS[0];
 
 /**
  * The next assist level. Live races skip AUTOPILOT: friends racing each other drive their own
