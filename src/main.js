@@ -1229,8 +1229,8 @@ function toggleJarvisArHud() {
   }
   JarvisAI.setStatus(
     GameState.jarvisArEnabled
-      ? 'Holographic Mark-88 AR Visor & Target Lock restored.'
-      : 'AR Visor projection minimized for unobstructed street view.',
+      ? 'LUMEN: AR visor and target lock back on.'
+      : 'LUMEN: AR visor off for a clear street view.',
     false
   );
 }

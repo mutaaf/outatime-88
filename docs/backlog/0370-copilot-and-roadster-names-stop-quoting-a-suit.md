@@ -1,12 +1,12 @@
 ---
 id: 0370
 title: The co-pilot, the Arc Roadster and its livery stop borrowing an armoured-suit hero's vocabulary
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: authenticity
 created: 2026-12-20
-pr:
+pr: 434
 ---
 
 ## Why

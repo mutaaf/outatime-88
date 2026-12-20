@@ -84,7 +84,7 @@ export const GameState = {
   lightningBolts: [],
   flyingWrecks: [], // Rivals launched into the air on Takedown!
   missions: null, // this run's three missions (src/missions.js, ticket 0026)
-  // LUMEN Co-Pilot / Mark-88 State
+  // LUMEN co-pilot state
   jarvisMode: 2, // Default to 100% pure manual player control
   jarvisArEnabled: true,
   lockedTarget: null,

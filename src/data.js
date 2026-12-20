@@ -242,7 +242,7 @@ export const UNDERGLOW_OPTIONS = [
   { name: 'Crimson Red', color: '#ef4444' }
 ];
 export const LIVERY_OPTIONS = [
-  { id: 'ARC_MK88', name: 'Arc Mark-88', body: '#b91c1c', cabin: '#facc15' },
+  { id: 'ARC_MK88', name: 'Ember Gold', body: '#b91c1c', cabin: '#facc15' },
   { id: 'STAINLESS', name: 'Brushed Stainless', body: '#94a3b8', cabin: '#cbd5e1' },
   { id: 'MIDNIGHT_BLACK', name: 'Midnight Matte', body: '#1e293b', cabin: '#475569' },
   { id: 'GOLD_88', name: 'Gold Chrome 88', body: '#eab308', cabin: '#fef08a' },
@@ -416,7 +416,7 @@ export const ROSTER = [
   {
     id: 'ARC_ROADSTER_88',
     driver: 'Ada Voss & LUMEN',
-    car: 'Mark-88 Arc Roadster',
+    car: 'Voss Aurora Roadster',
     franchise: 'Voss Dynamics',
     massKg: 1380,
     maxHp: 108,

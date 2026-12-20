@@ -23,10 +23,13 @@ const DENYLIST = [
   'Mulholland', 'Wangan', 'Tokyo', 'Sentry-2000', 'Sentry 2000', 'Sentry2000', 'Go-Rocket', 'Go Rocket',
   // ticket 0287: legacy identifiers that advertised borrowed homages (the roster is ROSTER, the pool CAR_POOL)
   'POP_CULTURE', 'MULTIVERSE_POOL',
+  // ticket 0370: the co-pilot and roadster borrowed an armoured-suit hero's vocabulary
+  'Arc Mark', 'Arc Pulse', 'Arc-Flux', 'Arc Core',
 ];
 // Short terms that are substrings of ordinary words ("Orbitron"): matched only when not
 // flanked by letters.
-const DENYLIST_WORDS = ['Tron', 'BMW', 'GMC', 'Honda', 'Akira', 'DMC'];
+// 'Mark-88' sits here so the title's .wordmark-88 class is not a hit (0370).
+const DENYLIST_WORDS = ['Tron', 'BMW', 'GMC', 'Honda', 'Akira', 'DMC', 'Mark-88', 'Mark 88'];
 
 // Legacy save-data ids that must stay readable so old saves migrate (AGENTS.md invariant 6).
 // Exact token + exact file only; never player-visible.

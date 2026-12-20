@@ -387,7 +387,7 @@ export function drawOverRoad(ctx, rw, rh) {
       }
     }
 
-    // Draw Arc Pulse Beam Laser when fired!
+    // Draw the pulse beam when fired!
     if (GameState.unibeamTimer > 0) {
       const bx = GameState.unibeamTargetX || (rw * 0.5);
       const by = GameState.unibeamTargetY || (rh * 0.48);

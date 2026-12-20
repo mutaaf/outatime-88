@@ -10,6 +10,16 @@ describe('game content integrity', () => {
     });
   });
 
+  it('no roster car or livery is named "Mark-N" or "Arc" (0370)', () => {
+    for (const c of ROSTER) {
+      for (const k of ['car', 'driver', 'franchise', 'perk']) expect(c[k] ?? '').not.toMatch(/mark[- ]?\d|\barc\b/i);
+    }
+    for (const l of LIVERY_OPTIONS) expect(l.name).not.toMatch(/mark[- ]?\d|\barc\b/i);
+    // the saved ids stay (invariant 6)
+    expect(ROSTER.some((c) => c.id === 'ARC_ROADSTER_88')).toBe(true);
+    expect(LIVERY_OPTIONS.some((l) => l.id === 'ARC_MK88')).toBe(true);
+  });
+
   it('level and roster ids are unique', () => {
     const lvlIds = WORLD_LEVELS.map((l) => l.id);
     expect(new Set(lvlIds).size).toBe(lvlIds.length);
