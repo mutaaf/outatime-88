@@ -1,5 +1,5 @@
 // Race specials (0227): the side-slam rival takedown, the street-crew specials (ZONE / AGRO /
-// ROAR) and the Arc Pulse Beam, carved out of src/race-step.js with no behaviour change. Only
+// ROAR) and the pulse beam, carved out of src/race-step.js with no behaviour change. Only
 // race-step.js imports this, so it lands in the same lazy chunk (never a chunk of its own).
 import {
   RACE_DEPS, JarvisAI, LiveTraffic, burstSparks, triggerAnnouncement
@@ -153,11 +153,11 @@ export function activateMidnightSpecial(type) {
   RF.updateLiveHud();
 }
 
-// The Arc Pulse Beam (B key / pulse button): moved out of main with the rest of race-only code.
+// The pulse beam (B key / pulse button): moved out of main with the rest of race-only code.
 export function fireUnibeam() {
   SoundEngine.init();
   if (GameState.fluxCharge < 18 && GameState.specialCharges <= 0) {
-    JarvisAI.setStatus('Arc Core needs 18% Flux energy to fire the Pulse Beam.', false);
+    JarvisAI.setStatus('The flux core needs 18% charge to fire the pulse beam.', false);
     return;
   }
   GameState.fluxCharge = Math.max(0, GameState.fluxCharge - 18);
@@ -177,12 +177,12 @@ export function fireUnibeam() {
   }
 
   if (hitCar) {
-    triggerRivalTakedown(hitCar, '💠 ARC PULSE TAKEDOWN!');
-    JarvisAI.setStatus(`Target ${hitCar.name} neutralized via Mark-88 Arc Pulse Beam.`, true);
+    triggerRivalTakedown(hitCar, '💠 PULSE BEAM TAKEDOWN!');
+    JarvisAI.setStatus(`Target ${hitCar.name} down. Pulse beam hit.`, true);
   } else {
     GameState.speed = Math.min(135, GameState.speed + 14);
-    JarvisAI.setStatus('Arc Pulse Beam discharged. Pulse overboost applied.', false);
-    triggerAnnouncement('💠 ARC PULSE BEAM FIRED!', '+14 MPH PULSE THRUST!', 1100);
+    JarvisAI.setStatus('Pulse beam fired clear. Overboost applied.', false);
+    triggerAnnouncement('💠 PULSE BEAM FIRED!', '+14 MPH PULSE THRUST!', 1100);
   }
 }
 

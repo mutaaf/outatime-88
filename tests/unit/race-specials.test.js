@@ -193,6 +193,8 @@ describe('fireUnibeam', () => {
     expect(GameState.fluxCharge).toBe(12 + 32); // spent 18, the takedown pays it back
     expect(GameState.unibeamTimer).toBe(0.42);
     expect(near.takenDown).toBe(true);
+    // LUMEN still names the target, in our own words (0370)
+    expect(called('status')[0][1]).toBe('Target NEAR down. Pulse beam hit.');
     expect(farther.takenDown || tooClose.takenDown || outOfRange.takenDown).toBe(false);
   });
 
@@ -201,7 +203,7 @@ describe('fireUnibeam', () => {
     GameState.speed = 130;
     sp.fireUnibeam();
     expect(GameState.speed).toBe(135);
-    expect(called('announce')[0][1]).toBe('💠 ARC PULSE BEAM FIRED!');
+    expect(called('announce')[0][1]).toBe('💠 PULSE BEAM FIRED!');
   });
 });
 

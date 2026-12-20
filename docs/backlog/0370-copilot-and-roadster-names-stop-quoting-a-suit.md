@@ -1,12 +1,12 @@
 ---
 id: 0370
 title: The co-pilot, the Arc Roadster and its livery stop borrowing an armoured-suit hero's vocabulary
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: authenticity
 created: 2026-12-20
-pr:
+pr: 434
 ---
 
 ## Why
@@ -38,7 +38,7 @@ and the livery id `ARC_MK88` stay as saved ids).
 - Do NOT rename identifiers here (`JarvisAI`, `jarvis*` ids: ticket 0371).
 
 ## Acceptance criteria
-- [ ] `grep -rniE "mark-88|mark 88|arc mark|arc roadster|arc pulse|arc-flux" src index.html` returns nothing
+- [ ] `grep -rniE "\bmark-88|mark 88|arc mark|arc roadster|arc pulse|arc-flux" src index.html` returns nothing (the `\b` skips the title's `.wordmark-88` class)
 - [ ] The garage shows the roadster and its livery under the new names; the garage still lists the same cars, a save that owns `ARC_ROADSTER_88` / has `ARC_MK88` painted loads unchanged
 - [ ] `ip-denylist.test.js` fails if any removed string is re-added (revert one to prove it)
 - [ ] The pulse-beam kill still announces the target by name and still speaks (test asserts the new wording)
