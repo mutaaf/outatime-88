@@ -53,7 +53,7 @@ describe('game content integrity', () => {
     expect(CAMERA_MODES.length).toBeGreaterThan(0);
   });
 
-  it('every roster and multiverse car uses a body shape the renderer knows', () => {
+  it('every roster car uses a body shape the renderer knows', () => {
     const SHAPES = ['GULLWING', 'MUSCLE', 'SCANNER', 'ROCKET', 'LIGHTCYCLE', 'TUNER_WING', 'HEAVY_VAN', 'ROADSTER'];
     for (const c of ROSTER) expect(SHAPES).toContain(c.shape);
   });
