@@ -576,9 +576,20 @@ export function createTouchControls({ doc = document, win = window, settings: S,
     const moved = new win.ResizeObserver(headerResized);
     if (header) moved.observe(header);
     // The coach card's width follows its tip's text, and a new tip is only a text change: lay the
-    // controls out around the card as it is now, never the tip before (measureEnv's lane).
+    // controls out around the card as it is now, never the tip before (measureEnv's lane). Only
+    // when the card has outgrown that lane: the docked chip sits in the header band (env.top) and
+    // follows the HUD cards' widths every few frames, and a smaller card is still clear.
     const coachCard = doc.getElementById('coachCard');
-    if (coachCard) moved.observe(coachCard);
+    const banner = doc.getElementById('interactiveCoachBanner');
+    if (coachCard) {
+      new win.ResizeObserver(() => {
+        if (!active || !env || (banner && banner.classList.contains('tc-coach-docked'))) return;
+        const r = coachCard.getBoundingClientRect(), lane = env.lane;
+        if (!r.width || !r.height) return;
+        if (lane && r.left >= lane.x0 && r.right <= lane.x1 && r.bottom <= lane.y1) return;
+        headerResized();
+      }).observe(coachCard);
+    }
     // The cards around the docked coach change width within the header (the clock, speed and score
     // grow; the strip's 1fr column takes up every change): re-dock only.
     const dock = new win.ResizeObserver(() => { if (active) dockCoach(); });

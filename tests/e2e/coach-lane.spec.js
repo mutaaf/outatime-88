@@ -60,3 +60,46 @@ test('a coach tip that grows mid-race moves the touch controls off its card (667
   expect(problems).toEqual([]);
   await ctx.close();
 });
+
+test('the docked coach chip following the HUD cards never re-lays the controls (667x375)', async ({ browser }) => {
+  // The chip's width tracks the clock and speed cards every few frames; it sits in the header band,
+  // so the controls have nothing to move for: a relayout per resize would thrash layout.
+  const ctx = await browser.newContext({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  const problems = watchPage(page);
+  await page.addInitScript((k) => {
+    localStorage.setItem(k, JSON.stringify({ initials: 'CLD', onboarded: true, controls: { coachSeen: true } }));
+  }, SAVE);
+  await page.goto(`${APP}?debug`);
+  await page.waitForFunction(() => window.__OT?.startRace);
+  await page.evaluate(() => window.__OT.startRace({ mode: 'ARCADE' }));
+  await touchReady(page);
+  await racing(page);
+  await page.waitForFunction(() => document.getElementById('interactiveCoachBanner').classList.contains('tc-coach-docked'), null, { timeout: 30_000 });
+  await nextFrames(page, 2);
+  // Every relayout measures the fork banner laid out (touch-ui.js measureEnv un-hides it for one read).
+  await page.evaluate((t) => {
+    window.__OT.pause(); // hold the race so only this test writes the HUD
+    document.getElementById('coachDesc').textContent = t; // a two-line tip fills the chip's width
+    window.__relayouts = 0;
+    new MutationObserver((ms) => { window.__relayouts += ms.length; })
+      .observe(document.getElementById('forkChoiceBanner'), { attributes: true, attributeFilter: ['class'] });
+  }, LONG);
+  await nextFrames(page, 2);
+  await page.evaluate(() => { window.__relayouts = 0; });
+  const widths = new Set();
+  // The clock card changes width the way a race does: the gap to the car ahead.
+  for (let i = 0; i < 12; i++) {
+    await page.evaluate((n) => {
+      document.getElementById('hudTime').textContent = n % 2 ? '0:02.7' : '10:02.7';
+      document.getElementById('hudGapAhead').textContent = n % 2 ? '▲ RIN +1.9s' : '▲ RIN +1:12.4s ▲▲';
+    }, i);
+    await nextFrames(page, 2);
+    widths.add(await page.evaluate(() => Math.round(document.getElementById('coachCard').getBoundingClientRect().width)));
+  }
+  expect(widths.size, 'the chip followed the HUD cards').toBeGreaterThan(1);
+  expect(await page.evaluate(() => document.getElementById('interactiveCoachBanner').classList.contains('tc-coach-docked')), 'still docked').toBe(true);
+  expect(await page.evaluate(() => window.__relayouts), 'relayouts (2 class writes each)').toBe(0);
+  expect(problems).toEqual([]);
+  await ctx.close();
+});
