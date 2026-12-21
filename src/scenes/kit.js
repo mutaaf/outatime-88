@@ -433,7 +433,9 @@ export function strip(o, paint) {
   });
   const S = c.signs = [];
   rec = { c, m, t, hz: hzL };
-  paint(t, o.W, hzL, unitOf(hzL));
+  // 0374: mark(name, x, y, w, h, draw) paints a non-text mark (an emblem) on the layer only and
+  // records its box with the signs, so it too shows whole or not at all at the screen edge
+  paint(t, o.W, hzL, unitOf(hzL), (text, x, y, w, h, draw) => { S.push({ text, x, w, y, h, sx: 0, v: 1 }); draw(m); });
   rec = null;
   S.forEach((r, i) => {
     // the clean patch: the box on this canvas, above the horizon (the reflection painted later stays)
