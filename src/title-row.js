@@ -57,6 +57,23 @@ export function titleFade(box, l, t, r, b, vw, vh, crop = 1) {
   return f;
 }
 
+// Ticket 0373: even at TITLE.alpha a board under a control left ghost letters (the DAILY CHALLENGE board
+// under VIEW at 1280x720), and one cut by the view edge read as a dark empty box beside PLAY on a phone.
+// The title is the first screen, so there a board is clearly a board or not drawn at all: wholly on
+// screen and clear of every (grown) control, or 0. A race never asks (draw2D calls fade only on TITLE).
+
+/**
+ * Opacity for a board face [l, r] × [t, b] on a `vw` × `vh` road buffer on the title, whose middle
+ * 1/`crop` reaches the screen (as stripFade maps it): `alpha` if the face is wholly on screen and
+ * clear of every control in `box` (titleBox shares, null = none measured), else 0.
+ */
+export function titleClear(box, l, t, r, b, vw, vh, crop, alpha) {
+  if (!(r > l) || !(b > t)) return 0;
+  const sw = vw / crop, sh = vh / crop, cx = (vw - sw) * 0.5, cy = (vh - sh) * 0.46;
+  if (l < cx || t < cy || r > cx + sw || b > cy + sh) return 0;
+  return titleFade(box, l, t, r, b, vw, vh, crop) < 1 ? 0 : alpha;
+}
+
 /** The PLAY row (#btnStartRace, #btnOpenLive, #btnTitleTilt, #btnViewMode) as view shares (0274),
  *  grown by TITLE.ramp. Called only on the title (status TITLE; the caller checks), and only where the
  *  row is laid out as one desktop row (TITLE.media) or as the portrait phone stack (TITLE.phone, 0279),
@@ -97,17 +114,19 @@ if (typeof window !== 'undefined' && window.__OT) window.__OT.titleBoards = stat
 
 /**
  * A board face [l, r] × [t, b] on a `vw` × `vh` road buffer, drawn on the title: its final opacity,
- * min(k, the title-row fade) × ef, where k is the board's other fades (0203, 0244) and ef its edge
- * fade (0221). Notes it in `stats`. The caller (src/billboard-art.js draw2D) only asks on the title.
+ * min(k, 1) × ef, where k is the board's other fades (0203, 0244) and ef its edge fade (0221), or -1
+ * (not drawn) if it is cut by the view edge or reaches a PLAY-row control (0373, titleClear). Notes
+ * it in `stats` (where the row is measured). The caller (src/billboard-art.js draw2D) only asks on the title.
  */
 export function fade(l, t, r, b, vw, vh, crop, now, k, ef) {
-  const row = titleRow(now), tf = titleFade(row, l, t, r, b, vw, vh, crop), alpha = Math.min(k, tf) * ef;
-  if (!row) return alpha;
-  if (tf <= TITLE.alpha + 1e-6) {
-    stats.hits++; if (alpha > stats.maxAlpha) stats.maxAlpha = alpha;
-    stats.last[0] = l; stats.last[1] = t; stats.last[2] = r; stats.last[3] = b;
-    stats.vw = vw; stats.vh = vh; stats.alpha = alpha;
+  const row = titleRow(now), alpha = titleClear(row, l, t, r, b, vw, vh, crop || 1, Math.min(k, 1) * ef);
+  if (row) {
+    if (titleFade(row, l, t, r, b, vw, vh, crop) < 1) {
+      stats.hits++; if (alpha > stats.maxAlpha) stats.maxAlpha = alpha;
+      stats.last[0] = l; stats.last[1] = t; stats.last[2] = r; stats.last[3] = b;
+      stats.vw = vw; stats.vh = vh; stats.alpha = alpha;
+    }
+    if (stats.log && stats.log.length < 4000) stats.log.push([l, t, r, b, alpha, vw, vh]);
   }
-  if (stats.log && stats.log.length < 4000) stats.log.push([l, t, r, b, alpha, vw, vh]);
-  return alpha;
+  return alpha > 0 ? alpha : -1;
 }
