@@ -98,11 +98,8 @@ export function fitWords(text, maxW, measure) {
  * when `text` can't be (a countdown keeps its number). Glow uses shadowBlur, which is fine at
  * build time. Returns the text it drew ('' when none fit).
  */
-export function sign(ctx, text, x, y, size, color, { maxW, alt, glow = 0, font = 'bold', align = 'center', bg = null, pad = 0.35, paint } = {}) {
+export function sign(ctx, text, x, y, size, color, { maxW, alt, glow = 0, font = 'bold', align = 'center', bg = null, pad = 0.35 } = {}) {
   if (rec && ctx === rec.t) ctx = rec.m; // a strip's sign goes on the layer only, never its clean twin
-  // 0374: a painted mark (an emblem) shows whole or not at all at the edge too: `text` names it,
-  // [x, y] is its box's top-left and `size` its side (layer px); paint(ctx) reaches the layer only
-  if (paint) { if (rec && ctx === rec.m) rec.c.signs.push({ text, x, w: size, y, h: size, sx: 0, v: 1 }); paint(ctx); return text; }
   ctx.save();
   const base = Math.max(6, Math.round(size));
   let px = base;
@@ -436,7 +433,9 @@ export function strip(o, paint) {
   });
   const S = c.signs = [];
   rec = { c, m, t, hz: hzL };
-  paint(t, o.W, hzL, unitOf(hzL));
+  // 0374: mark(name, x, y, w, h, draw) paints a non-text mark (an emblem) on the layer only and
+  // records its box with the signs, so it too shows whole or not at all at the screen edge
+  paint(t, o.W, hzL, unitOf(hzL), (text, x, y, w, h, draw) => { S.push({ text, x, w, y, h, sx: 0, v: 1 }); draw(m); });
   rec = null;
   S.forEach((r, i) => {
     // the clean patch: the box on this canvas, above the horizon (the reflection painted later stays)

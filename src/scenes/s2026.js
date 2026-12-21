@@ -42,7 +42,7 @@ function build(o) {
   });
 
   const spots = {};
-  const mid = strip(o, (ctx, W, hz, u) => {
+  const mid = strip(o, (ctx, W, hz, u, mark) => {
     const cx = W * 0.5;
     // shops either side of the courthouse
     const shop = (x, w, h, body, label, col, extra, size = 3.2) => {
@@ -70,11 +70,11 @@ function build(o) {
       ctx.fillStyle = '#3a0f19'; ctx.fillRect(x + w * 0.15, hz - h * 0.3, w * 0.7, h * 0.3);
       const ex = x + w / 2, ey = hz - h * 0.62, er = 3.4 * u;
       // the emblem shows whole or not at all at the screen edge, like the signs (0374)
-      sign(ctx, 'ghost jar emblem', ex - er - 1, ey - er - 1, er * 2 + 2, 0, { paint: (m) => {
+      mark('ghost jar emblem', ex - er - 1, ey - er - 1, er * 2 + 2, er * 2 + 2, (m) => {
         m.fillStyle = '#f4f4f5'; m.beginPath(); m.arc(ex, ey, er, 0, Math.PI * 2); m.fill();
         m.fillStyle = '#9ca3af'; m.fillRect(ex - er * 0.55, ey - er * 0.75, er * 1.1, er * 1.5); // jar
         m.fillStyle = '#86efac'; m.beginPath(); m.arc(ex, ey - er * 0.05, er * 0.38, Math.PI, 0); m.lineTo(ex + er * 0.38, ey + er * 0.45); m.lineTo(ex - er * 0.38, ey + er * 0.45); m.fill();
-      } });
+      });
       sign(ctx, 'PARANORMAL DIV.', x + w / 2, hz - h * 0.18, 1.6 * u, '#fecaca', { maxW: w * 0.7 });
     });
     shop(cx + 52 * u, 18 * u, 26 * u, '#140a26', 'ARCADE', '#22d3ee');
