@@ -9,7 +9,7 @@ const GLYPH = 0.6; // Courier New: a glyph is 0.6 em wide
 const pxOf = (font) => parseFloat(/(\d+(\.\d+)?)px/.exec(font)[1]);
 
 function fakeCanvas() {
-  const c = { width: 1, height: 1, texts: [], draws: [], rects: 0 };
+  const c = { width: 1, height: 1, texts: [], draws: [], rects: 0, fills: [] };
   const state = { font: '10px x', textAlign: 'start', globalAlpha: 1, canvas: c };
   const noop = () => {};
   const grad = { addColorStop: noop };
@@ -25,6 +25,7 @@ function fakeCanvas() {
         };
       }
       if (k === 'fillRect') return () => { c.rects++; };
+      if (k === 'fill') return () => { c.fills.push(t.fillStyle); };
       if (k === 'drawImage') return (img, ...a) => c.draws.push({ img, a, alpha: t.globalAlpha });
       if (k === 'measureText') return (s) => ({ width: [...s].length * GLYPH * pxOf(t.font) });
       if (k === 'createLinearGradient' || k === 'createRadialGradient' || k === 'createPattern') return () => grad;
@@ -174,5 +175,32 @@ describe('backdrop signs at the screen edge (0237)', () => {
     }
     expect(marquee.some((r) => r.sx < 0 && r.sx + r.w / B.k > 0), 'the marquee straddles the edge at rest').toBe(true);
     expect(SIGN_SQUEEZE).toBeGreaterThan(0);
+  });
+  // Ticket 0374: the fire company's ghost-in-a-jar emblem (a painted mark, not text) hung half cut at
+  // the right edge of the portrait-phone title. It is recorded with the signs now, so it shows whole
+  // or not at all, and on the wider views it is untouched at rest.
+  it('the 2026 ghost-jar emblem is covered, not cut, at the right edge of a portrait phone (0374)', async () => {
+    for (const [rw, rh, cutAtRest] of [[390, 844, true], [360, 780, true], [1280, 720, false], [844, 390, false]]) {
+      const B = await build('s2026', rw, rh);
+      const W = B.layers[0].c.width / B.k;
+      const mid = B.layers[1];
+      const off = ((B.focus / B.k - rw / 2) % W + W) % W; // the title starts centred on the clock tower
+      const screen = fakeCanvas();
+      fadeEdgeSigns(screen.getContext('2d'), mid.c.signs, off, 0, W, rw, B.k);
+      const em = mid.c.signs.find((r) => /emblem/.test(r.text));
+      expect(em, `${rw}x${rh}: the emblem is recorded`).toBeTruthy();
+      expect(em.patch, `${rw}x${rh}: it has a clean patch`).toBeTruthy();
+      // painted on the layer only: its patch (the clean twin) is the facade, with no ghost in it
+      expect(mid.c.fills, `${rw}x${rh}: the ghost is on the layer`).toContain('#86efac');
+      expect(em.patch.draws[0].img.fills, `${rw}x${rh}: no ghost on the clean twin`).not.toContain('#86efac');
+      const s = em.sx, w = em.w / B.k, cut = s < 0 || s + w > rw;
+      expect(cut, `${rw}x${rh}: emblem at x ${s.toFixed(1)}..${(s + w).toFixed(1)} straddles an edge`).toBe(cutAtRest);
+      if (cut) {
+        expect(em.v, `${rw}x${rh}: hidden`).toBe(0);
+        const cover = screen.draws.filter((d) => d.img === em.patch);
+        expect(cover.length).toBe(1);
+        expect(cover[0].alpha).toBe(1);
+      } else expect(em.v, `${rw}x${rh}: shows whole`).toBe(1);
+    }
   });
 });

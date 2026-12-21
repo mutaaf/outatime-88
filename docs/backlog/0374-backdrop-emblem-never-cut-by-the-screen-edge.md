@@ -1,12 +1,12 @@
 ---
 id: 0374
 title: The 2026 backdrop's fire-company ghost emblem is cut in half by the right edge of a portrait phone - draw landmarks whole or not at all
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: player-feel
 created: 2026-12-21
-pr:
+pr: 441
 ---
 
 ## Why
@@ -29,10 +29,10 @@ offset so the fire company sits inside a 9:19 frame. Check the other eras' scene
 show a half-cut emblem. Touches `src/scenes/*.js` and, if needed, `src/scenes/stage.js` only.
 
 ## Acceptance criteria
-- [ ] 390x844 and 360x780 title screenshots show no half-cut disc, sign or emblem at either screen edge (crop x>340 and x<50, y 250-400 and compare)
-- [ ] 1280x720 and 844x390 title backdrops are unchanged (same pixel hash for the 2026 backdrop at those sizes, or a visual diff under 0.5%)
-- [ ] The fire-company building and its sign text are still drawn whole where they fit
-- [ ] Backdrop render stays within the existing backdrop-quality and frame budgets; no new per-frame allocation
+- [x] 390x844 and 360x780 title screenshots show no half-cut disc, sign or emblem at either screen edge (crop x>340 and x<50, y 250-400 and compare)
+- [x] 1280x720 and 844x390 title backdrops are unchanged (same pixel hash for the 2026 backdrop at those sizes, or a visual diff under 0.5%)
+- [x] The fire-company building and its sign text are still drawn whole where they fit
+- [x] Backdrop render stays within the existing backdrop-quality and frame budgets; no new per-frame allocation
 
 ## Test plan
 Extend `tests/unit/backdrop-quality.test.js` (or add a scene test) to build the 2026 scene at a

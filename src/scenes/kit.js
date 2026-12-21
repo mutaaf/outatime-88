@@ -98,8 +98,11 @@ export function fitWords(text, maxW, measure) {
  * when `text` can't be (a countdown keeps its number). Glow uses shadowBlur, which is fine at
  * build time. Returns the text it drew ('' when none fit).
  */
-export function sign(ctx, text, x, y, size, color, { maxW, alt, glow = 0, font = 'bold', align = 'center', bg = null, pad = 0.35 } = {}) {
+export function sign(ctx, text, x, y, size, color, { maxW, alt, glow = 0, font = 'bold', align = 'center', bg = null, pad = 0.35, paint } = {}) {
   if (rec && ctx === rec.t) ctx = rec.m; // a strip's sign goes on the layer only, never its clean twin
+  // 0374: a painted mark (an emblem) shows whole or not at all at the edge too: `text` names it,
+  // [x, y] is its box's top-left and `size` its side (layer px); paint(ctx) reaches the layer only
+  if (paint) { if (rec && ctx === rec.m) rec.c.signs.push({ text, x, w: size, y, h: size, sx: 0, v: 1 }); paint(ctx); return text; }
   ctx.save();
   const base = Math.max(6, Math.round(size));
   let px = base;
