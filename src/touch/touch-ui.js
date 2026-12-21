@@ -573,7 +573,12 @@ export function createTouchControls({ doc = document, win = window, settings: S,
   };
   if (typeof win.ResizeObserver === 'function') {
     const header = doc.querySelector('header');
-    if (header) new win.ResizeObserver(headerResized).observe(header);
+    const moved = new win.ResizeObserver(headerResized);
+    if (header) moved.observe(header);
+    // The coach card's width follows its tip's text, and a new tip is only a text change: lay the
+    // controls out around the card as it is now, never the tip before (measureEnv's lane).
+    const coachCard = doc.getElementById('coachCard');
+    if (coachCard) moved.observe(coachCard);
     // The cards around the docked coach change width within the header (the clock, speed and score
     // grow; the strip's 1fr column takes up every change): re-dock only.
     const dock = new win.ResizeObserver(() => { if (active) dockCoach(); });
