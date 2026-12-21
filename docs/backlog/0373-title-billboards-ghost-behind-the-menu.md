@@ -1,12 +1,12 @@
 ---
 id: 0373
 title: Title screen billboards ghost behind the menu - a dark empty box at the phone's edge, faded DAILY CHALLENGE text under the VIEW pill
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: player-feel
 created: 2026-12-21
-pr:
+pr: 438
 ---
 
 ## Why
