@@ -47,7 +47,7 @@ for (const [w, h, need] of [[1280, 720, true], [1920, 1080, false], [1024, 768, 
     await page.goto(`${APP}?debug&view=2d`);
     const r = await boardsUnderRow(page, need);
     expect(r.n, 'the title drew boards').toBeGreaterThan(0);
-    for (const hit of r.hits) expect(hit.a, `board at ${hit.box} under ${JSON.stringify(r.rows)}`).toBeLessThan(0.2);
+    for (const hit of r.hits) expect(hit.a, `board at ${hit.box} under ${JSON.stringify(r.rows)}`).toBe(0); // 0373: left out, not a ghost
     expect(problems).toEqual([]);
   });
 }

@@ -2,7 +2,7 @@
 // VIEW, so the first screen showed half-read signs beside PLAY. A board face reaching under one of
 // the PLAY row's controls now draws nearly gone (TITLE.alpha), easing in over a margin around each.
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
-import { TITLE, titleBox, titleFade, titleClear, fade, stats } from '../../src/title-row.js';
+import { TITLE, titleBox, titleFade, titleClear, onScreen, OVERHEAD, fade, stats } from '../../src/title-row.js';
 import { seen } from '../../src/billboards.js';
 import { draw2D } from '../../src/billboard-art.js';
 import { GameState } from '../../src/state.js';
@@ -179,6 +179,17 @@ describe('title boards are clear or gone (0373)', () => {
     expect(titleClear(box, 1030, 200, 1270, 400, 1280, 720, 1, 0.35)).toBe(0.35); // a see-through board stays see-through
     expect(titleClear(null, 300, 300, 380, 340, 390, 844, 1, 0.8)).toBe(0.8);
     expect(titleClear(null, 300, 300, 300, 340, 390, 844, 1, 1)).toBe(0); // empty face
+  });
+
+  it('an overhead gantry or start arch spanning the view stays up until you pass under it, as before 0373', () => {
+    expect(onScreen(-200, 100, 1480, 200, 1280, 720, 1)).toBe(true);   // wider than the view, over the road
+    expect(onScreen(-200, -40, 1480, 60, 1280, 720, 1)).toBe(true);    // rising off the top as you near it
+    expect(titleClear(null, -200, 100, 1480, 200, 1280, 720, 1, 1)).toBe(1);
+    // A roadside board is never wider than 0.28 of the view (0221), so it never counts as overhead.
+    expect(OVERHEAD).toBeGreaterThan(0.28 * 1.05);
+    expect(onScreen(1222, 500, 1222 + 0.29 * 1280, 560, 1280, 720, 1)).toBe(false);
+    // Under a control it still goes (the portrait phone stack sits over the road).
+    expect(titleClear(box, 100, 200, 1180, 300, 1280, 720, 1, 1)).toBe(0);
   });
 
   it('fade() says not drawn (-1) for either case and the normal alpha otherwise', () => {

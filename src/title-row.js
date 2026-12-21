@@ -62,16 +62,25 @@ export function titleFade(box, l, t, r, b, vw, vh, crop = 1) {
 // The title is the first screen, so there a board is clearly a board or not drawn at all: wholly on
 // screen and clear of every (grown) control, or 0. A race never asks (draw2D calls fade only on TITLE).
 
-/**
- * Opacity for a board face [l, r] × [t, b] on a `vw` × `vh` road buffer on the title, whose middle
- * 1/`crop` reaches the screen (as stripFade maps it): `alpha` if the face is wholly on screen and
- * clear of every control in `box` (titleBox shares, null = none measured), else 0.
- */
-export function titleClear(box, l, t, r, b, vw, vh, crop, alpha) {
-  if (!(r > l) || !(b > t)) return 0;
+/** True if a face [l, r] × [t, b] lies wholly inside the part of a `vw` × `vh` buffer that reaches the
+ *  screen (its middle 1/`crop`, mapped as stripFade maps it). A face wider than OVERHEAD × `vw` is an
+ *  overhead board (gantry, start arch; a roadside board is capped at 0.28 of the view, 0221): its text
+ *  is centred over the road, so it stays up until you pass under it, as before. */
+export const OVERHEAD = 0.3;
+export function onScreen(l, t, r, b, vw, vh, crop) {
+  if (!(r > l) || !(b > t)) return false;
+  if (r - l > OVERHEAD * vw) return true;
   const sw = vw / crop, sh = vh / crop, cx = (vw - sw) * 0.5, cy = (vh - sh) * 0.46;
-  if (l < cx || t < cy || r > cx + sw || b > cy + sh) return 0;
-  return titleFade(box, l, t, r, b, vw, vh, crop) < 1 ? 0 : alpha;
+  return l >= cx && t >= cy && r <= cx + sw && b <= cy + sh;
+}
+
+/**
+ * Opacity for a board face [l, r] × [t, b] on a `vw` × `vh` road buffer on the title: `alpha` if the
+ * face is wholly on screen (onScreen) and clear of every control in `box` (titleBox shares, grown by
+ * the ramp; null = none measured), else 0. `tf` = titleFade for the face, if the caller has it.
+ */
+export function titleClear(box, l, t, r, b, vw, vh, crop, alpha, tf = titleFade(box, l, t, r, b, vw, vh, crop)) {
+  return onScreen(l, t, r, b, vw, vh, crop) && tf >= 1 ? alpha : 0;
 }
 
 /** The PLAY row (#btnStartRace, #btnOpenLive, #btnTitleTilt, #btnViewMode) as view shares (0274),
@@ -119,9 +128,10 @@ if (typeof window !== 'undefined' && window.__OT) window.__OT.titleBoards = stat
  * it in `stats` (where the row is measured). The caller (src/billboard-art.js draw2D) only asks on the title.
  */
 export function fade(l, t, r, b, vw, vh, crop, now, k, ef) {
-  const row = titleRow(now), alpha = titleClear(row, l, t, r, b, vw, vh, crop || 1, Math.min(k, 1) * ef);
+  crop = crop || 1;
+  const row = titleRow(now), tf = titleFade(row, l, t, r, b, vw, vh, crop), alpha = titleClear(row, l, t, r, b, vw, vh, crop, Math.min(k, 1) * ef, tf);
   if (row) {
-    if (titleFade(row, l, t, r, b, vw, vh, crop) < 1) {
+    if (tf < 1) { // in a control's grown box: left out (0373)
       stats.hits++; if (alpha > stats.maxAlpha) stats.maxAlpha = alpha;
       stats.last[0] = l; stats.last[1] = t; stats.last[2] = r; stats.last[3] = b;
       stats.vw = vw; stats.vh = vh; stats.alpha = alpha;

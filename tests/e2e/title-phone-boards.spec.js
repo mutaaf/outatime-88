@@ -42,7 +42,7 @@ for (const [w, h] of [[390, 844], [360, 640]]) {
     const r = await read();
     await page.evaluate(() => { window.__OT.titleBoards.log = null; });
     expect(r.rows, 'PLAY, RACE FRIENDS, TILT and VIEW all measured').toBe(4);
-    for (const hit of r.hits) expect(hit.a, `board at ${hit.box}`).toBeLessThan(0.2);
+    for (const hit of r.hits) expect(hit.a, `board at ${hit.box}`).toBe(0); // 0373: left out, not a ghost
     expect(problems).toEqual([]);
   });
 }
