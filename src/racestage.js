@@ -4,12 +4,29 @@ import { SoundEngine } from './audio.js';
 import { SaveStore } from './save.js';
 import { GameState } from './state.js';
 import { InputState, setLastInput, padGone } from './input.js';
-import { finishResults, resultHeadline, lineupCall, startHint, START_HINTS, gridBeat, finishMargin, marginText } from './racecall.js';
+import { finishResults, resultHeadline, lineupCall, startHint, START_HINTS, gridBeat, finishMargin, marginText, judgeLaunch, launchPress, launchWindowEnd, relaxedStartFor } from './racecall.js';
 // main reads both modules through this one chunk (RC in src/main.js): one dynamic import, not two.
 export * from './racecall.js';
 import { carPortrait } from './car-sprite.js';
 
 const $ = (id) => document.getElementById(id);
+
+// Settings → START (0375): fixed for the race when its lights begin (startRules), so a change in the
+// pause sheet takes effect next race. race-flow calls press/judge/lateLaunch (its chunk is at its budget).
+let relaxed = false;
+/** A race's lights begin: pick its START rule. A relaxed-start race is practice (no leaderboard post). */
+export function startRules(run) {
+  relaxed = relaxedStartFor(SaveStore.data.settings, GameState);
+  if (relaxed && run && !run.practice) run.practice = 'RELAXED START'; // main: '<practice> — NOT POSTED'
+}
+export const press = (t) => launchPress(t, relaxed);
+export const judge = (t) => judgeLaunch(t, relaxed);
+/** After GO (`t` s since green): a press inside the late window is the launch, taken from InputState. */
+export function lateLaunch(t) {
+  if (!InputState.boostPressed || t > launchWindowEnd(relaxed)) return null;
+  InputState.boostPressed = false;
+  return judgeLaunch(t, relaxed);
+}
 // A pad's words name the pad in hand (0283), from an import()ed import-free chunk (not in main's preload map).
 let glyphs = null;
 const glyphsLoad = import('./pad-glyphs.js').then((m) => { glyphs = m; }).catch(() => {});

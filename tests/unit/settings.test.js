@@ -4,6 +4,7 @@ import {
 } from '../../src/settings.js';
 import { screenAngle, tiltAngle, tiltSteer, TILT } from '../../src/tilt.js';
 import { tiltStatusText } from '../../src/tilt-text.js';
+import { relaxedStartFor } from '../../src/racecall.js';
 
 describe('settings (ticket 0050)', () => {
   it('fills defaults and repairs out-of-range values', () => {
@@ -27,6 +28,19 @@ describe('settings (ticket 0050)', () => {
     expect(normalizeSettings(old).coach).toBe(true);
     expect(normalizeSettings({ ...old, coach: false }).coach).toBe(false);
     expect(normalizeSettings({ coach: 'yes' }).coach).toBe(true); // junk → on
+  });
+
+  it('START (0375): unset, an old save or junk is TIMED; RELAXED survives a save round trip', () => {
+    // No default in main's bundle (like mono, 0303): unset means TIMED, read by relaxedStartFor.
+    const solo = { mode: 'ARCADE', daily: null };
+    expect(relaxedStartFor(normalizeSettings(), solo)).toBe(false);
+    // A real pre-0375 settings blob (the 0332 build's keys).
+    const old = { tilt: false, tiltInvert: false, musicVolume: 0.8, sfxVolume: 1, musicStyle: 'auto', voice: true, proximity: true, coach: true, hud: 'normal', motion: 'auto', cameraFx: 'full', difficulty: 'normal', pace: '100', rivals: 'pack', graphics: 'auto', steer: '', assist: '', nos: 'hold', keys: null, padMap: null };
+    expect(relaxedStartFor(normalizeSettings(old), solo)).toBe(false);
+    for (const junk of ['RELAXED', 'easy', 1, true, null, {}]) expect(relaxedStartFor(normalizeSettings({ start: junk }), solo)).toBe(false);
+    const again = normalizeSettings(JSON.parse(JSON.stringify(normalizeSettings({ ...old, start: 'relaxed' }))));
+    expect(again.start).toBe('relaxed');
+    expect(relaxedStartFor(again, solo)).toBe(true);
   });
 
   it('HUD size (0195): NORMAL by default, an old save gets NORMAL, junk falls back to NORMAL', () => {

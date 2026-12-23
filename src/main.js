@@ -733,7 +733,7 @@ function closeEventsPanel() {
 // Traffic draws from this; a daily run swaps in a date-seeded RNG so everyone meets the
 // same rivals. Visual FX keep Math.random (they don't change the race).
 RS.trafficRand = Math.random;
-RS.currentRun = null; // { tokenPromise, t0, mode, level, practice (0332) }
+RS.currentRun = null; // { tokenPromise, t0, mode, level, practice: why it isn't posted (0332, 0375) }
 
 export function todaysDaily() { return dailySpec(utcDay(Date.now())); }
 
@@ -747,13 +747,13 @@ function loadResultsUi() {
   }))).catch((e) => { resultsLoading = null; throw e; }); // a failed fetch is retried next time
   return resultsLoading;
 }
-/** The run the results card may post. A practice-pace run (0332: any step below 100%) posts nothing and
+/** The run the results card may post. A practice run (0332: any step below 100%; 0375: a relaxed start) posts nothing and
  *  the card says why; results-ui reads the run only after it clears that line (and is at its budget). */
 function postableRun() {
   const r = RS.currentRun;
   if (!r || !r.practice) return r;
   const el = document.getElementById('endRankText');
-  if (el) el.textContent = 'PRACTICE PACE — NOT POSTED';
+  if (el) el.textContent = `${r.practice} — NOT POSTED`; // 'PRACTICE PACE' (0332) or 'RELAXED START' (0375)
   return null;
 }
 /** Runs fn with the results UI: now if it has loaded, else as soon as it lands (offline: fallback). */
@@ -1585,7 +1585,7 @@ function frame(timestamp) {
   const pace = playing ? paceFor(SaveStore.data.settings, GameState, TV_MODE) : 1;
   if (pace !== paceShown && paceChip) { paceShown = pace; paceChip.lastChild.textContent = `${pace * 100}%`; paceChip.hidden = pace === 1; }
   if (stepping) {
-    if (pace < 1 && RS.currentRun) RS.currentRun.practice = true;
+    if (pace < 1 && RS.currentRun) RS.currentRun.practice = 'PRACTICE PACE';
     const steps = simClock.advance(frameSeconds * pace);
     for (let i = 0; i < steps && GameState.status === 'PLAYING'; i++) {
       snapshotView();

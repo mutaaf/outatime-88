@@ -101,6 +101,89 @@ for (const vp of [{ width: 820, height: 1180 }, { width: 844, height: 390 }, { w
   });
 }
 
+// Settings → START (0375): RELAXED never punishes an early press and stretches GOOD to 1 s after
+// green; such a race is practice. The sim is held (`__OT.sim`) so every press lands at a known step.
+test('relaxed START: an early press never stalls, a press at green launches, +0.8 s is GOOD, and the run is practice', async ({ page }) => {
+  const problems = watchPage(page);
+  await page.goto(`${APP}?debug&intro`);
+  // Settings → RACE → START: unset reads TIMED; RELAXED is saved and survives a reload.
+  await page.locator('#btnOpenSettings').click();
+  const row = page.locator('[data-setting="start"]');
+  await expect(row.locator('[data-value="timed"]')).toHaveAttribute('aria-pressed', 'true');
+  await row.locator('[data-value="relaxed"]').click();
+  await expect(row.locator('[data-value="relaxed"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await ready(page);
+  expect(await page.evaluate(() => window.__OT.save().settings.start)).toBe('relaxed');
+  await page.locator('#btnOpenSettings').click();
+  await expect(page.locator('[data-setting="start"] [data-value="relaxed"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#settingsModal')).toBeHidden();
+  const press = () => page.evaluate(() => {
+    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ', bubbles: true }));
+    document.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', key: ' ', bubbles: true }));
+  });
+  // Hold the sim the moment the last red light shows: GO is under 0.9 s of steps away.
+  const holdOnLastRed = () => page.evaluate(() => new Promise((done) => {
+    const el = document.getElementById('rcLights');
+    const hold = () => { window.__OT.sim(0); done(); };
+    if (el.dataset.state === '1') { hold(); return; }
+    new MutationObserver((_, obs) => { if (el.dataset.state === '1') { obs.disconnect(); hold(); } }).observe(el, { attributes: true });
+  }));
+  /** Steps the held sim until GO (or `n` steps), recording the worst launchStall seen. */
+  const step = (n, untilGo = false) => page.evaluate(([n, untilGo]) => {
+    const g = window.__OT.GameState;
+    let stall = 0;
+    for (let i = 0; i < n && !(untilGo && g.racePhase === 'RACING'); i++) window.__OT.sim(1, () => { stall = Math.max(stall, g.launchStall); });
+    return { stall: Math.max(stall, g.launchStall), phase: g.racePhase, t: g.raceTime };
+  }, [n, untilGo]);
+
+  await page.evaluate(() => window.__OT.startRace({ mode: 'ARCADE' }));
+  await page.locator('#rcSkip').click();
+  await holdOnLastRed();
+  // Last red shows 0.9 s before GO (a slow frame may have run up to ~0.1 s more): 40 steps on is ~0.5 s before green.
+  await step(40);
+  expect(await gs(page, 'racePhase')).toBe('START');
+  await press();
+  let r = await step(30);
+  expect(r.phase).toBe('START');
+  r = await step(400, true);
+  expect(r.phase).toBe('RACING');
+  expect(r.stall).toBe(0); // no JUMPED THE START
+  expect(await gs(page, 'launchResult')).not.toBe('early');
+  // The early press was dropped, not kept: a press now, at green, is the launch.
+  await press();
+  r = await step(3);
+  expect(r.stall).toBe(0);
+  expect(await gs(page, 'launchResult')).toBe('perfect');
+  await page.evaluate(() => window.__OT.release());
+  // A relaxed race is practice: the results card says so and asks for no initials.
+  await page.evaluate(() => { window.__OT.GameState.score = 4321; window.__OT.finishRun(); });
+  await expect(page.locator('#endRankText')).toHaveText('RELAXED START — NOT POSTED');
+  await expect(page.locator('#initialsForm')).toBeHidden();
+
+  // +0.8 s after green: GOOD under RELAXED…
+  const lateRace = async () => {
+    await page.evaluate(() => { window.__OT.GameState.launchResult = null; });
+    await page.locator('#btnPlayAgain').click();
+    await holdOnLastRed();
+    const go = await step(400, true);
+    expect(go.phase).toBe('RACING');
+    await step(Math.round((0.8 - go.t) * 120));
+    expect(await gs(page, 'raceTime')).toBeGreaterThan(0.75);
+    await press();
+    await step(2);
+    const result = await gs(page, 'launchResult');
+    await page.evaluate(() => { window.__OT.release(); window.__OT.finishRun(); });
+    return result;
+  };
+  expect(await lateRace()).toBe('good');
+  // …and too late under TIMED (the shipped window ends at +0.45 s), the control for the same press.
+  await page.evaluate(() => { window.__OT.save().settings.start = 'timed'; });
+  expect(await lateRace()).toBe(null);
+  expect(problems).toEqual([]);
+});
+
 test('NEXT takes you to the next open level', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('outatime_cruisn_88_save_v2', JSON.stringify({ unlockedLevel: 3, onboarded: true, bestScore: 1 })));
   await page.goto(`${APP}?debug`);

@@ -41,7 +41,8 @@ export function createPanel(ctx) {
         : key === 'padDead' ? deadzoneName(s.padDead) // unset or junk reads as NORMAL (0299)
         : key === 'rumble' ? rumbleName(s.rumble) // … and as FULL (0300)
         : key === 'fps' ? (String(s.fps) === '30' ? '30' : 'auto') // … and as AUTO (0302; src/frame-cap.js fpsName, not imported: one owner chunk)
-        : key === 'mono' ? (monoOf(s) ? 'mono' : 'stereo') : s[key]; // … and as STEREO (0303)
+        : key === 'mono' ? (monoOf(s) ? 'mono' : 'stereo') // … and as STEREO (0303)
+        : key === 'start' ? (s.start === 'relaxed' ? 'relaxed' : 'timed') : s[key]; // … and as TIMED (0375)
       for (const b of seg.querySelectorAll('button[data-value]')) b.setAttribute('aria-pressed', String(b.dataset.value === v));
     }
     const inv = $('setTiltInvert');
@@ -104,6 +105,7 @@ export function createPanel(ctx) {
       if (seg.dataset.setting === 'padDead' && b.dataset.value === 'normal') delete settings().padDead; // unset = NORMAL: no boot load
       if (seg.dataset.setting === 'fps' && b.dataset.value !== '30') delete settings().fps; // unset = AUTO (0302)
       if (seg.dataset.setting === 'mono' && b.dataset.value !== 'mono') delete settings().mono; // unset = STEREO (0303)
+      if (seg.dataset.setting === 'start' && b.dataset.value !== 'relaxed') delete settings().start; // unset = TIMED (0375)
       if (seg.dataset.setting === 'units') GameState.kmh = b.dataset.value === 'kmh'; // now, not on the next frame
       save(); applyAll(); applyCameraFx(); applyPadDead();
       if (seg.dataset.setting === 'padDead') setRing();

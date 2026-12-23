@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { START, startHint, judgeLaunch, LAUNCH_EFFECT, createStartSequence, lineupCall, createCallouts, finishResults, resultHeadline, gridBeat } from '../../src/racecall.js';
+import { START, startHint, judgeLaunch, launchPress, launchWindowEnd, relaxedStartFor, LAUNCH, LAUNCH_EFFECT, createStartSequence, lineupCall, createCallouts, finishResults, resultHeadline, gridBeat } from '../../src/racecall.js';
 
 const run = (seq, seconds, step = 0.05) => {
   const out = [];
@@ -51,6 +51,35 @@ describe('rocket start', () => {
     expect(judgeLaunch(0.3)).toBe('good');
     expect(judgeLaunch(0.8)).toBe(null);
     expect(judgeLaunch(null)).toBe(null);
+  });
+  it('timed (0375 default): the shipped windows, unchanged', () => {
+    const at = [-0.5, 0, 0.1, 0.8, 1.2].map((t) => judgeLaunch(t, false));
+    expect(at).toEqual(['early', 'perfect', 'perfect', null, null]);
+    expect([-0.5, 0, 0.1, 0.8, 1.2].map((t) => judgeLaunch(t))).toEqual(at);
+    expect(judgeLaunch(LAUNCH.goodEnd, false)).toBe('good');
+    expect(launchPress(-0.5, false)).toBe(-0.5); // kept, so GO judges it early and stalls you
+    expect(launchWindowEnd(false)).toBe(LAUNCH.goodEnd);
+  });
+  it('relaxed START (0375): an early press is never a jump, GOOD runs to 1 s after green, ROCKET stays', () => {
+    expect([-0.5, 0, 0.1, 0.8, 1.2].map((t) => judgeLaunch(t, true))).toEqual([null, 'perfect', 'perfect', 'good', null]);
+    expect(judgeLaunch(-3, true)).toBe(null);
+    expect(judgeLaunch(-0.2, true)).toBe('perfect');
+    expect(judgeLaunch(1, true)).toBe('good');
+    expect(judgeLaunch(null, true)).toBe(null);
+    // An early press is dropped, so the player may press again; a press in the window is kept.
+    expect(launchPress(-0.5, true)).toBe(null);
+    expect(launchPress(-0.2, true)).toBe(-0.2);
+    expect(launchPress(0, true)).toBe(0);
+    expect(launchWindowEnd(true)).toBe(1);
+    for (const t of [-5, -0.5, 0.5, 0.9, 1.0]) expect(judgeLaunch(t, true)).not.toBe('early');
+  });
+  it('relaxed applies to solo races only: never the daily or a live room, never without the setting', () => {
+    const solo = { mode: 'ARCADE', daily: null };
+    expect(relaxedStartFor({ start: 'relaxed' }, solo)).toBe(true);
+    expect(relaxedStartFor({ start: 'relaxed' }, { mode: 'INFINITE', daily: null })).toBe(true);
+    expect(relaxedStartFor({ start: 'relaxed' }, { mode: 'ARCADE', daily: { modifier: {} } })).toBe(false);
+    expect(relaxedStartFor({ start: 'relaxed' }, { mode: 'LIVE', daily: null })).toBe(false);
+    for (const s of [{ start: 'timed' }, { start: 'RELAXED' }, {}, null, undefined]) expect(relaxedStartFor(s, solo)).toBe(false);
   });
   it('perfect beats good, and jumping the start stalls you', () => {
     expect(LAUNCH_EFFECT.perfect.mph).toBeGreaterThan(LAUNCH_EFFECT.good.mph);

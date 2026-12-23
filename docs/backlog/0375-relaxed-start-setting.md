@@ -1,12 +1,12 @@
 ---
 id: 0375
 title: Settings → START: a relaxed launch that never punishes an early press
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: accessibility
 created: 2026-12-22
-pr:
+pr: 443
 ---
 
 ## Why
