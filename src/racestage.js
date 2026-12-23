@@ -14,9 +14,11 @@ const $ = (id) => document.getElementById(id);
 // Settings → START (0375): fixed for the race when its lights begin (startRules), so a change in the
 // pause sheet takes effect next race. race-flow calls press/judge/lateLaunch (its chunk is at its budget).
 let relaxed = false;
+// TV mode always starts TIMED, like PACE (0332); main's TV_MODE test, repeated here so main's bundle doesn't grow.
+const TV = /[?&](screen=tv|tv)(&|=?$|=&)/.test(location.search);
 /** A race's lights begin: pick its START rule. A relaxed-start race is practice (no leaderboard post). */
 export function startRules(run) {
-  relaxed = relaxedStartFor(SaveStore.data.settings, GameState);
+  relaxed = !TV && relaxedStartFor(SaveStore.data.settings, GameState);
   if (relaxed && run && !run.practice) run.practice = 'RELAXED START'; // main: '<practice> — NOT POSTED'
 }
 export const press = (t) => launchPress(t, relaxed);
