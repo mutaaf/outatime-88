@@ -21,13 +21,19 @@ export function stripBand(box, vw, vh, crop = 1, out = band) {
 }
 
 /** Save `ctx` and clip the strip's band out of it (everything well past the buffer, minus the band,
- *  evenodd). True if it did: the caller restores after the board. */
+ *  evenodd). True if it did: the caller restores after the board. The HUD is fixed to the screen,
+ *  so the band is clipped in the buffer's flat space (canvas px / `vw`), not under a set piece's
+ *  roll or a screen shake (src/render/scene.js), then the drawing transform is put back. That
+ *  costs one DOMMatrix, only for a board reaching into the strip (a frame's one or two at most). */
 export function cut(ctx, box, vw, vh, crop) {
   if (!stripBand(box, vw, vh, crop)) return false;
   ctx.save();
+  const m = ctx.getTransform();
+  ctx.setTransform(ctx.canvas.width / vw, 0, 0, ctx.canvas.height / vh, 0, 0);
   ctx.beginPath();
   ctx.rect(-vw, -vh, vw * 3, vh * 3);
   ctx.rect(band[0], band[1], band[2] - band[0], band[3] - band[1]);
   ctx.clip('evenodd');
+  ctx.setTransform(m);
   return true;
 }

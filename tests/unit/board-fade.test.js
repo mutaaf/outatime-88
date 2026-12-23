@@ -19,7 +19,9 @@ function fakeCtx() {
     path: [], clips: [], depth: 0,
     save() { ctx.depth++; }, restore() { ctx.depth--; },
     beginPath() { ctx.path = []; }, rect(...a) { ctx.path.push(a); },
-    clip(rule) { ctx.clips.push({ rule, rects: ctx.path.slice() }); },
+    clip(rule) { ctx.clips.push({ rule, rects: ctx.path.slice(), t: ctx.t }); },
+    canvas: { width: 2560, height: 1440 }, t: 'draw',
+    getTransform() { return ctx.t; }, setTransform(...a) { ctx.t = a.length === 1 ? a[0] : a.join(','); },
   };
   return { ctx, ops };
 }
@@ -277,6 +279,8 @@ describe('draw2D reaching into the HUD strip (0244)', () => {
     expect(outer[0]).toBeLessThanOrEqual(0); expect(outer[1]).toBeLessThanOrEqual(0);
     expect(outer[0] + outer[2]).toBeGreaterThanOrEqual(1280); expect(outer[1] + outer[3]).toBeGreaterThanOrEqual(720);
     expect(band.map((v) => Math.round(v))).toEqual([256, 200, 768, 100]); // x 256..1024, y 200..300
+    expect(last.clips[0].t).toBe('2,0,0,2,0,0'); // in the flat buffer space: a set piece's roll never turns the hole
+    expect(last.t).toBe('draw'); // and the drawing transform is put back for the board
     expect(last.depth).toBe(0);
     expect(debug().strip.cut).toBeGreaterThan(0);
   });

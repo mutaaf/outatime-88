@@ -27,7 +27,7 @@ existing HUD layout numbers). Reuse the existing fade helper; do not add a per-f
 - [x] At 1280x720 on the first grid, no sign glyph is drawn inside the strip or pill boxes
       (sample the canvas under their rects: sign alpha is 0 there).
 - [x] Signs that do not overlap the HUD are unchanged.
-- [x] Holds at 390x844 and 844x390 and in the 3D view; honours reduced motion (no new motion).
+- [x] Holds at 390x844 and 844x390 and in the 3D view; honours reduced motion (no new motion). (Builder: e2e at all three sizes; the 3D view has no strip rule and its grid board stands well below the strip, checked by screenshot only. A 3D board rising into the strip would need its own ticket.)
 - [x] No per-frame allocation added; perf probe within budget; backdrop chunk budget passes.
 
 ## Test plan

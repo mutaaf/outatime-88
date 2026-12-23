@@ -131,22 +131,29 @@ const probeBand = (page, frames) => page.evaluate((n) => new Promise((done) => {
   } catch (e) { P.drawImage = orig; done({ err: String(e) }); } })();
 }), frames);
 
-test('no board face pixel lands in the HUD strip band on the 1280x720 grid (0376)', async ({ browser }) => {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' });
-  const page = await ctx.newPage();
-  const problems = watchPage(page);
-  await page.goto(`${APP}?debug&intro`);
-  await page.locator('#btnStartRace').click();
-  await page.waitForFunction(() => window.__OT && window.__OT.GameState.racePhase === 'START' && window.__OT.GameState.status === 'PLAYING');
-  await page.waitForFunction(() => window.__OT.ads() !== null);
-  await nextFrames(page);
-  const out = await probeBand(page, 60);
-  expect(out.err).toBeUndefined();
-  expect(out.grid).toBeGreaterThan(5);
-  expect(out.faces).toBeGreaterThan(0); // the gantry face does reach the band on this grid
-  expect(out.outside).toBeGreaterThan(0); // ...and those blits do paint (positive control)
-  expect(out.inBand).toBe(0);
-  expect(await page.evaluate(() => window.__OT.ads().strip.cut)).toBeGreaterThan(0);
-  expect(problems).toEqual([]);
-  await ctx.close();
-});
+for (const vp of [{ width: 1280, height: 720 }, { width: 844, height: 390, touch: true }, { width: 390, height: 844, touch: true }]) {
+  test(`no board face pixel lands in the HUD strip band on the grid at ${vp.width}x${vp.height} (0376)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: !!vp.touch, isMobile: !!vp.touch, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    const problems = watchPage(page);
+    await page.goto(`${APP}?debug&intro`);
+    await page.locator('#btnStartRace').click();
+    await page.waitForFunction(() => window.__OT && window.__OT.GameState.racePhase === 'START' && window.__OT.GameState.status === 'PLAYING');
+    await page.waitForFunction(() => window.__OT.ads() !== null);
+    await nextFrames(page);
+    const out = await probeBand(page, 60);
+    expect(out.err).toBeUndefined();
+    expect(out.grid).toBeGreaterThan(5);
+    // At 1280x720 the start gantry's face reaches well into the band on this grid (the scout's
+    // screenshot); on phones it only grazes the strip's padding or stands below it, so there the
+    // check is only that nothing lands in it.
+    if (vp.width === 1280) {
+      expect(out.faces).toBeGreaterThan(0);
+      expect(out.outside).toBeGreaterThan(0); // ...and those blits do paint (positive control)
+      expect(await page.evaluate(() => window.__OT.ads().strip.cut)).toBeGreaterThan(0);
+    }
+    expect(out.inBand).toBe(0);
+    expect(problems).toEqual([]);
+    await ctx.close();
+  });
+}
