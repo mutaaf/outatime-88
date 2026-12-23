@@ -40,14 +40,30 @@ export const startHint = (kind, fallback = 'touch') => START_HINTS[kind] || STAR
 /** Launch timing relative to green: tap boost just before or at GO for a rocket start. */
 export const LAUNCH = Object.freeze({ early: -0.35, perfectEnd: 0.12, goodEnd: 0.45 });
 
-/** 'perfect' | 'good' | 'early' | null (too late, or no press) for a press `t` seconds from GO. */
-export function judgeLaunch(t) {
+/** Settings → START 'relaxed' (0375): GOOD runs this long after green, and an early press is no jump. */
+export const RELAXED_GOOD_END = 1;
+
+/**
+ * 'perfect' | 'good' | 'early' | null (too late, or no press) for a press `t` seconds from GO.
+ * `relaxed` (0375): a press before the rocket window is null, never 'early', and GOOD lasts to
+ * RELAXED_GOOD_END; the rocket window itself is the same.
+ */
+export function judgeLaunch(t, relaxed = false) {
   if (t == null || !Number.isFinite(t)) return null;
-  if (t < LAUNCH.early) return 'early';
+  if (t < LAUNCH.early) return relaxed ? null : 'early';
   if (t <= LAUNCH.perfectEnd) return 'perfect';
-  if (t <= LAUNCH.goodEnd) return 'good';
+  if (t <= (relaxed ? RELAXED_GOOD_END : LAUNCH.goodEnd)) return 'good';
   return null;
 }
+
+/** The grid press kept to judge at GO (0375): relaxed drops one before the window, so the player may press again. */
+export const launchPress = (t, relaxed) => (relaxed && t < LAUNCH.early ? null : t);
+
+/** How long after green a press can still launch: GOOD's end for the rule in force. */
+export const launchWindowEnd = (relaxed) => (relaxed ? RELAXED_GOOD_END : LAUNCH.goodEnd);
+
+/** The relaxed start applies to solo races with settings.start 'relaxed'; the daily and live rooms are always timed. */
+export const relaxedStartFor = (s, G) => Boolean(s && s.start === 'relaxed' && G.mode !== 'LIVE' && !G.daily);
 
 /** What a launch does: extra mph at GO, flux, and (for jumping the start) a stall. */
 export const LAUNCH_EFFECT = Object.freeze({

@@ -530,6 +530,7 @@ function beginRaceStart(lvl, { ceremony }) {
   GameState.racePhase = 'START';
   GameState.speed = 0;
   RS.startSeq = RC.createStartSequence({ racers: FIELD_SIZE, lineup });
+  RC.startRules(RS.currentRun); // Settings → START (0375)
   SoundEngine.playStartUp(); // engines fire up on the grid (a recorded start-up, when loaded)
   RC.stage.show();
   if (!lineup) RC.stage.grid(gridOrder());
@@ -557,7 +558,7 @@ const startHooks = {
   go() {
     GameState.racePhase = 'RACING';
     GameState.speed = 26;
-    if (RS.launchPressAt != null) applyLaunch(RC.judgeLaunch(RS.launchPressAt));
+    if (RS.launchPressAt != null) applyLaunch(RC.judge(RS.launchPressAt));
     RS.onboarding.start(performance.now());
   },
 };
@@ -573,7 +574,7 @@ export function updateRaceStart(rawDt) {
   RS.skipRequested = false;
   if (InputState.boostPressed) { // a tap on ⚡ during the lights: judged at GO
     InputState.boostPressed = false;
-    if (RS.launchPressAt == null && !RS.startSeq.inLineup) RS.launchPressAt = RS.startSeq.t + rawDt;
+    if (RS.launchPressAt == null && !RS.startSeq.inLineup) RS.launchPressAt = RC.press(RS.startSeq.t + rawDt);
   }
   GameState.speed = 0;
   handleStartEvents(RS.startSeq.update(rawDt), rawDt);
@@ -589,12 +590,10 @@ function introBlocked() {
 
 /** After GO: the late rocket-start window, the GO! hold, live callouts, the finish roll-out. */
 export function updateRaceCeremony(rawDt) {
-  if (RS.startSeq && !RS.startSeq.done) {
-    if (!RS.launchJudged && InputState.boostPressed && RS.startSeq.t <= RC.LAUNCH.goodEnd) {
-      InputState.boostPressed = false;
-      applyLaunch(RC.judgeLaunch(RS.startSeq.t));
-    }
-    handleStartEvents(RS.startSeq.update(rawDt), rawDt);
+  if (RS.startSeq) { // raceTime counts from GO; a relaxed window (0375) outlasts the GO! hold
+    const late = !RS.launchJudged && RC.lateLaunch(GameState.raceTime);
+    if (late) applyLaunch(late);
+    if (!RS.startSeq.done) handleStartEvents(RS.startSeq.update(rawDt), rawDt);
   }
   if (GameState.launchStall > 0) {
     GameState.launchStall -= rawDt;

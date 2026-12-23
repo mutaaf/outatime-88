@@ -24,6 +24,8 @@ export const SETTINGS_DEFAULTS = Object.freeze({
   cameraFx: 'full',       // camera shake + FOV push-in only (0216, src/camera-fx.js): 'full' | 'gentle' | 'off'
   difficulty: 'normal',   // 'easy' | 'normal' | 'hard'
   pace: '100',            // race clock: '100' | '80' | '60' % of real time, solo races only; below 100 is practice (0332, src/calm-pace.js)
+  // start (0375, src/racecall.js relaxedStartFor): 'relaxed' = no jumped start, GOOD to 1 s after green, practice;
+  // unset or anything else = TIMED. No default here (main's bundle); the lazy settings panel writes it.
   rivals: 'pack',         // rival catch-up: 'pack' (close pack) | 'fair' (fair field, 0211; not in rooms/dailies)
   graphics: 'auto',       // 'auto' (device-picked tier, src/perf/) | 'low' | 'medium' | 'high' | 'ultra'
   steer: '',              // steering mode (src/steermode.js): '' = this device's natural one
