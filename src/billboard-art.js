@@ -162,7 +162,7 @@ const edge = { clipped: 0, maxW: 0 };
 // Boards drawn under the fork cue (0242): how many, the most opaque one, the last one's face rect.
 const cue = { hits: 0, maxAlpha: 0, last: [0, 0, 0, 0], vw: 0, vh: 0 };
 // Boards drawn reaching into the HUD strip (0244): how many, and the most opaque one.
-const strip = { hits: 0, maxAlpha: 0 };
+const strip = { hits: 0, maxAlpha: 0, cut: 0 };
 let lastBucket = 0, lastPx = 0;
 
 function clearFaces() { faces.clear(); faceGen++; }
@@ -572,6 +572,10 @@ export function draw2D(ctx, item, n, x, roadY, roadW, rw, rh, eraId, drawn, now 
     cue.hits++; if (alpha > cue.maxAlpha) cue.maxAlpha = alpha;
     cue.last[0] = left - b; cue.last[1] = top - b; cue.last[2] = left + w + b; cue.last[3] = bottom + b; cue.vw = rw; cue.vh = rh;
   }
+  // Reaching into the strip, none of it draws inside the strip's band (0376, src/strip-cut.js in
+  // the title-row chunk): no glyph reads through the track bar, the pills or the gap between them.
+  const cut = sf < 1 && TR.cut && TR.cut(ctx, GameState.hudStrip, rw, rh, crop);
+  if (cut) strip.cut++;
   const prevAlpha = ctx.globalAlpha;
   if (alpha < 1) ctx.globalAlpha = prevAlpha * alpha;
   if (cover < 1) {
@@ -631,4 +635,5 @@ export function draw2D(ctx, item, n, x, roadY, roadW, rw, rh, eraId, drawn, now 
     ctx.fillRect(x + w * 0.28 - lw / 2, top - b - lh, lw, lh);
   }
   ctx.globalAlpha = prevAlpha;
+  if (cut) ctx.restore();
 }

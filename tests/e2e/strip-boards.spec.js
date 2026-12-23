@@ -85,3 +85,75 @@ for (const vp of [{ width: 1280, height: 720 }, { width: 390, height: 844, touch
     await ctx.close();
   });
 }
+
+// Ticket 0376: see-through was not enough. At 1280x720 the start gantry's "A NEW ROAD EVERY DAY"
+// still read between the track bar and the gap pill, a second line of text under the HUD. Now no
+// pixel of a board face lands inside the strip's band at all. The probe diffs the road buffer under
+// the band (the on-screen rects' bounding box, mapped onto the buffer by the test) right around each
+// face blit; the positive control is that the same blits do paint the buffer outside the band.
+const probeBand = (page, frames) => page.evaluate((n) => new Promise((done) => {
+  const g = window.__OT.GameState, T = window.__OT.track();
+  const faceImgs = new Set();
+  const noteFaces = () => { for (const s of T.liveSegments()) for (const it of s.items) if (it.type === 'BILLBOARD' && it.fc) faceImgs.add(it.fc); };
+  const band = () => {
+    const v = document.getElementById('canvasContainer').getBoundingClientRect();
+    const rs = ['hudTrack', 'hudTimes'].map((id) => document.getElementById(id).getBoundingClientRect()).filter((r) => r.width > 0);
+    return { l: (Math.min(...rs.map((r) => r.left)) - v.left) / v.width, t: (Math.min(...rs.map((r) => r.top)) - v.top) / v.height,
+      r: (Math.max(...rs.map((r) => r.right)) - v.left) / v.width, b: (Math.max(...rs.map((r) => r.bottom)) - v.top) / v.height };
+  };
+  const out = { grid: 0, faces: 0, inBand: 0, outside: 0 };
+  const P = CanvasRenderingContext2D.prototype, orig = P.drawImage;
+  const diff = (a, b) => { let c = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 6) c++; return c; };
+  let B = null;
+  P.drawImage = function (img, ...a) {
+    if (!(B && a.length === 4 && faceImgs.has(img))) return orig.call(this, img, ...a);
+    const m = this.getTransform(), cw = this.canvas.width, ch = this.canvas.height;
+    // The band in device px, 1 px in from its edges (rounding); the face's own rect for the control.
+    const bx = Math.ceil(B.l * cw) + 1, by = Math.max(0, Math.ceil(B.t * ch) + 1), bw = Math.floor(B.r * cw) - bx - 1, bh = Math.floor(B.b * ch) - by - 1;
+    const fx = Math.max(0, Math.floor(m.a * a[0] + m.e)), fy = Math.max(0, Math.floor(m.d * a[1] + m.f));
+    const fw = Math.min(cw, Math.ceil(m.a * (a[0] + a[2]) + m.e)) - fx, fh = Math.min(ch, Math.ceil(m.d * (a[1] + a[3]) + m.f)) - fy;
+    const overlaps = bw > 0 && bh > 0 && fw > 0 && fh > 0 && fx < bx + bw && fx + fw > bx && fy < by + bh && fy + fh > by;
+    if (!overlaps) return orig.call(this, img, ...a);
+    const bandBefore = this.getImageData(bx, by, bw, bh).data, faceBefore = this.getImageData(fx, fy, fw, fh).data;
+    const r = orig.call(this, img, ...a);
+    out.faces++;
+    out.inBand += diff(bandBefore, this.getImageData(bx, by, bw, bh).data);
+    out.outside += diff(faceBefore, this.getImageData(fx, fy, fw, fh).data); // includes the band: 0 there
+    return r;
+  };
+  let k = 0;
+  noteFaces();
+  (function frame() { try {
+    if (k % 10 === 0) noteFaces();
+    B = g.racePhase === 'START' && g.status === 'PLAYING' ? band() : null;
+    if (B) out.grid++;
+    if (++k >= n || g.racePhase === 'RACING') { P.drawImage = orig; done(out); } else requestAnimationFrame(frame);
+  } catch (e) { P.drawImage = orig; done({ err: String(e) }); } })();
+}), frames);
+
+for (const vp of [{ width: 1280, height: 720 }, { width: 844, height: 390, touch: true }, { width: 390, height: 844, touch: true }]) {
+  test(`no board face pixel lands in the HUD strip band on the grid at ${vp.width}x${vp.height} (0376)`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: !!vp.touch, isMobile: !!vp.touch, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    const problems = watchPage(page);
+    await page.goto(`${APP}?debug&intro`);
+    await page.locator('#btnStartRace').click();
+    await page.waitForFunction(() => window.__OT && window.__OT.GameState.racePhase === 'START' && window.__OT.GameState.status === 'PLAYING');
+    await page.waitForFunction(() => window.__OT.ads() !== null);
+    await nextFrames(page);
+    const out = await probeBand(page, 60);
+    expect(out.err).toBeUndefined();
+    expect(out.grid).toBeGreaterThan(5);
+    // At 1280x720 the start gantry's face reaches well into the band on this grid (the scout's
+    // screenshot); on phones it only grazes the strip's padding or stands below it, so there the
+    // check is only that nothing lands in it.
+    if (vp.width === 1280) {
+      expect(out.faces).toBeGreaterThan(0);
+      expect(out.outside).toBeGreaterThan(0); // ...and those blits do paint (positive control)
+      expect(await page.evaluate(() => window.__OT.ads().strip.cut)).toBeGreaterThan(0);
+    }
+    expect(out.inBand).toBe(0);
+    expect(problems).toEqual([]);
+    await ctx.close();
+  });
+}

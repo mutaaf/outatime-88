@@ -3,6 +3,7 @@
 // whose budget has no room for this. It imports only src/narrow-board.js (the portrait-phone board
 // rule, 0366, which board-art reaches through this chunk for the same reason), so loading it is small.
 export { fit, narrow } from './narrow-board.js';
+export { cut } from './strip-cut.js'; // 0376: board faces clipped out of the HUD strip's band
 
 // Ticket 0274: on the desktop title the attract road drives boards under the PLAY row, so the
 // 88 MPH sign sat half-hidden behind RACE FRIENDS and VIEW. A board face reaching under one of

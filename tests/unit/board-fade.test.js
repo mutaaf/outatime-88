@@ -2,6 +2,7 @@
 // pickup drawn further up the road this frame draws see-through, and eases back once clear.
 import { describe, it, expect, beforeEach, beforeAll, afterAll } from 'vitest';
 import { BOARD_FADE, STRIP, covers, boardAlpha, stripBox, stripFade } from '../../src/board-fade.js';
+import { stripBand } from '../../src/strip-cut.js';
 import { NARROW, narrow, narrowFade, narrowGone } from '../../src/narrow-board.js';
 import { seen, noteSeen } from '../../src/billboards.js';
 import { draw2D, SPEC, applyManifest, debug } from '../../src/billboard-art.js';
@@ -14,6 +15,13 @@ function fakeCtx() {
     globalAlpha: 1, fillStyle: '', imageSmoothingEnabled: false, imageSmoothingQuality: 'low',
     fillRect() { ops.push(ctx.globalAlpha); },
     drawImage() { ops.push(ctx.globalAlpha); },
+    // Clipping (0376): the path's rects, every clip set and the save/restore depth.
+    path: [], clips: [], depth: 0,
+    save() { ctx.depth++; }, restore() { ctx.depth--; },
+    beginPath() { ctx.path = []; }, rect(...a) { ctx.path.push(a); },
+    clip(rule) { ctx.clips.push({ rule, rects: ctx.path.slice(), t: ctx.t }); },
+    canvas: { width: 2560, height: 1440 }, t: 'draw',
+    getTransform() { return ctx.t; }, setTransform(...a) { ctx.t = a.length === 1 ? a[0] : a.join(','); },
   };
   return { ctx, ops };
 }
@@ -213,6 +221,19 @@ describe('the HUD strip (0244)', () => {
     for (let ox = -1; ox <= ramp * 2; ox += 1) { const f = at(ox); expect(f).toBeLessThanOrEqual(prev); expect(prev - f).toBeLessThan(0.05); prev = f; }
   });
 
+  it('bounds the whole strip as one band on the road buffer (0376), mapped like the fade', () => {
+    const out = new Float32Array(4);
+    expect(stripBand(box, 1280, 720, 1, out)).toBe(true);
+    // Track bar and times together, padded: the gap between them (the old ghost line) is inside.
+    expect([...out].map((v) => Math.round(v))).toEqual([225 - STRIP.pad, 20 - STRIP.pad, 1060 + STRIP.pad, 100 + STRIP.pad]);
+    const crop = 1.1, sw = 1280 / crop, sh = 720 / crop, cx = (1280 - sw) / 2, cy = (720 - sh) * 0.46;
+    stripBand(box, 1280, 720, crop, out);
+    expect(out[0]).toBeCloseTo(cx + ((225 - STRIP.pad) / 1280) * sw, 2);
+    expect(out[3]).toBeCloseTo(cy + ((100 + STRIP.pad) / 720) * sh, 2);
+    expect(stripBand(null, 1280, 720, 1, out)).toBe(false);
+    expect(stripBand({ n: 0, r: new Float32Array(8) }, 1280, 720, 1, out)).toBe(false);
+  });
+
   it('maps through the FOV push-in crop', () => {
     // At crop 1.1 the view shows the middle of the buffer: the strip's bottom (104 / 720 of the
     // view) lands lower on the buffer, at cy + share × sh.
@@ -231,7 +252,8 @@ describe('draw2D reaching into the HUD strip (0244)', () => {
 
   // The gantry from above: face x 470..810, y 255..340 (bezel from ~247) on a 1280 × 720 buffer.
   const roadW = 200, x = 640, roadY = 500;
-  const draw = (now, item = { type: 'BILLBOARD', kind: 'GANTRY', slot: 5, cid: '', mv: -1 }) => { const { ctx, ops } = fakeCtx(); draw2D(ctx, item, 0, x, roadY, roadW, 1280, 720, '1985', seen, now); return ops; };
+  let last = null;
+  const draw = (now, item = { type: 'BILLBOARD', kind: 'GANTRY', slot: 5, cid: '', mv: -1 }) => { const { ctx, ops } = fakeCtx(); last = ctx; draw2D(ctx, item, 0, x, roadY, roadW, 1280, 720, '1985', seen, now); return ops; };
   const stripAt = (t, b) => { GameState.hudStrip = { n: 1, r: Float32Array.of(0.2, t / 720, 0.8, b / 720, 0, 0, 0, 0) }; };
 
   it('a face under the strip draws see-through; no pixel of it at full alpha', () => {
@@ -245,9 +267,28 @@ describe('draw2D reaching into the HUD strip (0244)', () => {
     expect(debug().strip.hits).toBeGreaterThan(0);
   });
 
+  it('no glyph is drawn inside the strip band at all: the face is clipped out of it (0376)', async () => {
+    stripAt(200, 300);
+    draw(5000); // the first board fetches the title-row chunk that holds the cut
+    await import('../../src/title-row.js'); await new Promise((r) => setTimeout(r, 0));
+    expect(draw(5000).length).toBeGreaterThan(2);
+    // One evenodd clip: everything (well past the buffer) minus the band, set before the board and taken back after.
+    expect(last.clips.length).toBe(1);
+    expect(last.clips[0].rule).toBe('evenodd');
+    const [outer, band] = last.clips[0].rects;
+    expect(outer[0]).toBeLessThanOrEqual(0); expect(outer[1]).toBeLessThanOrEqual(0);
+    expect(outer[0] + outer[2]).toBeGreaterThanOrEqual(1280); expect(outer[1] + outer[3]).toBeGreaterThanOrEqual(720);
+    expect(band.map((v) => Math.round(v))).toEqual([256, 200, 768, 100]); // x 256..1024, y 200..300
+    expect(last.clips[0].t).toBe('2,0,0,2,0,0'); // in the flat buffer space: a set piece's roll never turns the hole
+    expect(last.t).toBe('draw'); // and the drawing transform is put back for the board
+    expect(last.depth).toBe(0);
+    expect(debug().strip.cut).toBeGreaterThan(0);
+  });
+
   it('stays solid with the strip above it, or once the race is over', () => {
     stripAt(20, 100);
     for (const a of draw(9000)) expect(a).toBe(1);
+    expect(last.clips).toEqual([]); // clear of the strip: drawn exactly as before, no clip
     stripAt(200, 300);
     for (const st of ['GAMEOVER', 'TITLE', undefined]) {
       GameState.status = st;
