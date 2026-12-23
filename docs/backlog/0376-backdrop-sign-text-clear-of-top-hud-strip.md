@@ -1,12 +1,12 @@
 ---
 id: 0376
 title: A backdrop billboard's text never reads through the progress strip and gap pill on the desktop grid
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: player-feel
 created: 2026-12-22
-pr:
+pr: 444
 ---
 
 ## Why
@@ -24,11 +24,11 @@ existing HUD layout numbers). Reuse the existing fade helper; do not add a per-f
 `getBoundingClientRect` in the hot path (cache on resize / HUD relayout).
 
 ## Acceptance criteria
-- [ ] At 1280x720 on the first grid, no sign glyph is drawn inside the strip or pill boxes
+- [x] At 1280x720 on the first grid, no sign glyph is drawn inside the strip or pill boxes
       (sample the canvas under their rects: sign alpha is 0 there).
-- [ ] Signs that do not overlap the HUD are unchanged.
-- [ ] Holds at 390x844 and 844x390 and in the 3D view; honours reduced motion (no new motion).
-- [ ] No per-frame allocation added; perf probe within budget; backdrop chunk budget passes.
+- [x] Signs that do not overlap the HUD are unchanged.
+- [x] Holds at 390x844 and 844x390 and in the 3D view; honours reduced motion (no new motion).
+- [x] No per-frame allocation added; perf probe within budget; backdrop chunk budget passes.
 
 ## Test plan
 `tests/unit` for the overlap predicate (rect vs band); an e2e that loads the grid at 1280x720
