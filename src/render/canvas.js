@@ -7,6 +7,8 @@ import { gfxQ } from '../main.js';
 
 export const mainCanvas = document.getElementById('gameCanvas');
 export const mainCtx = mainCanvas.getContext('2d');
+// Never attached to the page: the rear threat chevron (0380, src/pickup-art.js) tells the road buffer from
+// the display canvas the 3D overlay draws on by `canvas.isConnected`.
 export const pixelCanvas = document.createElement('canvas');
 export const pixelCtx = pixelCanvas.getContext('2d');
 

@@ -241,6 +241,10 @@ src/powerups.js     Runner power-ups (0177): magnet / shield / 2X timers, upgrad
 src/popups.js       Floating pickup / score labels (0114), pure layout: above the car's roofline (GameState.carBox from
                       drawPlayerCar), stacked newest-nearest, clamped to the canvas; drawn by the lazy src/pickup-art.js.
                       At most 2: a dodge chain is one growing plate (src/chain-plate.js, race step only; 0205) + one other
+src/rear-threat.js  Rear threat chevron (0380), pure: rearThreat() = the nearest rival closing within CLOSE_BEHIND of your
+                      rear bumper; laneX/placeChevron put one chevron at the bottom of its lane, clear of the car box and the
+                      touch pads. Drawn by the lazy src/pickup-art.js (drawRearCue, with the power-up hint: 2D road, RACING only)
+                      from GameState.proxMe (the race step's per-step player snapshot; .cars = the rivals). No main.js code
 src/scoring.js      Penalty rules (hits, wall scrapes) + the run log the Worker recomputes
 src/cars.js         Car ratings (same 30-point budget each), unlock rules, carParams() → the physics
                       numbers a car drives with; career counters. Balance is unit-tested. The garage's rating

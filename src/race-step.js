@@ -74,7 +74,8 @@ const warpCue = createReadyCue(FLUX.warpBoostMin);
 // it (GameState.proxTicks / proxPan count what it chose).
 const proxCue = createProximityCue(SoundEngine, () => SaveStore.data.settings?.proximity !== false
   && GameState.racePhase === 'RACING' && !(GameState.warpActiveTimer > 0) && !(GameState.agroTimer > 0), DEBUG_MODE);
-const proxMe = { x: 0, z: 0, vz: 0, halfW: 0, halfL: 0, bot: 0, top: 0, now: 0 };
+const proxMe = { x: 0, z: 0, vz: 0, halfW: 0, halfL: 0, bot: 0, top: 0, now: 0, cars: null };
+GameState.proxMe = proxMe; // + .cars, the rivals: the rear threat chevron (0380, src/pickup-art.js) reads both
 // Lane guide (0219): an opt-in soft tone panned toward the nearest open lane, pitch rising as
 // your own lane closes; same race-state rules as the tick. Off unless settings.laneGuide is true.
 // ?debug never sounds it but counts GameState.guideSteps / guidePan. It and the arrival stretch
@@ -1923,7 +1924,7 @@ export const LiveTrafficMethods = {
 
     proxMe.x = GameState.playerX; proxMe.z = playerZ; proxMe.vz = playerWorldVZ;
     proxMe.halfW = playerHalfW; proxMe.halfL = playerHalfL;
-    proxMe.bot = playerBotY; proxMe.top = playerTopY; proxMe.now = GameState.raceTime;
+    proxMe.bot = playerBotY; proxMe.top = playerTopY; proxMe.now = GameState.raceTime; proxMe.cars = this.racers;
     const proxPan = proxCue.step(rawDt, proxMe, this.traffic, this.obstacles, this.racers);
     if (proxPan !== null) { GameState.proxTicks = (GameState.proxTicks || 0) + 1; GameState.proxPan = proxPan; }
     const guidePan = laneGuide && laneGuide.step(rawDt, proxMe, this.traffic, this.obstacles, this.racers);
