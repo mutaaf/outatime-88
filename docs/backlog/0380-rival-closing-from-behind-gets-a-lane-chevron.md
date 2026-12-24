@@ -1,7 +1,7 @@
 ---
 id: 0380
 title: A rival closing fast from behind shows a small chevron at the bottom of its lane
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: accessibility

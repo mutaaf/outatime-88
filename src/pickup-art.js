@@ -4,12 +4,13 @@
 // (coin = disc + star, flux core = hexagon + bolt, repair = rounded square + cross, NOS =
 // capsule canister), and every one floats in a white ring no hazard has (0198), so they read
 // without relying on colour. Also here: a pooled collect burst and the power-up hint arrow,
-// and the floating pickup / score labels (src/popups.js). Nothing allocates per frame once the
-// cache is warm.
+// the floating pickup / score labels (src/popups.js) and the rear threat chevron (0380,
+// src/rear-threat.js, drawn with the hint). Nothing allocates per frame once the cache is warm.
 
 import { LABEL, labelSlots, layoutLabels, fallbackBox, padBoxes, plateReach } from './popups.js';
 import { GameState } from './state.js';
 import { haloCap, haloSize, haloAlpha, ringSize, GLOW, RING } from './pickup-halo.js';
+import { CLOSE_BEHIND, REAR, rearThreat, rearGap, laneX, placeChevron, rearPulse, drawChevron } from './rear-threat.js';
 
 // Shape-coded art per kind: coin = disc + star, flux core = hexagon + bolt, repair = rounded
 // square + cross, NOS = capsule canister.
@@ -355,6 +356,7 @@ export function drawBursts(ctx, cx, cy, rw) {
  * it gets closer. `side` is -1 (left of you), 0 (dead ahead) or 1 (right).
  */
 export function drawHint(ctx, rw, rh, kind, side, segs, t) {
+  drawRearCue(ctx, rw, rh, t);
   if (!kind || !ART[kind] || segs < 4) return;
   const near = 1 - Math.min(1, segs / 26);
   const s = Math.max(12, Math.min(rw, rh) * 0.05);
@@ -373,6 +375,42 @@ export function drawHint(ctx, rw, rh, kind, side, segs, t) {
   }
   ctx.stroke();
   ctx.globalAlpha = 1;
+}
+
+// ── Rear threat chevron (0380) ──────────────────────────────────────────────────────────────
+// Called with the hint: every frame the 2D road is PLAYING outside a loop ride. Only in RACING
+// (never the countdown) and only on the road buffer: over the 3D view the hint runs on the display
+// canvas, whose lanes this projection doesn't match. `rear` counts what was drawn for ?debug tests.
+export const rear = { n: 0, frames: 0, blocked: 0, rw: 0, rh: 0, id: '', x: 0, y: 0, s: 0, a: 0, color: '' };
+const rearSpot = { x: 0, y: 0, s: 0 };
+stats.rear = rear; // ?debug: __OT.pickupArt().rear
+let rearLast = null, rearUntil = 0;
+export function drawRearCue(ctx, rw, rh, t) {
+  rear.n = 0;
+  const me = GameState.proxMe, now = GameState.raceTime;
+  // Only a snapshot from this race's last step: at GO (and on the grid of the next race) it still
+  // holds the previous race's cars until the race step's first traffic update.
+  if (!me || !me.cars || GameState.racePhase !== 'RACING' || !(me.now <= now && now - me.now < 0.25)
+    || (ctx.canvas && ctx.canvas.isConnected)) { rearLast = null; return; }
+  let b = rearThreat(me, me.cars, GameState.speed > 5 ? me.vz / GameState.speed : 125);
+  // Hysteresis: a threat that just stopped qualifying (speeds matched for a moment) stays REAR.hold s,
+  // unless it is level with you, falling back, or gone.
+  if (b) { rearLast = b; rearUntil = t + REAR.hold; } else if (rearLast && t < rearUntil && !rearLast.takenDown
+    && me.cars.includes(rearLast) && rearGap(me, rearLast) > 0 && rearGap(me, rearLast) <= CLOSE_BEHIND && rearLast.vz > me.vz) b = rearLast;
+  else rearLast = null;
+  if (!b) return;
+  const near = 1 - Math.min(1, rearGap(me, b) / CLOSE_BEHIND);
+  const s = Math.min(rw, rh) * (REAR.min + (REAR.max - REAR.min) * near);
+  const box = GameState.cameraMode === 2 ? null : GameState.carBox;
+  const y = rh * 0.93;
+  // Your own lane: on your line (placeChevron lifts it over the car), never a neighbour's.
+  const x = Math.abs(b.offset - GameState.playerX) < REAR.same ? GameState.playerScreenX
+    : laneX(b.offset, GameState.playerX, GameState.playerScreenX, y, rw, rh, GameState.speed);
+  if (!placeChevron(rearSpot, x, s, rw, rh, box, padBuf, padsOnBuffer(rw, rh))) { rear.blocked++; return; }
+  const a = rearPulse(t, GameState.reducedMotion);
+  const color = b.color || b.bodyColor || '#f43f5e';
+  drawChevron(ctx, rearSpot.x, rearSpot.y, s, color, a);
+  rear.n = 1; rear.frames++; rear.rw = rw; rear.rh = rh; rear.id = b.id || ''; rear.x = rearSpot.x; rear.y = rearSpot.y; rear.s = s; rear.a = a; rear.color = color;
 }
 
 // ── Power-up HUD (0177): a countdown ring per active power-up and the shield bubble ─────────
