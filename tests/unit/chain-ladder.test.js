@@ -60,4 +60,16 @@ describe('near-miss pitch ladder (0381)', () => {
     expect(hz[4]).toBeGreaterThan(hz[2]);
     expect(hz[5]).toBeGreaterThan(hz[3]);
   });
+
+  it('falls back to the base when no near-miss rings for the lapse window, even if the combo lives on', () => {
+    const se = stubEngine(true);
+    const lad = createLadder(5);
+    lad.ring(se, 10); lad.ring(se, 12); lad.ring(se, 16.9); // a chain: 1, 2, 3 (gaps under 5 s)
+    expect(se.calls[2][2]).toBeGreaterThan(se.calls[1][2]);
+    lad.ring(se, 22.5); // 5.6 s later: coins kept the combo alive, but the near-miss chain lapsed
+    expect(se.calls.at(-1)[2]).toBe(1);
+    lad.ring(se, 23);
+    lad.ring(se, 1); // a new race restarts the clock: never carry a high step over
+    expect(se.calls.at(-1)[2]).toBe(1);
+  });
 });

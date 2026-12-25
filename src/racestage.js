@@ -12,9 +12,10 @@ import { createLadder } from './chain-ladder.js';
 
 // The near-miss pitch ladder (0381), here because the race step's chunk is at its budget: it calls
 // chime() where it played the plain coin chime, and ladderTick() every step, which drops the ladder
-// back to the base whenever the combo is x1 (the chain lapsed, a crash, a new race).
+// back to the base whenever the combo is x1 (a lapse, a crash, a new race). The ladder also lapses
+// on its own after 5 s with no near-miss (the near-miss combo timer), since coins keep combo alive.
 const ladder = createLadder();
-export const chime = () => ladder.ring(SoundEngine);
+export const chime = () => ladder.ring(SoundEngine, GameState.raceTime);
 export function ladderTick() { if (GameState.combo === 1) ladder.reset(); }
 
 const $ = (id) => document.getElementById(id);

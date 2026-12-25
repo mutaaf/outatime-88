@@ -1,8 +1,10 @@
 // Near-miss pitch ladder (ticket 0381): each near-miss in a chain rings the coin chime one step
 // higher up a major pentatonic scale (8 steps, then it holds at the top), so the player hears
-// that the chain is alive without looking at the score plate. The race step owns one ladder,
-// rings it where it used to play the plain coin chime, and resets it when the combo falls back
-// to x1 (the chain lapsed, a crash, a new race). Lazy: only the race-step chunk imports it.
+// that the chain is alive without looking at the score plate. The ceremony chunk (racestage.js,
+// lazy) owns the one ladder; the race step rings it where it used to play the plain coin chime.
+// It falls back to the base when no near-miss rings for `lapse` seconds (coins keep the combo
+// alive, so the combo alone is not the chain), and racestage resets it when the combo is x1
+// (a crash, a new race).
 // Muted and volume 0 stay silent (SoundEngine.sample/playTone check both); it is a pitch change
 // on the same voices playCoinPickup uses, so no extra nodes per chime.
 
@@ -19,10 +21,13 @@ export function ladderRate(step) {
 }
 
 /** One chain's ladder: ring() plays the next step's chime, reset() drops back to the base. */
-export function createLadder() {
-  let n = 0;
+export function createLadder(lapse = 5) {
+  let n = 0, last = -Infinity;
   return {
-    ring(sound) {
+    /** now: race seconds (GameState.raceTime). A gap over `lapse`, or a clock that went back, restarts. */
+    ring(sound, now = 0) {
+      if (!(now >= last && now - last <= lapse)) n = 0;
+      last = now;
       const r = ladderRate(chainStep(++n));
       if (sound.sample('coin', r)) return r;
       sound.playTone(587.33 * r, 'square', 0.08, 0.12);

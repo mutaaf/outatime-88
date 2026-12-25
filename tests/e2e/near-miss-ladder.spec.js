@@ -5,7 +5,7 @@
 import { test, expect } from '@playwright/test';
 import { APP, watchPage, racing } from './helpers.js';
 
-test('near-miss chimes climb through a chain and fall back after a lapse', async ({ page }) => {
+test('near-miss chimes climb through a chain and fall back after a lapse, even with the combo alive', async ({ page }) => {
   test.setTimeout(90000);
   const problems = watchPage(page);
   await page.goto(`${APP}?debug`);
@@ -21,9 +21,9 @@ test('near-miss chimes climb through a chain and fall back after a lapse', async
     const tr = lt.traffic[0];
     tr.nearMissed = false;
     const t0 = g.raceTime; // a sim-time budget: a starved runner steps slowly
-    let phase = 'chain', lapseAt = -1, beforeLapse = 0;
+    let phase = 'chain', lapseAt = -1, beforeLapse = 0, afterLapse = 0, holdAt = -1, comboAtEnd = 0;
     (function tick() {
-      if (g.raceTime - t0 > 20 || g.status !== 'PLAYING') { OT.pause(); resolve({ rates, phase, timeout: true }); return; }
+      if (g.raceTime - t0 > 40 || g.status !== 'PLAYING') { OT.pause(); resolve({ rates, phase, timeout: true }); return; }
       if (phase === 'chain' && rates.length >= 3) {
         phase = 'lapse'; beforeLapse = rates.length; g.comboTimer = 0.001;
         lapseAt = g.raceTime;
@@ -33,9 +33,16 @@ test('near-miss chimes climb through a chain and fall back after a lapse', async
         tr.offset = tr.prevOffset = g.playerX > 0 ? -0.9 : 0.9;
         if (g.combo === 1 && g.raceTime - lapseAt > 0.2) { phase = 'again'; tr.nearMissed = false; }
       }
-      if (phase === 'again' && rates.length > beforeLapse) { OT.pause(); resolve({ rates, phase, combo: g.combo }); return; }
-      if (phase !== 'lapse' && tr.nearMissed) tr.nearMissed = false; // the next pass counts again
-      if (phase !== 'lapse') {
+      if (phase === 'again' && rates.length >= beforeLapse + 2) { phase = 'hold'; afterLapse = rates.length; holdAt = g.raceTime; }
+      if (phase === 'hold') {
+        // No near-miss for 5.5 s while the combo stays alive (as coins keep it): the chain lapsed all the same.
+        g.comboTimer = 9; g.combo = Math.max(g.combo, 3);
+        tr.offset = tr.prevOffset = g.playerX > 0 ? -0.9 : 0.9;
+        if (g.raceTime - holdAt > 5.5) { phase = 'final'; tr.nearMissed = false; }
+      }
+      if (phase === 'final' && rates.length > afterLapse) { comboAtEnd = g.combo; OT.pause(); resolve({ rates, phase, beforeLapse, afterLapse, comboAtEnd }); return; }
+      if (phase !== 'lapse' && phase !== 'hold' && tr.nearMissed) tr.nearMissed = false; // the next pass counts again
+      if (phase !== 'lapse' && phase !== 'hold') {
         // Beside the car, just outside contact (the near-miss band is 0.18 past it), at speed.
         g.speed = Math.max(g.speed, 70);
         tr.idle = false; tr.takenDown = false; tr.active = true; tr.hitCount = 0;
@@ -51,7 +58,11 @@ test('near-miss chimes climb through a chain and fall back after a lapse', async
   expect(r[0]).toBe(1);
   expect(r[1]).toBeGreaterThan(r[0]);
   expect(r[2]).toBeGreaterThan(r[1]);
-  // After the lapse: back at the base.
-  expect(r.at(-1)).toBe(1);
+  // After the lapse: back at the base, and climbing again.
+  expect(r[out.beforeLapse]).toBe(1);
+  expect(r[out.beforeLapse + 1]).toBeGreaterThan(1);
+  // After 5.5 s with no near-miss, the combo still alive: back at the base.
+  expect(out.comboAtEnd).toBeGreaterThan(1);
+  expect(r[out.afterLapse]).toBe(1);
   expect(problems).toEqual([]);
 });
