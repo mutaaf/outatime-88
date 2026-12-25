@@ -9,7 +9,9 @@ export const SETTINGS_DEFAULTS = Object.freeze({
   tilt: false,            // steer by tilting the device (re-asked for permission each visit on iOS)
   tiltInvert: false,      // flip left/right if your device reports the other way round
   musicVolume: 0.8,       // 0..1, on top of the master volume
-  sfxVolume: 1,           // 0..1, engine + effects
+  sfxVolume: 1,           // 0..1, effects (the cues, hits, NOS…)
+  // engineVolume (0383): 0..1, the engine drone (engineBus). Unset or junk = the effects level, so an old
+  // save keeps its mix; normalizeSettings fills it in. No default here (main's bundle).
   musicStyle: 'auto',     // 'auto' (synthwave in the '88 eras, street beats elsewhere + Endless tier 3+) | 'synthwave' | 'street' (0193)
   voice: true,            // the race announcer reads names and calls out loud (on-device speech)
   proximity: true,        // a quiet tick panned toward traffic about to hit you (0191, src/proximity-cue.js)
@@ -47,7 +49,7 @@ const CHOICES = {
   musicStyle: ['auto', 'synthwave', 'street'], hud: ['normal', 'large'], rivals: ['pack', 'fair'],
   cameraFx: ['full', 'gentle', 'off'], nos: ['hold', 'toggle'], pace: ['100', '80', '60'],
 };
-const clamp01 = (v, d) => (Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : d);
+const clamp01 = (v, d) => (Number.isFinite(v = Number(v)) ? Math.max(0, Math.min(1, v)) : d);
 
 /** Defaults merged under whatever was saved, with every value forced back into range. */
 export function normalizeSettings(saved) {
@@ -57,8 +59,9 @@ export function normalizeSettings(saved) {
   s.voice = s.voice !== false;
   s.proximity = s.proximity !== false;
   s.coach = s.coach !== false;
-  s.musicVolume = clamp01(Number(s.musicVolume), SETTINGS_DEFAULTS.musicVolume);
-  s.sfxVolume = clamp01(Number(s.sfxVolume), SETTINGS_DEFAULTS.sfxVolume);
+  s.musicVolume = clamp01(s.musicVolume, SETTINGS_DEFAULTS.musicVolume);
+  s.sfxVolume = clamp01(s.sfxVolume, SETTINGS_DEFAULTS.sfxVolume);
+  s.engineVolume = clamp01(s.engineVolume, s.sfxVolume);
   for (const [k, list] of Object.entries(CHOICES)) if (!list.includes(s[k])) s[k] = SETTINGS_DEFAULTS[k];
   return s;
 }
