@@ -1,7 +1,7 @@
 ---
 id: 0382
 title: A script-time guard: no task in the title-to-race handoff blocks input for over 200 ms
-status: ready
+status: shipped
 priority: P2
 size: M
 lens: performance

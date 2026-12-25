@@ -55,3 +55,13 @@ gradients` gates it; a first-use cache build may land in up to 3 frames).
 The interval is raster-bound here (vsync-locked 30 fps); the win is garbage, not raster time.
 Still building gradients per frame, out of scope: loop-ride world and the reduced-motion loop
 cutaway (`src/setpieces-2d.js`, only during a LOOP set piece).
+
+### Title-to-race handoff (ticket 0382), measured 2026-12-25
+`tests/e2e/handoff-blocking.spec.js` (@perf, run alone) records Long Animation Frames from PLAY to the
+grid and fails if any single script task reaches 200 ms. Local headless Chromium, run alone: longest
+task ~55 ms at 1280x720, ~33 ms at 390x844 (a long frame's summed scripts ~95 / ~55 ms). The longest
+tasks are the PLAY click (`SoundEngine.init`, mostly `new AudioContext()`, which must stay in the gesture)
+and the first race frames; at 1280x720 a plain race frame is mostly 2D-canvas `drawImage`, which the
+software canvas rasterises inside the script, so this is *not* GPU-independent and slows with CPU load
+(3-4 parallel workers pushed the longest task to 140-220 ms). 0382 moved the tuner's tunnel-reverb
+impulse + convolver (~25 ms) from the first racing frame to the next (src/sfx/tuner.js room()).

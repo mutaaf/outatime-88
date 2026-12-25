@@ -92,6 +92,21 @@ describe('tuner layer', () => {
     expect(r.ctx.started.length - before).toBe(2); // one noise sweep + one tone, for the near car only
   });
 
+  it('builds the tunnel room a frame after the voices, so PLAY never runs both in one task (0382)', () => {
+    // The 1.6 s impulse and the convolver's buffer set are the costliest part of the first racing
+    // frame; on their own frame they never stack with the voices into one long input-blocking task.
+    const r = rig();
+    const convs = () => r.ctx.nodes.filter((n) => n.kind === 'convolver');
+    r.step(1);
+    expect(r.ctx.nodes.some((n) => n.kind === 'osc')).toBe(true); // the voices are up
+    expect(convs()).toHaveLength(0);
+    r.step(1);
+    expect(convs()).toHaveLength(1);
+    expect(convs()[0].buffer).not.toBeNull();
+    r.step(5);
+    expect(convs()).toHaveLength(1); // built once
+  });
+
   it('tunnels open the reverb send', () => {
     const r = rig();
     r.world.seg = () => ({ trackType: 'BOOSTER' });
