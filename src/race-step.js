@@ -5,7 +5,7 @@
 // write lives on the shared RS object.
 import {
   RACE_DEPS, DEBUG_MODE, CoPilot, LiveTraffic, RAI, RS, activeCarParams,
-  announcer, aiRoad, burstSparks, coarsePointer, drive, gfxQ, lateral, live,
+  RC, announcer, aiRoad, burstSparks, coarsePointer, drive, gfxQ, lateral, live,
   loadRunnerUi, pickupArt, runStats, runnerMod,
   smoke2d, sparks, steerModes, storm, syncRunnerUi, touch, triggerAnnouncement, updateEraHud, view3d
 } from './main.js';
@@ -130,6 +130,9 @@ function playerAfterHit(P, stw, minMph) {
 }
 
 export const nearMisses = nearMissChain();
+// The near-miss chime climbs a pitch ladder through a chain (0381). The ladder lives in the ceremony
+// chunk (RC); without it, the plain chime.
+function nearChime() { RC ? RC.chime() : SoundEngine.playCoinPickup(); }
 
 /** An obstacle or prop knocked out of the spot the planner put it in (by rivals, traffic, chains). */
 function isDebris(b) {
@@ -845,6 +848,7 @@ export function updateGame(rawDt) {
   // Human-friendly world speed scaled by PACE_MODES (default 0.32x = ~3,900 units/s instead of 12,400!)
   const worldSpeed = (GameState.speed / 88) * 11000 * paceCfg.mult;
   GameState.trackPos += worldSpeed * dt;
+  if (RC) RC.ladderTick(); // a lapse, crash or new race (combo x1) drops the near-miss ladder to its base (0381)
   LiveTraffic.update(dt, rawDt, paceCfg.mult);
   const distBefore = GameState.distance;
   GameState.distance += GameState.speed * dt;
@@ -1352,7 +1356,7 @@ export function updateGame(rawDt) {
           GameState.fluxCharge = Math.min(100, GameState.fluxCharge + FLUX.gains.rivalNearMiss);
           const nmPts = (GameState.twoWheelTimer > 0 ? 1200 : 600) * GameState.combo;
           GameState.score += nmPts;
-          SoundEngine.playCoinPickup();
+          nearChime();
           advanceContractProgress('NEAR_MISS', 1);
           triggerAnnouncement(
             GameState.twoWheelTimer > 0 ? `📐 2-WHEEL THREAD! x${GameState.combo}` : `🔥 NEAR MISS! x${GameState.combo}`,
@@ -1762,7 +1766,7 @@ export const LiveTrafficMethods = {
             const fresh = !(tr.touchT > GameState.raceTime - 0.3);
             tr.touchT = GameState.raceTime;
             if (fresh) {
-              GameState.dodgeStreak = 0; GameState.combo = 1; GameState.dodgeStreak = 0; GameState.magnetTimer = 0; GameState.airTrickCount = 0; GameState.airLandingBoostMph = 0; applyPlayerDamage(14, 'TRAFFIC COLLISION');
+              GameState.combo = 1; GameState.dodgeStreak = 0; GameState.magnetTimer = 0; GameState.airTrickCount = 0; GameState.airLandingBoostMph = 0; applyPlayerDamage(14, 'TRAFFIC COLLISION');
               spawnObstacleShatter(tr.offset - GameState.playerX, '#ef4444', '#fde047', '💥 SOLID TRAFFIC IMPACT!');
               GameState.suspVel -= 210;
               GameState.chassisPitchVel += 16;
@@ -1800,7 +1804,7 @@ export const LiveTrafficMethods = {
           GameState.comboTimer = 5.0;
           GameState.fluxCharge = Math.min(100, GameState.fluxCharge + FLUX.gains.trafficNearMiss);
           GameState.score += 500 * GameState.combo;
-          SoundEngine.playCoinPickup();
+          nearChime();
           // The chime's visual twin (0206, docs/ACCESSIBILITY.md): muted, this is how you know. A plate
           // only: no coin fly-in or car surge (no cash was picked up), and none in the finish roll-out.
           if (GameState.racePhase === 'RACING') GameState.hitShockwaves.push({ x: (tr.offset - GameState.playerX) * 150, y: 0, radius: 12, maxRadius: 115, color: '#fde047', label: `🚗 NEAR MISS! +${500 * GameState.combo} (x${GameState.combo})`, life: 0.65, maxLife: 0.65 });
@@ -1843,7 +1847,7 @@ export const LiveTrafficMethods = {
             // HUMAN SKILL EDGE: Close-Shave Tree-Graze Slingshot!
             GameState.speed = Math.min(138, GameState.speed + 11);
             GameState.magnetTimer = Math.max(GameState.magnetTimer, 4.0);
-            SoundEngine.playCoinPickup();
+            nearChime();
             addEndlessRunStreak(2, ob.type === 'PINE_TREE_HAZARD' ? '🌲 TREE-GRAZE BOOST!' : '⚡ CLOSE SHAVE!', ob.offset - GameState.playerX);
             addNos(RS.nos, 'nearMiss');
           } else {
@@ -1892,7 +1896,7 @@ export const LiveTrafficMethods = {
               GameState.speed = Math.max(20, GameState.speed * 0.48);
               GameState.playerX += pushDir * 0.18;
               GameState.playerVX = pushDir * 0.72;
-              GameState.dodgeStreak = 0; GameState.combo = 1; GameState.dodgeStreak = 0; GameState.magnetTimer = 0; GameState.airTrickCount = 0; GameState.airLandingBoostMph = 0; applyPlayerDamage(14, 'BARRIER IMPACT');
+              GameState.combo = 1; GameState.dodgeStreak = 0; GameState.magnetTimer = 0; GameState.airTrickCount = 0; GameState.airLandingBoostMph = 0; applyPlayerDamage(14, 'BARRIER IMPACT');
             } else {
               GameState.speed = Math.max(45, GameState.speed * 0.88);
             }

@@ -8,6 +8,14 @@ import { finishResults, resultHeadline, lineupCall, startHint, START_HINTS, grid
 // main reads both modules through this one chunk (RC in src/main.js): one dynamic import, not two.
 export * from './racecall.js';
 import { carPortrait } from './car-sprite.js';
+import { createLadder } from './chain-ladder.js';
+
+// The near-miss pitch ladder (0381), here because the race step's chunk is at its budget: it calls
+// chime() where it played the plain coin chime, and ladderTick() every step, which drops the ladder
+// back to the base whenever the combo is x1 (the chain lapsed, a crash, a new race).
+const ladder = createLadder();
+export const chime = () => ladder.ring(SoundEngine);
+export function ladderTick() { if (GameState.combo === 1) ladder.reset(); }
 
 const $ = (id) => document.getElementById(id);
 
