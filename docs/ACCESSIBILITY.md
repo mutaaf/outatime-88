@@ -33,15 +33,15 @@ or link a ticket in the Visual twin column.
 | Nitro flux purge (boost below warp range) | `playBoosterHit` | `race-step.js` | NITRO FLUX PURGE announcement |
 | Booster gate, drift slingshot, landed stunt combo, slipstream slingshot | `playBoosterHit` | `race-step.js` | Their own announcement each (BOOSTER GATE, TIER-N DRIFT SLINGSHOT, LANDED xN, SLIPSTREAM TURBO SLINGSHOT) |
 | Slipstream charging / READY | tuner draft tone + READY ticks | `sfx/tuner.js` | src/slipstream.js: greener speed lines, an edge tint and a 2 Hz READY pulse (0197) |
-| Phase-juke, close shave, tree graze | `playBoosterHit`, `playCoinPickup` | `race-step.js` | The chain score plate (0205) |
+| Phase-juke, close shave, tree graze | `playBoosterHit`, `playCoinPickup` (close shave, tree graze: on the near-miss pitch ladder, `chain-ladder.js`, 0381) | `race-step.js` | The chain score plate (0205) |
 | Jump cleared, slide under | `playStunt` | `race-step.js` | The chain score plate (0205) |
 | Air trick, ramp launch, two-wheel tilt, barrel roll | `playStunt` | `race-step.js` | Trick counter or announcement (MEGA TOY-TRACK LAUNCH!, 2-WHEEL TILT, FLUX BARREL ROLL) |
 | Hop, side-slam | `playStunt` | `race-step.js` | The car itself hops or lurches sideways (your own input) |
 | Coin, flux core, NOS can, repair | `playCoinPickup`, `playCheckpoint`, bank samples | `race-step.js` | Pickup burst + score plate (+PTS, FLUX CORE, NOS REFILL, HP REPAIRED) |
 | Power-up on / off | bank samples (`zone`, `booster`, `whoosh`) | `race-step.js` | Power-up announcement, its timer, and "… OFF" when it ends |
 | Shield takes a hit | bank sample (`debris`) / `playCrash` | `race-step.js` | SHIELD SAVED YOU plate |
-| Near miss on a rival | `playCoinPickup` | `race-step.js` | NEAR MISS! xN announcement |
-| **Near miss on traffic** | `playCoinPickup` | `race-step.js` | **Fixed here:** a 🚗 NEAR MISS! +PTS (xN) plate beside the car. It had only the combo pill ticking up before |
+| Near miss on a rival | `playCoinPickup` on the near-miss pitch ladder (0381) | `race-step.js`, `chain-ladder.js` | NEAR MISS! xN announcement |
+| **Near miss on traffic** | `playCoinPickup` on the near-miss pitch ladder (0381: each one in a chain rings a step higher) | `race-step.js`, `chain-ladder.js` | **Fixed here:** a 🚗 NEAR MISS! +PTS (xN) plate beside the car. It had only the combo pill ticking up before |
 | Checkpoint (campaign, Endless) | `playCheckpoint` | `race-step.js`, `hazard-run.js` | CHECKPOINT announcement with the time added |
 | Mission / Endless goals done | `playCheckpoint` | `race-step.js` | Mission / ENDLESS LEVEL announcement |
 | Endless tier up | `playLevelUp`, tuner `levelUp` | `race-step.js` | TIER N level-up banner |
@@ -69,13 +69,14 @@ Calls per file (the unit test counts `SoundEngine.*`, `sound.*`, `hooks.beep`, `
 the test fails until its row is checked or added here and the count is updated:
 
 <!-- sound-calls
+chain-ladder.js 3
 garage-ui.js 4
 hazard-run.js 16
 live/controller.js 3
 main.js 5
 race-flow.js 8
 race-specials.js 5
-race-step.js 50
+race-step.js 48
 racestage.js 4
 render/scene.js 1
 touch/bridge.js 1

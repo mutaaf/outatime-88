@@ -1,12 +1,12 @@
 ---
 id: 0381
 title: Each near-miss in a chain rings one step higher, and the ladder falls when the chain lapses
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: player-feel
 created: 2026-12-25
-pr:
+pr: 449
 ---
 
 ## Why
