@@ -58,7 +58,8 @@ cutaway (`src/setpieces-2d.js`, only during a LOOP set piece).
 
 ### Title-to-race handoff (ticket 0382), measured 2026-12-25
 `tests/e2e/handoff-blocking.spec.js` (@perf, run alone) records Long Animation Frames from PLAY to the
-grid and fails if any single script task reaches 200 ms. Local headless Chromium, run alone: longest
+grid (waiting for GO and the tuner chunk) and fails if any single script task, or any long frame's summed
+scripts, reaches 200 ms. Local headless Chromium, run alone: longest
 task ~55 ms at 1280x720, ~33 ms at 390x844 (a long frame's summed scripts ~95 / ~55 ms). The longest
 tasks are the PLAY click (`SoundEngine.init`, mostly `new AudioContext()`, which must stay in the gesture)
 and the first race frames; at 1280x720 a plain race frame is mostly 2D-canvas `drawImage`, which the

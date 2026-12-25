@@ -107,6 +107,28 @@ describe('tuner layer', () => {
     expect(convs()).toHaveLength(1); // built once
   });
 
+  it('a pause between the voices and the room builds the room on the next racing frame, once', () => {
+    const r = rig();
+    const convs = () => r.ctx.nodes.filter((n) => n.kind === 'convolver');
+    r.step(1);
+    r.ctx.currentTime += 1 / 60; r.tuner.frame(r.G, false, r.world); // not racing (pause)
+    expect(convs()).toHaveLength(0);
+    r.step(1);
+    expect(convs()).toHaveLength(1);
+    r.step(3);
+    expect(convs()).toHaveLength(1);
+  });
+
+  it('a context without convolvers races on: no room, no retry, no crash', () => {
+    const r = rig();
+    const spy = vi.fn();
+    Object.defineProperty(r.ctx, 'createConvolver', { get() { spy(); return undefined; }, configurable: true });
+    r.world.seg = () => ({ trackType: 'BOOSTER' }); // a tunnel still moves the send
+    expect(() => r.step(5)).not.toThrow();
+    expect(r.ctx.nodes.some((n) => n.kind === 'convolver')).toBe(false);
+    expect(spy).toHaveBeenCalledTimes(1); // checked on the room frame only
+  });
+
   it('tunnels open the reverb send', () => {
     const r = rig();
     r.world.seg = () => ({ trackType: 'BOOSTER' });

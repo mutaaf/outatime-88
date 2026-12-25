@@ -2,12 +2,12 @@
 // Pressing PLAY is when the race step, race-flow, ceremony and backdrop chunks are fetched, parsed
 // and run at once; a long task there delays the player's first key or touch (the browser queues
 // input behind it; INP guidance: over ~200 ms feels broken). Long Animation Frames (Chromium)
-// report `scripts[].duration`: script cost only, independent of the software GPU CI draws with,
-// so it is a stable signal where frame gaps are not.
-// Input waits for the running task, so the gate is the longest single script (one task: the PLAY
-// click handler, one rAF callback, one chunk's evaluation). A long frame can hold two tasks back to
-// back (the click handler, then the next frame); the browser can take input between them, so their
-// sum is reported for headroom but not gated (it swings 90-180 ms at 1280x720 under 3 workers).
+// report `scripts[].duration`: script time, not frame gaps. It is NOT GPU-independent here: the 2D
+// canvas is rasterised in software, so drawImage counts as script time and grows with CPU load,
+// which is why the gate is @perf (runs alone; docs/PERF.md).
+// Two gates, both under 200 ms: the longest single script (one task: the PLAY click handler, one rAF
+// callback, one chunk's evaluation; what input waits on) and the ticket's per-entry figure, a long
+// frame's summed scripts (the click handler and the next rAF often share one frame).
 import { test, expect } from '@playwright/test';
 import { APP, watchPage, nextFrames } from './helpers.js';
 
@@ -69,7 +69,9 @@ for (const v of VIEWS) {
 
     const clickAt = await page.evaluate(() => performance.now());
     await page.locator('#btnStartRace').click();
-    await page.waitForFunction(() => ['GRID', 'PLAYING'].includes(window.__OT.GameState.status), null, { timeout: 15_000 });
+    // Through the lights to GO, with the street-tuner chunk (fetched by the PLAY click) in: its first
+    // racing frames (voices, then the tunnel room) fall inside the window.
+    await page.waitForFunction(() => window.__OT.GameState.status === 'PLAYING' && window.__OT.audio().tuner, null, { timeout: 20_000 });
     // LoAF entries are delivered after their frame ends: a few more frames flush the last ones.
     await nextFrames(page, 10);
 
@@ -78,13 +80,15 @@ for (const v of VIEWS) {
     const handoff = entries.filter((e) => e.end >= clickAt);
     const max = (list, k) => list.reduce((m, e) => (e[k] > m[k] ? e : m), { sum: 0, task: 0, worst: 'none' });
     const worst = max(handoff, 'task');
-    const note = `handoff: longest task ${worst.task.toFixed(1)} ms (${worst.worst}), longest frame's scripts ${max(handoff, 'sum').sum.toFixed(1)} ms, `
+    const frame = max(handoff, 'sum');
+    const note = `handoff: longest task ${worst.task.toFixed(1)} ms (${worst.worst}), longest frame's scripts ${frame.sum.toFixed(1)} ms, `
       + `${handoff.length} long frames; boot: longest task ${max(boot, 'task').task.toFixed(1)} ms`;
     // The numbers this run measured, in the report, so the next run knows the real headroom.
     info.annotations.push({ type: 'loaf', description: note });
     console.log(`[0382] ${v.name}: ${note}`);
 
     expect(worst.task, `longest script task after PLAY: ${worst.worst}`).toBeLessThan(LIMIT_MS);
+    expect(frame.sum, `longest frame's summed scripts after PLAY (worst task: ${frame.worst})`).toBeLessThan(LIMIT_MS);
     expect(problems).toEqual([]);
   });
 }
