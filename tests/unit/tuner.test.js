@@ -92,6 +92,43 @@ describe('tuner layer', () => {
     expect(r.ctx.started.length - before).toBe(2); // one noise sweep + one tone, for the near car only
   });
 
+  it('builds the tunnel room a frame after the voices, so PLAY never runs both in one task (0382)', () => {
+    // The 1.6 s impulse and the convolver's buffer set are the costliest part of the first racing
+    // frame; on their own frame they never stack with the voices into one long input-blocking task.
+    const r = rig();
+    const convs = () => r.ctx.nodes.filter((n) => n.kind === 'convolver');
+    r.step(1);
+    expect(r.ctx.nodes.some((n) => n.kind === 'osc')).toBe(true); // the voices are up
+    expect(convs()).toHaveLength(0);
+    r.step(1);
+    expect(convs()).toHaveLength(1);
+    expect(convs()[0].buffer).not.toBeNull();
+    r.step(5);
+    expect(convs()).toHaveLength(1); // built once
+  });
+
+  it('a pause between the voices and the room builds the room on the next racing frame, once', () => {
+    const r = rig();
+    const convs = () => r.ctx.nodes.filter((n) => n.kind === 'convolver');
+    r.step(1);
+    r.ctx.currentTime += 1 / 60; r.tuner.frame(r.G, false, r.world); // not racing (pause)
+    expect(convs()).toHaveLength(0);
+    r.step(1);
+    expect(convs()).toHaveLength(1);
+    r.step(3);
+    expect(convs()).toHaveLength(1);
+  });
+
+  it('a context without convolvers races on: no room, no retry, no crash', () => {
+    const r = rig();
+    const spy = vi.fn();
+    Object.defineProperty(r.ctx, 'createConvolver', { get() { spy(); return undefined; }, configurable: true });
+    r.world.seg = () => ({ trackType: 'BOOSTER' }); // a tunnel still moves the send
+    expect(() => r.step(5)).not.toThrow();
+    expect(r.ctx.nodes.some((n) => n.kind === 'convolver')).toBe(false);
+    expect(spy).toHaveBeenCalledTimes(1); // checked on the room frame only
+  });
+
   it('tunnels open the reverb send', () => {
     const r = rig();
     r.world.seg = () => ({ trackType: 'BOOSTER' });

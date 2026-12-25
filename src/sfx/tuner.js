@@ -121,19 +121,23 @@ export function createTuner(ctx, se) {
     const drift5 = ctx.createOscillator(); drift5.type = 'sine'; drift5.frequency.value = 495;
     const d5G = ctx.createGain(); d5G.gain.value = 0.5;
     drift.connect(driftG); drift5.connect(d5G); d5G.connect(driftG);
-    // Tunnel reverb: a send from the effects and engine buses into a generated room.
+    // Tunnel reverb: a send from the effects and engine buses into a generated room (room(), next frame).
     const revSend = ctx.createGain(); revSend.gain.setValueAtTime(0, t);
-    let conv = null;
-    if (typeof ctx.createConvolver === 'function') {
-      conv = ctx.createConvolver();
-      conv.buffer = impulse(1.6, 2.6);
-      revSend.connect(conv);
-      conv.connect(se.compressor);
-      se.sfxBus.connect(revSend);
-      se.engineBus.connect(revSend);
-    }
     for (const n of [spool, spool2, wind, sq, wob, drift, drift5]) n.start(t);
-    return { spoolG, spool, spool2, windG, windF, sqG, sq, sqF, driftG, drift, drift5, revSend, conv };
+    return { spoolG, spool, spool2, windG, windF, sqG, sq, sqF, driftG, drift, drift5, revSend, conv: null, roomDone: false };
+  }
+  /** The tunnel room, one frame after build() (0382): the impulse and the convolver's buffer set
+   *  (prepared on the main thread) are the costliest part, so they never share a task with the voices. */
+  function room() {
+    v.roomDone = true;
+    if (typeof ctx.createConvolver !== 'function') return;
+    const conv = ctx.createConvolver();
+    conv.buffer = impulse(1.6, 2.6);
+    v.revSend.connect(conv);
+    conv.connect(se.compressor);
+    se.sfxBus.connect(v.revSend);
+    se.engineBus.connect(v.revSend);
+    v.conv = conv;
   }
   /** A mono room: decaying noise (mono-safe on a phone speaker). */
   function impulse(seconds, decay) {
@@ -376,6 +380,7 @@ export function createTuner(ctx, se) {
         return;
       }
       if (!v) v = build();
+      else if (!v.roomDone) room();
       st.active = true;
       const fx = se.sfxMix;
       const c = CHARACTERS[st.ch];
