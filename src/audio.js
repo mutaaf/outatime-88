@@ -179,12 +179,12 @@ export const SoundEngine = {
       m.channelInterpretation = 'speakers';
     } catch (e) { /* audio is best-effort */ }
   },
-  /** Music, effects and engine levels (0..1 each); applied live to the buses
-   *  (the engine bus on its next frame, engineFrame). */
-  setMix(music, sfx, engine = sfx) {
-    this.musicMix = Math.max(0, Math.min(1, music));
-    this.sfxMix = Math.max(0, Math.min(1, sfx));
-    this.engineMix = Math.max(0, Math.min(1, engine));
+  /** Music, effects and engine levels from the settings (already 0..1: normalizeSettings at boot, the
+   *  panel's ranges after); applied live to the buses (the engine bus on its next frame, engineFrame). */
+  setMix(s) {
+    this.musicMix = s.musicVolume;
+    this.sfxMix = s.sfxVolume;
+    this.engineMix = s.engineVolume;
     if (this.ctx && this.musicBus) {
       const t = this.ctx.currentTime;
       this.musicBus.gain.setTargetAtTime(MUSIC_LEVEL * this.musicMix, t, 0.03);

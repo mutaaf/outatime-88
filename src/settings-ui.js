@@ -133,7 +133,7 @@ function applyMotion() {
 function applyAll() {
   const s = settings();
   applyMotion();
-  SoundEngine.setMix(s.musicVolume, s.sfxVolume, s.engineVolume);
+  SoundEngine.setMix(s);
   SoundEngine.setMusicStyle(s.musicStyle);
   SoundEngine.setMono(monoOf(s)); // 0303
   document.documentElement.dataset.hudSize = s.hud; // 0195: CSS scales the HUD text

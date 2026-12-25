@@ -115,9 +115,8 @@ export function createPanel(ctx) {
   $('setMaster').addEventListener('input', (e) => { SoundEngine.init(); SoundEngine.setVolume(Number(e.target.value) / 100); });
   for (const [id, key] of [['setMusic', 'musicVolume'], ['setSfx', 'sfxVolume'], ['setEngine', 'engineVolume']]) {
     $(id).addEventListener('input', (e) => {
-      const s = settings();
-      s[key] = Number(e.target.value) / 100;
-      SoundEngine.setMix(s.musicVolume, s.sfxVolume, s.engineVolume); // 0383: Engine and Effects each move their own bus
+      settings()[key] = Number(e.target.value) / 100;
+      SoundEngine.setMix(settings()); // 0383: Engine and Effects each move their own bus
       save();
     });
   }

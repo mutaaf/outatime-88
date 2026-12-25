@@ -393,7 +393,7 @@ export function createTuner(ctx, se) {
       const sp = spoolVoice(st.boost, st.ch);
       v.spool.frequency.setTargetAtTime(sp.hz || 800, t, 0.05);
       v.spool2.frequency.setTargetAtTime((sp.hz || 800) * 2.01, t, 0.05);
-      v.spoolG.gain.setTargetAtTime(sp.gain * fx, t, 0.06);
+      v.spoolG.gain.setTargetAtTime(sp.gain, t, 0.06); // on engineBus: the Engine slider scales it there (0383), not Effects
       st.spool = sp.gain;
 
       // Shifts, lifts and the blow-off valve.

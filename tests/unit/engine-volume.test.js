@@ -44,35 +44,56 @@ describe('SoundEngine engine and effects levels (0383)', () => {
   it('Engine moves only engineBus; Effects moves only sfxBus', async () => {
     const { SoundEngine } = await import('../../src/audio.js');
     SoundEngine.init();
-    SoundEngine.setMix(0.8, 1, 1);
+    SoundEngine.setMix({ musicVolume: 0.8, sfxVolume: 1, engineVolume: 1 });
     SoundEngine.updateEngine(80, true);
     const sfx = SoundEngine.sfxBus.gain.value;
     const eng = SoundEngine.engineBus.gain.value;
     expect(eng).toBeGreaterThan(0.01);
 
-    SoundEngine.setMix(0.8, 1, 0); // Engine to 0
+    SoundEngine.setMix({ musicVolume: 0.8, sfxVolume: 1, engineVolume: 0 }); // Engine to 0
     SoundEngine.updateEngine(80, true);
     expect(SoundEngine.engineBus.gain.value).toBeLessThan(0.001);
     expect(SoundEngine.sfxBus.gain.value).toBe(sfx);
 
-    SoundEngine.setMix(0.8, 0, 1); // Effects to 0, engine back up
+    SoundEngine.setMix({ musicVolume: 0.8, sfxVolume: 0, engineVolume: 1 }); // Effects to 0, engine back up
     SoundEngine.updateEngine(80, true);
     expect(SoundEngine.sfxBus.gain.value).toBe(0);
     expect(SoundEngine.engineBus.gain.value).toBeCloseTo(eng, 6);
 
-    SoundEngine.setMix(0.8, 1, 0.5); // half engine is half the drone
+    SoundEngine.setMix({ musicVolume: 0.8, sfxVolume: 1, engineVolume: 0.5 }); // half engine is half the drone
     SoundEngine.updateEngine(80, true);
     expect(SoundEngine.engineBus.gain.value).toBeCloseTo(eng / 2, 6);
   });
 
-  it('the electric whine follows Engine too, and a two-argument setMix keeps the old shared level', async () => {
+  it('the electric whine follows Engine too', async () => {
     const { SoundEngine } = await import('../../src/audio.js');
     SoundEngine.init();
     SoundEngine.setEngineVoice('ROADSTER');
-    SoundEngine.setMix(0.8, 1, 0);
+    SoundEngine.setMix({ musicVolume: 0.8, sfxVolume: 1, engineVolume: 0 });
     SoundEngine.updateEngine(60, true);
     expect(SoundEngine.engineBus.gain.value).toBeLessThan(0.001);
-    SoundEngine.setMix(0.8, 0.4);
-    expect(SoundEngine.engineMix).toBe(0.4);
+  });
+});
+
+describe('the tuner turbo whistle is part of the engine (0383)', () => {
+  it('Effects at 0 leaves the spool on engineBus untouched', async () => {
+    vi.useFakeTimers();
+    const { createTuner } = await import('../../src/sfx/tuner.js');
+    const level = (sfxMix) => {
+      const ctx = new FakeAudioContext();
+      const g = () => ctx.createGain();
+      const se = { muted: false, volume: 0.8, sfxMix, engineMix: 1, sfxBus: g(), engineBus: g(), compressor: ctx.createDynamicsCompressor(), musicLP: ctx.createBiquadFilter(), musicDuck: g() };
+      const tuner = createTuner(ctx, se);
+      tuner.setCharacter('TUNER_WING', 'Street Legend');
+      const G = { status: 'PLAYING', racePhase: 'RACING', speed: 80, rpm: 95, gear: 3, throttle: true, nosBurning: false, tyreSlip: 0, isDrifting: false, driftTier: 0, playerX: 0, playerY: 0, dodgeStreak: 0, takedownSlowMoTimer: 0, mode: 'INFINITE' };
+      const world = { bodies: () => [], playerZ: () => 10000, seg: () => ({ trackType: 'STANDARD' }) };
+      for (let i = 0; i < 60; i++) { ctx.currentTime += 1 / 60; tuner.frame(G, true, world); }
+      const spool = ctx.nodes.find((n) => n.kind === 'gain' && n.outputs.includes(se.engineBus));
+      return spool.gain.value;
+    };
+    const full = level(1);
+    expect(full).toBeGreaterThan(0.01);
+    expect(level(0)).toBe(full);
+    vi.useRealTimers();
   });
 });
