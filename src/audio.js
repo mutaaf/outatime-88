@@ -9,7 +9,6 @@
 import { SaveStore } from './save.js';
 import { GameState } from './state.js';
 import { ERAS } from './data.js';
-import { normalizeSettings } from './settings.js';
 
 // The score is its own chunk (ticket 0115): main.js preloads it right after boot, long before
 // the first race starts the loop, so the music is never late; the engine and SFX never wait.
@@ -42,10 +41,13 @@ export const SoundEngine = {
   masterGain: null,
   muted: Boolean(SaveStore.data.muted),
   volume: typeof SaveStore.data.volume === 'number' ? SaveStore.data.volume : 0.8,
-  // Music and SFX levels from the settings panel (ticket 0050), on top of the master volume.
-  musicMix: normalizeSettings(SaveStore.data.settings).musicVolume,
-  sfxMix: normalizeSettings(SaveStore.data.settings).sfxVolume,
-  musicStyle: normalizeSettings(SaveStore.data.settings).musicStyle,
+  // Music, effects and engine (0383) levels and the music style from the settings panel (ticket 0050),
+  // on top of the master volume. These are the defaults: initSettings (src/settings-ui.js) applies the
+  // saved ones synchronously at boot (applyAll → setMix / setMusicStyle), before any sound can play.
+  musicMix: 0.8,
+  sfxMix: 1,
+  engineMix: 1,
+  musicStyle: 'auto',
   mono: false, // 0303 MONO: set by settings-ui's applyAll at boot (setMono); the cues read it to say their side by tone
   tuner: null,
   shape: 'GULLWING',
@@ -177,10 +179,12 @@ export const SoundEngine = {
       m.channelInterpretation = 'speakers';
     } catch (e) { /* audio is best-effort */ }
   },
-  /** Music and effects levels (0..1 each); applied live to the buses. */
-  setMix(music, sfx) {
-    this.musicMix = Math.max(0, Math.min(1, music));
-    this.sfxMix = Math.max(0, Math.min(1, sfx));
+  /** Music, effects and engine levels from the settings (already 0..1: normalizeSettings at boot, the
+   *  panel's ranges after); applied live to the buses (the engine bus on its next frame, engineFrame). */
+  setMix(s) {
+    this.musicMix = s.musicVolume;
+    this.sfxMix = s.sfxVolume;
+    this.engineMix = s.engineVolume;
     if (this.ctx && this.musicBus) {
       const t = this.ctx.currentTime;
       this.musicBus.gain.setTargetAtTime(MUSIC_LEVEL * this.musicMix, t, 0.03);
@@ -275,7 +279,7 @@ export const SoundEngine = {
       if (b.engine({ rpm: GameState.rpm, gear: GameState.gear, throttle: Boolean(GameState.throttle), playing: playing && !this.electric, pitch: this.enginePitch, growl: this.engineGrowl }) && !this.electric) {
         // The recorded engine has taken over: the synth growl goes quiet, the bus envelope stays.
         if (!this.synthEngineOff) { this.synthEngineOff = true; try { this.engineFilter.disconnect(); } catch (e) { /* not connected */ } }
-        this.engineBus.gain.setTargetAtTime(playing && this.sfxMix > 0 ? (0.09 + Math.min(1, Math.max(0, speedMph) / 120) * 0.08) * this.sfxMix : 0.0001, t, 0.12);
+        this.engineBus.gain.setTargetAtTime(playing && this.engineMix > 0 ? (0.09 + Math.min(1, Math.max(0, speedMph) / 120) * 0.08) * this.engineMix : 0.0001, t, 0.12);
         return;
       }
     }
@@ -287,7 +291,7 @@ export const SoundEngine = {
       this.engineOsc.frequency.setTargetAtTime(hz, t, 0.06);
       this.engineSub.frequency.setTargetAtTime(hz * 1.5, t, 0.06);
       this.engineFilter.frequency.setTargetAtTime(5200, t, 0.08);
-      this.engineBus.gain.setTargetAtTime(playing && this.sfxMix > 0 ? (0.03 + Math.min(1, s / 120) * 0.05) * this.sfxMix : 0.0001, t, 0.12);
+      this.engineBus.gain.setTargetAtTime(playing && this.engineMix > 0 ? (0.03 + Math.min(1, s / 120) * 0.05) * this.engineMix : 0.0001, t, 0.12);
       return;
     }
     // Gear-ish sawtooth on top of a smooth climb, so it revs, shifts and revs again.
@@ -296,7 +300,7 @@ export const SoundEngine = {
     this.engineOsc.frequency.setTargetAtTime(hz, t, 0.05);
     this.engineSub.frequency.setTargetAtTime(hz / (this.engineGrowl > 1 ? 3 : 2), t, 0.05);
     this.engineFilter.frequency.setTargetAtTime((300 + s * 18) * (this.engineGrowl > 1 ? 0.8 : this.engineGrowl < 1 ? 1.3 : 1), t, 0.08);
-    this.engineBus.gain.setTargetAtTime(playing && this.sfxMix > 0 ? (0.05 + Math.min(1, s / 120) * 0.07) * this.sfxMix : 0.0001, t, 0.12);
+    this.engineBus.gain.setTargetAtTime(playing && this.engineMix > 0 ? (0.05 + Math.min(1, s / 120) * 0.07) * this.engineMix : 0.0001, t, 0.12);
   },
   playTone(freq, type, duration, vol = 0.12, slideTo = null) {
     if (this.muted || this.volume <= 0 || !this.ctx || !this.sfxBus) return;

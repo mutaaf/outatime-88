@@ -55,7 +55,7 @@ export function createPanel(ctx) {
     if (guide) guide.setAttribute('aria-checked', String(s.laneGuide === true));
     const coach = $('setCoach');
     if (coach) coach.setAttribute('aria-checked', String(s.coach !== false));
-    const pairs = [['setMaster', SoundEngine.muted ? 0 : SoundEngine.volume], ['setMusic', s.musicVolume], ['setSfx', s.sfxVolume]];
+    const pairs = [['setMaster', SoundEngine.muted ? 0 : SoundEngine.volume], ['setMusic', s.musicVolume], ['setSfx', s.sfxVolume], ['setEngine', s.engineVolume]];
     for (const [id, v] of pairs) {
       const el = $(id);
       if (el) { el.value = String(Math.round(v * 100)); el.setAttribute('aria-valuetext', `${Math.round(v * 100)}%`); }
@@ -113,10 +113,10 @@ export function createPanel(ctx) {
     });
   }
   $('setMaster').addEventListener('input', (e) => { SoundEngine.init(); SoundEngine.setVolume(Number(e.target.value) / 100); });
-  for (const [id, key] of [['setMusic', 'musicVolume'], ['setSfx', 'sfxVolume']]) {
+  for (const [id, key] of [['setMusic', 'musicVolume'], ['setSfx', 'sfxVolume'], ['setEngine', 'engineVolume']]) {
     $(id).addEventListener('input', (e) => {
       settings()[key] = Number(e.target.value) / 100;
-      SoundEngine.setMix(settings().musicVolume, settings().sfxVolume);
+      SoundEngine.setMix(settings()); // 0383: Engine and Effects each move their own bus
       save();
     });
   }

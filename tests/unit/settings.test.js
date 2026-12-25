@@ -8,7 +8,7 @@ import { relaxedStartFor } from '../../src/racecall.js';
 
 describe('settings (ticket 0050)', () => {
   it('fills defaults and repairs out-of-range values', () => {
-    expect(normalizeSettings()).toEqual({ ...SETTINGS_DEFAULTS });
+    expect(normalizeSettings()).toEqual({ ...SETTINGS_DEFAULTS, engineVolume: SETTINGS_DEFAULTS.sfxVolume }); // engine follows effects until set (0383)
     const s = normalizeSettings({ musicVolume: 7, sfxVolume: -1, motion: 'reduce', difficulty: 'nightmare', tilt: 1 });
     expect(s.musicVolume).toBe(1);
     expect(s.sfxVolume).toBe(0);
@@ -124,7 +124,7 @@ describe('settings in the save (invariant 6)', () => {
     SaveStore.load();
     expect(SaveStore.data.bestScore).toBe(99);
     expect(SaveStore.data.tiltSensitivity).toBe(1.6);
-    expect(SaveStore.data.settings).toEqual({ ...SETTINGS_DEFAULTS });
+    expect(SaveStore.data.settings).toEqual({ ...SETTINGS_DEFAULTS, engineVolume: SETTINGS_DEFAULTS.sfxVolume });
   });
 
   it('a partial settings object keeps what was chosen and gains new keys', async () => {

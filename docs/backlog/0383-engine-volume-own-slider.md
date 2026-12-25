@@ -1,12 +1,12 @@
 ---
 id: 0383
 title: Settings → SOUND gets an Engine slider, split from effects
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: accessibility
 created: 2026-12-25
-pr:
+pr: 451
 ---
 
 ## Why
