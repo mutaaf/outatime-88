@@ -49,6 +49,7 @@ export function createEdgeRun(sound, settings, silent = false) {
       const dt = t - lastT;
       lastT = t;
       since += dt > 0 && dt < 0.25 ? dt : 0; // a new race (the clock went back) or a long stall adds nothing
+      // Unlike the proximity tick, warp and agro don't silence it: the wall still clamps and grinds then.
       const s = settings();
       const near = s && s.edgeCue === true && G.status === 'PLAYING' && G.racePhase === 'RACING' ? edgeCue(G.playerX, G.playerVX, G.speed) : 0;
       if (!near || since < edgeGap(near)) return;

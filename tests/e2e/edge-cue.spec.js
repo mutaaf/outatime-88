@@ -1,6 +1,8 @@
 // Road-edge cue (ticket 0384): off by default; on, a car held near a wall ticks panned to that
 // wall, and in the middle of the road it doesn't. ?debug never sounds the tick, so the test reads
 // GameState.edgeTicks / edgePan, which count the ticks the cue chose (src/edge-cue-run.js).
+// The cue is stepped from the display loop (restart-race eraFrame), not updateGame, so __OT.sim
+// can't drive it (the ticket's test plan): the race runs in real time and a 5 ms interval holds the car.
 import { test, expect } from '@playwright/test';
 import { APP, watchPage, racing, simWait } from './helpers.js';
 
@@ -24,8 +26,9 @@ const toggle = async (page) => {
   await racing(page);
 };
 
-test('the road-edge cue is off by default, then ticks toward the near wall', async ({ page }) => {
+for (const vp of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) test(`the road-edge cue is off by default, then ticks toward the near wall (${vp.width}x${vp.height})`, async ({ page }) => {
   const problems = watchPage(page);
+  await page.setViewportSize(vp);
   await page.goto(`${APP}?debug`);
   await page.locator('#btnStartRace').click();
   await racing(page);
@@ -62,6 +65,8 @@ test('the road-edge cue is off by default, then ticks toward the near wall', asy
 
   // Paused: nothing, even against the wall.
   await hold(page, -0.7);
+  const before = (await edge(page)).n;
+  await expect.poll(async () => (await edge(page)).n, { timeout: 10000 }).toBeGreaterThan(before); // ticking here first
   await page.locator('#btnHudSettings').click();
   await expect(page.locator('#setEdgeCue')).toHaveAttribute('aria-checked', 'true');
   const paused = (await edge(page)).n;
