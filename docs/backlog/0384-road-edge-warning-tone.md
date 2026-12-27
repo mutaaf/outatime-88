@@ -1,12 +1,12 @@
 ---
 id: 0384
 title: An optional road-edge tone pans to the wall you are drifting toward, before you hit it
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: accessibility
 created: 2026-12-27
-pr:
+pr: 456
 ---
 
 ## Why
