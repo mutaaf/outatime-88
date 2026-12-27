@@ -17,6 +17,7 @@ export const SETTINGS_DEFAULTS = Object.freeze({
   proximity: true,        // a quiet tick panned toward traffic about to hit you (0191, src/proximity-cue.js)
   // laneGuide (0219, src/lane-guide.js): a tone panned toward the open lane. Off unless `true`, so it
   // needs no default here (main's bundle is at its budget); the lazy settings panel writes it.
+  // edgeCue (0384, src/edge-cue.js): a soft tick panned toward the wall you near. Off unless `true`, no default here.
   // units (0293, src/units.js): 'mph' | 'kmh'; unset = the device language picks. No default here (main's
   // bundle); the lazy settings panel writes it and src/units.js reads anything else as unset.
   // mono (0303): 'mono' downmixes the output (src/audio.js setMono); unset = STEREO, no default here (main's bundle).

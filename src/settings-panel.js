@@ -53,6 +53,8 @@ export function createPanel(ctx) {
     if (prox) prox.setAttribute('aria-checked', String(s.proximity !== false));
     const guide = $('setLaneGuide');
     if (guide) guide.setAttribute('aria-checked', String(s.laneGuide === true));
+    const edge = $('setEdgeCue');
+    if (edge) edge.setAttribute('aria-checked', String(s.edgeCue === true));
     const coach = $('setCoach');
     if (coach) coach.setAttribute('aria-checked', String(s.coach !== false));
     const pairs = [['setMaster', SoundEngine.muted ? 0 : SoundEngine.volume], ['setMusic', s.musicVolume], ['setSfx', s.sfxVolume], ['setEngine', s.engineVolume]];
@@ -80,6 +82,9 @@ export function createPanel(ctx) {
   // Lane guide (0219, src/lane-guide.js): opt-in, so only `true` turns it on (no default in main's settings.js).
   const guide = $('setLaneGuide');
   if (guide) guide.addEventListener('click', () => { settings().laneGuide = settings().laneGuide !== true; save(); syncPanel(); renderCards(); });
+  // Road-edge cue (0384, src/edge-cue.js): opt-in like the lane guide; only `true` turns it on.
+  const edge = $('setEdgeCue');
+  if (edge) edge.addEventListener('click', () => { settings().edgeCue = settings().edgeCue !== true; save(); syncPanel(); });
   const coach = $('setCoach');
   if (coach) coach.addEventListener('click', () => {
     settings().coach = settings().coach === false;
