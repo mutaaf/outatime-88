@@ -280,6 +280,10 @@ src/audio.js        SoundEngine (Web Audio synth: engine, SFX, music loop); UI h
                       MONO (0303): setMono() downmixes at masterGain (channelCount 1, 'speakers'), live; settings.mono
                       'mono', unset/junk = STEREO (settings.js monoOf). In MONO the proximity tick says its side by pitch
                       (proximity-cue.js sideRate) and the lane guide by waveform (lane-guide.js sideWave), both centred
+src/edge-cue.js     Road-edge cue (0384), pure: edgeCue(x, vx, mph) → ±nearness to the wall line (0.72) past the outer lanes
+                      (0.54), 0 when pulling away or under 20 mph; edgeGap → seconds between ticks (0.6 → 0.21). Glue
+                      src/edge-cue-run.js is its own tiny chunk fetched by restart-race (eraFrame steps it once a frame on the
+                      race clock); opt-in settings.edgeCue === true; MONO says the side by pitch like sideRate (inlined)
 src/sfx/tuner.js    Lazy (0193): the street-tuner layer, all synthesized — turbo spool, blow-off, shift chirp,
                       limiter, overrun pops, launch burble, NOS click/hiss/whoosh + purge, squeal layer, drift tone,
                       Doppler pass-bys, wind, tunnel reverb, crunch by Δv, bass drops, stingers; SoundEngine.updateEngine

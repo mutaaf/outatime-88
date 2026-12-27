@@ -59,6 +59,7 @@ or link a ticket in the Visual twin column.
 | Practice-lap bump | bank sample (`bump`) | `hazard-run.js` | CLOSE ONE — PRACTICE LAP announcement |
 | Run over (fuel, stall, timeout, a hazard) | `playTone`, `playCrash`, tuner `runOver` | `hazard-run.js` | Cause announcement, then the continue offer or the results |
 | Proximity tick (0191) | src/proximity-cue.js | `race-step.js` | The threat itself. It only ticks for a car or obstacle in your lane, ahead, under 0.8 s away |
+| Road-edge tick (0384, opt-in) | src/edge-cue.js | `edge-cue-run.js` | The road edge and barrier on screen, the car's place on the HUD track strip, and the wall-scrape sparks if you touch it |
 | HONK | `playHorn` | `touch/bridge.js` | Your own button press, which carries no game state |
 | Menus (garage buy, paint, roster pick) | `playCoinPickup`, `playCheckpoint`, `playStunt` | `garage-ui.js`, `main.js` | The menu change itself (owned badge, new paint, selected card) |
 | Engine flavour: turbo, shifts, limiter, overrun pops, Doppler pass-bys, big-air drop | tuner `blowOff`, `chirp`, `pop`, `limiterTick`, `passBy`, `bassDrop` | `sfx/tuner.js` | None needed (flavour). The mph readout, the cars passing on screen and the car in the air carry the same facts |

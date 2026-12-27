@@ -5,7 +5,7 @@
 // damage, distance, laps and the clock reset, then the lineup and lights) and races the same
 // ghost again if there was one. Nothing of the abandoned attempt is recorded: only a finish
 // writes the career and bests, and a race past the line offers no restart.
-import { RACE_DEPS, RS, touch } from './main.js';
+import { RACE_DEPS, RS, touch, DEBUG_MODE } from './main.js';
 import { RF, resumeHold } from './race-step.js';
 import { restartOpts } from './restart-opts.js';
 import { initNowPlaying } from './now-playing.js'; // the sheet's ♪ track line (0318), merged into this chunk
@@ -20,10 +20,14 @@ const onTv = () => document.body.classList.contains('tv-screen');
 const touchDevice = (navigator.maxTouchPoints || 0) > 0 || (typeof matchMedia === 'function' && matchMedia('(any-pointer: coarse)').matches);
 let wake = null;
 import('./wake-run.js').then((m) => { wake = m.createWakeRun(navigator, document); }, () => {});
+// The opt-in road-edge cue (0384), its own tiny chunk fetched from here for the same reason.
+let edge = null;
+import('./edge-cue-run.js').then((m) => { edge = m.createEdgeRun(RACE_DEPS.SoundEngine, () => RACE_DEPS.SaveStore.data.settings, DEBUG_MODE); }, () => {});
 /** Once a frame from race-late: the era bar colour (0327) and the desktop / gamepad wake lock (0368). */
 export function eraFrame(G) {
   barFrame(G);
   if (wake) wake.frame(G, touch || touchDevice, onTv());
+  if (edge) edge.frame(G);
 }
 
 export function initRestart() {

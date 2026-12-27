@@ -145,6 +145,19 @@ test('the PAUSED tab title is its own tiny lazy chunk, fetched by race-late (030
   expect(readFileSync(`${DIR}/${late}`, 'utf8')).toContain(t[0]); // race-late fetches it
 });
 
+test('the road-edge cue is its own tiny lazy chunk, fetched by the restart-race chunk (0384)', () => {
+  const files = readdirSync(DIR);
+  const e = files.filter((f) => /^edge-cue-run-.*\.js$/.test(f));
+  expect(e.length).toBe(1);
+  expect(gz(e[0])).toBeLessThan(1); // today ~0.8 kB: the rule, the tock and its glue
+  expect(startup()).not.toContain(e[0]);
+  const rr = files.find((f) => /^restart-race-.*\.js$/.test(f));
+  expect(readFileSync(`${DIR}/${rr}`, 'utf8')).toContain(e[0]); // restart-race fetches it
+  for (const f of files.filter((x) => /^(race-step|race-flow|race-late)-.*\.js$/.test(x))) {
+    expect(readFileSync(`${DIR}/${f}`, 'utf8')).not.toContain('edgeTicks'); // none of the race chunks carry it
+  }
+});
+
 test('the era-coloured browser bar rides in the restart-race chunk race-late fetches, not main (0327)', () => {
   const files = readdirSync(DIR);
   const rr = files.filter((f) => /^restart-race-.*\.js$/.test(f));
