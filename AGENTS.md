@@ -233,6 +233,10 @@ src/flash-budget.js Flash budget (0234), pure, race-step chunk only: allowFlash(
 src/camera-fx.js    "Camera effects" (0216), pure, settings-panel chunk only: Settings → Camera effects sets GameState.cameraFx
                       (full 1 / gentle 0.4 / off 0); nosFeel, the 2D hit-shake and the 3D shake/warp kick multiply by it.
                       Speed lines, flashes and warp colours stay; calm motion still turns all of it off; the sim never reads it
+src/driver-level.js DRIVER LEVEL (0388), pure, settings-panel chunk only: ROOKIE / DRIVER / PRO write difficulty, pace, rivals,
+                      start (+ coach for ROOKIE) in one save (applyLevel); levelOf() derives the level from those keys (else CUSTOM),
+                      never stored. The row is #setLevel (a radiogroup) at the top of the title's Settings sheet
+                      (hidden on the pause sheet, data-from="race": it keeps the controls card above the fold)
 src/nos-toggle.js   NOS TAP ON/OFF (0222), pure, race-step chunk only: Settings → NOS button (settings.nos 'hold' | 'toggle'); a press
                       (InputState.nosTap: keydown, touch NOS, pad LB edge) flips InputState.nosOn; a crash, a warp, not racing or
                       not burning (tank dry) turns it off, and main's loop clears it whenever the race isn't stepping (pause)

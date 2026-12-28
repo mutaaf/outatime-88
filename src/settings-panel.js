@@ -13,12 +13,20 @@ import { deadzoneName, deadzoneOf, stickReadout } from './pad-deadzone.js';
 import { rumbleName, testRumble, testText } from './rumble.js';
 import { monoOf } from './settings.js';
 import { wireFullscreen } from './fullscreen.js';
+import { levelOf, applyLevel } from './driver-level.js';
 
 export { renderControlsRef }; // the garage draws its copy of the card through this chunk (0204)
 /** Both pause sheets' controls cards (0204): the settings pause and the Escape/P garage pause. */
 const renderCards = () => { renderControlsRef($('pauseControls')); renderControlsRef($('garageControls')); };
 
 const $ = (id) => document.getElementById(id);
+// DRIVER LEVEL (0388): the line under the row says what the chosen level set.
+const LEVEL_NOTE = {
+  rookie: 'ROOKIE: EASY rivals, 80% pace, RELAXED start, FAIR FIELD and coach tips on. Solo races are practice: the leaderboard doesn\'t count them.',
+  driver: 'DRIVER: the standard race. NORMAL rivals, 100% pace, TIMED start, CLOSE PACK.',
+  pro: 'PRO: HARD rivals who push harder and hit harder, 100% pace, TIMED start, CLOSE PACK.',
+  custom: 'CUSTOM: your own mix of the RACE settings below. Pick a level to set them all at once.',
+};
 let units = null; // src/units.js (0293), its own chunk: the language's pick when no unit is saved
 
 export function createPanel(ctx) {
@@ -45,6 +53,10 @@ export function createPanel(ctx) {
         : key === 'start' ? (s.start === 'relaxed' ? 'relaxed' : 'timed') : s[key]; // … and as TIMED (0375)
       for (const b of seg.querySelectorAll('button[data-value]')) b.setAttribute('aria-pressed', String(b.dataset.value === v));
     }
+    const level = levelOf(s); // derived, never stored (0388)
+    for (const b of document.querySelectorAll('#setLevel [data-level]')) b.setAttribute('aria-checked', String(b.dataset.level === level));
+    const levelNote = $('setLevelNote');
+    if (levelNote && levelNote.textContent !== LEVEL_NOTE[level]) levelNote.textContent = LEVEL_NOTE[level];
     const inv = $('setTiltInvert');
     if (inv) inv.setAttribute('aria-checked', String(s.tiltInvert));
     const voice = $('setVoice');
@@ -98,6 +110,26 @@ export function createPanel(ctx) {
     }
     save(); syncPanel();
   });
+  // DRIVER LEVEL (0388): a tap (or an arrow key, as in any radio group) writes the level's keys in one save.
+  const levelRow = $('setLevel');
+  const pickLevel = (b) => {
+    if (!b || !applyLevel(settings(), b.dataset.level)) return;
+    save(); applyAll(); // applyAll syncs the panel: the row and the RACE toggles below move at once
+  };
+  if (levelRow) {
+    levelRow.addEventListener('click', (e) => pickLevel(e.target.closest('button[data-level]')));
+    levelRow.addEventListener('keydown', (e) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!step) return;
+      const all = [...levelRow.querySelectorAll('button[data-level]')];
+      const at = all.indexOf(document.activeElement);
+      if (at < 0) return;
+      e.preventDefault();
+      const b = all[(at + step + all.length) % all.length];
+      b.focus({ preventScroll: true });
+      pickLevel(b);
+    });
+  }
   $('setTiltSens').addEventListener('input', (e) => {
     SaveStore.data.tiltSensitivity = Math.max(0.4, Math.min(2.2, parseFloat(e.target.value) || 1));
     save(); syncPanel();

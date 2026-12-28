@@ -362,7 +362,7 @@ body.input-pad .steer-hint .hint-pad { display: inline; }
 .seg { display: flex; gap: 6px; }
 .seg button { flex: 1; min-height: 44px; padding: 4px 6px; border-radius: 12px; font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 800;
   letter-spacing: 0.06em; color: #cbd5e1; background: rgba(15, 23, 42, 0.95); border: 1px solid #334155; }
-.seg button[aria-pressed="true"] { color: #fff; border-color: #22d3ee; background: rgba(34, 211, 238, 0.18); box-shadow: 0 0 12px rgba(34, 211, 238, 0.3); }
+.seg button:is([aria-pressed="true"],[aria-checked="true"]) { color: #fff; border-color: #22d3ee; background: rgba(34, 211, 238, 0.18); box-shadow: 0 0 12px rgba(34, 211, 238, 0.3); }
 .tilt-meter { position: relative; flex: 1; height: 14px; border-radius: 9999px; background: #1e293b; border: 1px solid #475569; }
 .tilt-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #64748b; }
 .tilt-dot { position: absolute; top: -3px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 9999px; background: #fbbf24; box-shadow: 0 0 10px #fbbf24; }
@@ -1268,6 +1268,7 @@ body.rc-grid-up .tc-guide { opacity: 0 !important; transition: none; }
 .pause-goals { margin: 10px 0 4px; }
 /* 0264: opened from the title or garage, settings lead with settings (goals + shop are a paused run's) */
 #settingsModal[data-from="menu"] .pause-goals, #settingsModal[data-from="menu"] .power-shop { display: none; }
+#settingsModal[data-from="race"] #setLevelSection { display: none; } /* 0388: a title choice; the pause keeps its card above the fold */
 /* Career stats (0278): title / garage only; a paused race leads with its own goals and shop. */
 #settingsModal[data-from="race"] .set-stats { display: none; }
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: 6px; margin: 0; }
@@ -1330,11 +1331,11 @@ body.rc-grid-up .tc-guide { opacity: 0 !important; transition: none; }
   button, select, summary, [role="button"], [role="tab"], [role="switch"] { border: 1px solid ButtonText; border-style: solid !important; border-color: ButtonText !important; }
   :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
   /* Selected: Highlight fill, opted out of the text backplate (it would paint Canvas behind HighlightText). */
-  :is(.seg button[aria-pressed="true"], .steer-picker button[aria-pressed="true"], .key-btn[aria-pressed="true"],
+  :is(.seg button:is([aria-pressed="true"],[aria-checked="true"]), .steer-picker button[aria-pressed="true"], .key-btn[aria-pressed="true"],
     .board-tab[aria-selected="true"], .racer-chip.on, .live-chip.on, .live-hot.on, .tc-seg button.on, .tc-presets button.on,
     .tc-editbar button[aria-pressed="true"], .garage-thumb.is-view, .title-tilt[aria-pressed="true"] b,
     .title-view[aria-pressed="false"] .v2, .title-view[aria-pressed="true"] .v3) { forced-color-adjust: none; background: Highlight; color: HighlightText !important; box-shadow: none; }
-  :is(.seg button[aria-pressed="true"], .steer-picker button[aria-pressed="true"], .board-tab[aria-selected="true"], .racer-chip.on,
+  :is(.seg button:is([aria-pressed="true"],[aria-checked="true"]), .steer-picker button[aria-pressed="true"], .board-tab[aria-selected="true"], .racer-chip.on,
     .live-chip.on, .live-hot.on, .tc-seg button.on, .tc-presets button.on, .garage-thumb.is-view) :not(.thumb-swatch) { color: inherit !important; }
   .title-view[aria-pressed="false"] .v2, .title-view[aria-pressed="true"] .v3, .title-tilt[aria-pressed="true"] b { text-decoration: underline 2px; }
   .switch { background: Canvas; }
@@ -1356,7 +1357,7 @@ body.rc-grid-up .tc-guide { opacity: 0 !important; transition: none; }
   .tc-seg button, .tc-presets button { border-width: 2px; }
 }
 @media (forced-colors: active), (prefers-contrast: more) {
-  .seg button[aria-pressed="true"]::before, .steer-picker button[aria-pressed="true"]::before, .board-tab[aria-selected="true"]::before,
+  .seg button:is([aria-pressed="true"],[aria-checked="true"])::before, .steer-picker button[aria-pressed="true"]::before, .board-tab[aria-selected="true"]::before,
   .racer-chip.on::before, .live-chip.on::before, .tc-seg button.on::before, .tc-presets button.on::before,
   .tc-editbar button[aria-pressed="true"]::before, .garage-thumb.is-view::before { content: '✓ '; }
   /* Stacked (column) cards: the ✓ sits in the corner rather than adding a row. */

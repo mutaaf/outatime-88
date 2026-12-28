@@ -1,4 +1,4 @@
-// Settings opened from the title leads with settings (ticket 0264): the Endless goals and the
+// Settings opened from the title leads with settings (ticket 0264; DRIVER LEVEL then STEERING since 0388): the Endless goals and the
 // power-up shop belong to a paused run, not to the title gear.
 import { test, expect } from '@playwright/test';
 import { APP, watchPage } from './helpers.js';
@@ -22,19 +22,24 @@ async function titleSettings(page) {
 async function leadsWithSettings(page) {
   await expect(page.locator('#pauseGoals')).toBeHidden();
   await expect(page.locator('#pauseShop')).toBeHidden();
-  // STEERING is the first thing under the header, in view without scrolling: nothing sits
-  // between them (the goals + shop pushed it ~350 px down at either size).
+  // A setting is the first thing under the header: DRIVER LEVEL since 0388 (STEERING before it),
+  // with STEERING right after and still in view without scrolling. Nothing else sits between
+  // them (the goals + shop pushed the settings ~350 px down at either size).
+  const level = page.locator('#setHeadLevel');
+  await expect(level).toContainText('DRIVER LEVEL');
+  const head = await page.locator('#settingsTitle').boundingBox();
+  const first = await level.boundingBox();
+  expect(first.y - (head.y + head.height)).toBeLessThan(80);
   const steer = page.locator('#setHeadSteer');
   await expect(steer).toContainText('STEERING');
-  const head = await page.locator('#settingsTitle').boundingBox();
   const box = await steer.boundingBox();
-  expect(box.y - (head.y + head.height)).toBeLessThan(80);
+  expect(box.y - (first.y + first.height)).toBeLessThan(160); // just the level row and its note between
   expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize().height);
   expect(await page.locator('#settingsModal').evaluate((m) => m.scrollTop)).toBe(0);
 }
 
 for (const vp of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
-  test(`title gear at ${vp.width}x${vp.height}: no goals or shop, STEERING first; pause shows them; title again hides them`, async ({ page }) => {
+  test(`title gear at ${vp.width}x${vp.height}: no goals or shop, settings first; pause shows them; title again hides them`, async ({ page }) => {
     await page.setViewportSize(vp);
     const problems = watchPage(page);
     await seeded(page);
