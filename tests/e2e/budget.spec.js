@@ -214,6 +214,7 @@ test('the lazy 3D view (three.js + src/render3d) stays in its own budget', () =>
   expect(files.some((f) => readFileSync(`${DIR}/${f}`, 'utf8').includes('WebGLRenderer'))).toBe(true);
   // ≤ 172 (0170): #86 (car shapes for 3D) brought it to ~169 kB locally and ~170 on CI, where gzip
   // sizes run ~1 kB higher; the race-step split adds a few bytes of import names to view-*.js.
+  console.log(`[budget] 3D view ${total.toFixed(2)} kB gzipped (limit 172)`); // the CI number, in the CI log
   expect(total).toBeLessThan(172);
 });
 
