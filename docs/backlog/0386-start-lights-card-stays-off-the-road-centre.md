@@ -1,12 +1,12 @@
 ---
 id: 0386
 title: The start-lights card shrinks to a slim strip so the grid, rivals and your car stay visible for the whole countdown
-status: ready
+status: shipped
 priority: P1
 size: S
 lens: player-feel
 created: 2026-12-28
-pr:
+pr: 459
 ---
 
 ## Why
@@ -27,11 +27,11 @@ above the player car's box (`GameState.carBox`) and below the line-up, with a tr
 backing. No change to timing, sounds, the launch window or the hint wording (`src/racecall.js`).
 
 ## Acceptance criteria
-- [ ] At 1280x720 and 390x844 the lights card's bounding box is <= 14% of the viewport height and <= 60% of its width
-- [ ] The card's box never intersects the player car's box (`carBox`) at either viewport
-- [ ] Lamps, number and hint all stay visible and >= 4.5:1 contrast; the hint is not truncated at 320 px wide
-- [ ] Rocket-start timing/judgement tests unchanged and green; `prefers-reduced-motion` unchanged
-- [ ] Zero-overlap layout specs (layout.spec.js, grid-banners.spec.js, grid-car-pill.spec.js, touch-layouts.spec.js) green
+- [x] At 1280x720 and 390x844 the lights card's bounding box is <= 14% of the viewport height and <= 60% of its width
+- [x] The card's box never intersects the player car's box (`carBox`) at either viewport
+- [x] Lamps, number and hint all stay visible and >= 4.5:1 contrast; the hint is not truncated at 320 px wide
+- [x] Rocket-start timing/judgement tests unchanged and green; `prefers-reduced-motion` unchanged
+- [x] Zero-overlap layout specs (layout.spec.js, grid-banners.spec.js, grid-car-pill.spec.js, touch-layouts.spec.js) green
 
 ## Test plan
 Extend `tests/e2e/ceremony.spec.js` next to the `gridShare` assertion: read `#rcLights` bounding
