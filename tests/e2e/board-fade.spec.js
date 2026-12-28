@@ -123,7 +123,9 @@ test('a roadside board beside the traffic stays solid (1280x720)', async ({ page
   await racing(page);
   await page.waitForFunction(() => window.__OT.ads && window.__OT.ads(), null, { timeout: 10000 });
   // Park before the first roadside board with every car in the lanes around and beyond it, and
-  // record the alpha its face is blitted with.
+  // record the alpha its face is blitted with. 23 segments back the whole board is on a 1280x720
+  // view (at 13 it was culled off the right edge, so only a frame drawn before the hold landed
+  // ever saw it, and a slow CI runner caught none). Only frames after the hold count.
   const r = await page.evaluate(() => new Promise((done) => {
     const g = window.__OT.GameState, t = window.__OT.traffic(), T = window.__OT.track(), ads = window.__OT.ads;
     let seg = 0, board = null;
@@ -131,14 +133,14 @@ test('a roadside board beside the traffic stays solid (1280x720)', async ({ page
       board = T.seg(i) && T.seg(i).items.find((it) => it.type === 'BILLBOARD' && it.kind === 'ROADSIDE');
       seg = i;
     }
-    const cars = [...t.traffic, ...t.racers], camZ = seg * 200 - 2600;
+    const cars = [...t.traffic, ...t.racers], camZ = seg * 200 - 4600;
     const hold = setInterval(() => {
       g.invulnTimer = 30; g.screenShake = 0; g.hp = g.maxHp; g.speed = 0; g.autoGas = false; g.trackPos = camZ;
       cars.forEach((c, i) => { c.takenDown = false; c.worldZ = seg * 200 - 800 + i * 250; c.offset = [0, 0.6, -0.6][i % 3]; c.mph = 0; });
     }, 5);
     const P = CanvasRenderingContext2D.prototype, orig = P.drawImage, alphas = [];
-    P.drawImage = function (img, ...a) { if (board && img === board.fc) alphas.push(this.globalAlpha); return orig.call(this, img, ...a); };
     let n = 0, k0 = -1;
+    P.drawImage = function (img, ...a) { if (n >= 4 && board && img === board.fc) alphas.push(this.globalAlpha); return orig.call(this, img, ...a); };
     (function tick() {
       if (++n === 4) k0 = ads().covered;
       if (n < 10) { requestAnimationFrame(tick); return; }
@@ -147,7 +149,7 @@ test('a roadside board beside the traffic stays solid (1280x720)', async ({ page
     })();
   }));
   expect(r.found).toBe(true);
-  expect(r.alphas.length).toBeGreaterThan(0);
+  expect(r.alphas.length).toBeGreaterThanOrEqual(3);
   for (const a of r.alphas) expect(a).toBe(1);
   expect(r.covered).toBe(0);
   await page.screenshot({ path: info.outputPath('board-solid-1280x720.png') });
