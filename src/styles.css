@@ -930,24 +930,24 @@ body.labels-up #steerHint { visibility: hidden !important; transition: none !imp
 }
 /* 0260: portrait phones. The lights are a slim card docked in the sky just above the road's horizon
    (46% of the height, src/render/road.js), never above the level banner's lane, the coach card
-   and the grid row under them: lamps and count on one row, the rocket-start prompt one line under them, ≤ 120 px tall.
+   and the grid row under them: lamps and count on one row, the rocket-start prompt under them, ≤ 120 px tall.
    The grid's chips / car pill sit just above it (the stage's centred column would put them on the
    road). At GO the card fades out over 0.4 s instead of holding for the ceremony's goHold. */
 @media (max-width: 599px) and (min-height: 561px) {
   .race-stage { --lt: max(calc(var(--slot-message, 126px) + 80px), calc(46% - 104px)); }
   .race-stage .rc-lights { position: absolute; left: 50%; top: var(--lt); transform: translateX(-50%);
-    width: max-content; max-width: calc(100% - 16px); display: grid; grid-template-columns: auto auto; align-items: center; justify-items: center;
-    column-gap: 12px; row-gap: 4px; padding: 6px 12px 7px; border-radius: 16px; }
+    width: max-content; max-width: 58%; display: grid; grid-template-columns: auto auto; align-items: center; justify-items: center;
+    column-gap: 10px; row-gap: 4px; padding: 6px 12px 7px; border-radius: 16px; }
   .race-stage .rc-grid { position: absolute; left: 50%; bottom: calc(100% - var(--lt) + 6px); transform: translateX(-50%); } /* grows up: 480-599 px shows chips + car pill on two rows */
-  .rc-lights .rc-bulbs { gap: 8px; }
-  .rc-lights .rc-bulbs i { width: 30px; height: 30px; border-width: 2px; box-shadow: inset 0 0 8px #000; }
+  .rc-lights .rc-bulbs { gap: 6px; }
+  .rc-lights .rc-bulbs i { width: 28px; height: 28px; border-width: 2px; box-shadow: inset 0 0 8px #000; }
   .rc-lights[data-state="3"] .rc-bulbs i:nth-child(1),
   .rc-lights[data-state="2"] .rc-bulbs i:nth-child(-n+2),
   .rc-lights[data-state="1"] .rc-bulbs i { box-shadow: 0 0 16px #ff1f1f; }
   .rc-lights[data-state="go"] .rc-bulbs i { box-shadow: 0 0 18px #22ff66; }
-  .rc-lights .rc-count { min-width: 2.1em; font-size: 40px; text-align: center; text-shadow: 0 0 16px rgba(255, 31, 31, 0.8), 0 3px 0 #7f0000; }
+  .rc-lights .rc-count { min-width: 2.1em; font-size: 36px; text-align: center; text-shadow: 0 0 16px rgba(255, 31, 31, 0.8), 0 3px 0 #7f0000; }
   .rc-lights[data-state="go"] .rc-count { text-shadow: 0 0 18px rgba(34, 255, 102, 0.9), 0 3px 0 #046b2a; }
-  .rc-lights .rc-hint { grid-column: 1 / -1; font-size: 10px; letter-spacing: 0.02em; text-wrap: balance; } /* 0281: never under 10px; one line from 390 px up, two balanced lines on narrower phones */
+  .rc-lights .rc-hint { grid-column: 1 / -1; font-size: 10px; letter-spacing: 0.02em; text-wrap: balance; } /* 0281: never under 10px; 0386: two balanced lines, so the card stays under 60% of the width */
   .race-stage .rc-lights[data-state="go"] { animation: rc-go-out 0.4s ease-in forwards; }
 }
 /* 0281: under 360 px wide (iPhone SE) the banner lane leaves the card no room above the pads' top row,
@@ -958,6 +958,26 @@ body.labels-up #steerHint { visibility: hidden !important; transition: none !imp
   .rc-lights .rc-bulbs { gap: 6px; }
   .rc-lights .rc-bulbs i { width: 22px; height: 22px; }
   .rc-lights .rc-count { font-size: 28px; }
+}
+/* 0386: desktop and tablets. The lights are one slim strip (lamps, count, prompt on a row, the prompt
+   wrapping to two balanced lines past 58% of the width), docked in the sky just above
+   the road's horizon (46% of the height) and never above the level banner's lane; the grid's chips sit
+   just above it. The car, the rivals' bumpers and the line-up road stay in view all countdown. */
+@media (min-width: 600px) and (min-height: 561px) {
+  /* top: the strip's bottom (count line + 16 px padding + 4 px border) 4 px over the horizon, or 120 px under the banner lane */
+  .race-stage { --lt: max(calc(var(--slot-message, 97px) + 120px), calc(46% - 24px - clamp(30px, 6.4vmin, 64px))); }
+  .race-stage .rc-lights { position: absolute; left: 50%; top: var(--lt); transform: translateX(-50%);
+    width: max-content; max-width: 58%; flex-direction: row; gap: clamp(8px, 1.4vmin, 16px); padding: 6px 16px; border-radius: 16px; }
+  .race-stage .rc-grid { position: absolute; left: 50%; bottom: calc(100% - var(--lt) + 6px); transform: translateX(-50%); }
+  .rc-lights .rc-bulbs { flex-shrink: 0; gap: clamp(6px, 1vmin, 10px); }
+  .rc-lights .rc-bulbs i { width: clamp(22px, 4.4vmin, 40px); height: clamp(22px, 4.4vmin, 40px); border-width: 2px; box-shadow: inset 0 0 8px #000; }
+  .rc-lights[data-state="3"] .rc-bulbs i:nth-child(1),
+  .rc-lights[data-state="2"] .rc-bulbs i:nth-child(-n+2),
+  .rc-lights[data-state="1"] .rc-bulbs i { box-shadow: 0 0 16px #ff1f1f; }
+  .rc-lights[data-state="go"] .rc-bulbs i { box-shadow: 0 0 18px #22ff66; }
+  .rc-lights .rc-count { flex-shrink: 0; min-width: 2.1em; font-size: clamp(30px, 6.4vmin, 64px); text-align: center; text-shadow: 0 0 16px rgba(255, 31, 31, 0.8), 0 3px 0 #7f0000; }
+  .rc-lights[data-state="go"] .rc-count { text-shadow: 0 0 18px rgba(34, 255, 102, 0.9), 0 3px 0 #046b2a; }
+  .rc-lights .rc-hint { min-width: 0; letter-spacing: 0.06em; text-wrap: balance; }
 }
 @keyframes rc-go-out { from { opacity: 1; } to { opacity: 0; } }
 /* Phones (ticket 0215): the grid's chips, then your car's stats, never together; the first-race

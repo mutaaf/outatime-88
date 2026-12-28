@@ -1,5 +1,6 @@
 // Portrait start lights (ticket 0260): on a phone held upright the start-lights card is one slim
-// row (lamps, the count) over a one-line rocket-start prompt, ≤ 120 px tall, so the road, the
+// row (lamps, the count) over the rocket-start prompt (two balanced lines since 0386, so the card
+// stays under 60% of the width), ≤ 120 px tall, so the road, the
 // horizon and the rival cars stay in view; it overlaps no HUD card, no touch pad and not the skip
 // pill, the prompt stays whole and readable (≥ 4.5:1 even over a white sky), and at GO the card
 // fades out within 0.5 s of the race clock instead of holding for the ceremony's 0.8 s.
@@ -123,11 +124,12 @@ for (const [w, h, input] of [[390, 844, 'touch'], [390, 844, 'keys'], [430, 932,
         // lamps and count on one row
         expect(f.count.t, at).toBeLessThan(f.bulbs[0].b);
         expect(inside(f.count, f.card), at).toBe(true);
-        // the prompt: whole, one line, readable
+        // the prompt: whole, at most two lines, readable
         expect(inside(f.hint, f.card), at).toBe(true);
         expect(f.hintText).toMatch(/ROCKET START$/);
         expect(f.hintFull, `${at} prompt clipped`).toBe(true);
-        expect(f.hintLines, at).toBe(1);
+        expect(f.hintLines, at).toBeLessThanOrEqual(2); // 0386: wraps to stay under 60% of the width
+        expect((f.card.r - f.card.l) / f.vw, at).toBeLessThanOrEqual(0.6);
         expect(contrastOverWhite(f.hintColor, f.cardBg)).toBeGreaterThanOrEqual(4.5);
         expect(overlaps(f.card, f.skip), `${at} over the skip pill`).toBe(false);
         for (const o of f.others) expect(overlaps(f.card, o.b), `${at} over #${o.id}`).toBe(false);

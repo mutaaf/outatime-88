@@ -3,8 +3,8 @@
 // traffic just ahead stay visible while the lights count down and at GO. Lamps, the count and the
 // launch prompt all still show, unclipped, and the card never stacks with another text: on the
 // shortest screens (under ~375 px) it sits just under the level banner instead, and a launch call
-// at GO takes the lane from it. Desktop keeps its card; portrait phones have their own slim card
-// (0260, lights-card-portrait.spec.js).
+// at GO takes the lane from it. Desktop has its own slim strip (0386, lights-strip.spec.js); portrait
+// phones have their own slim card (0260, lights-card-portrait.spec.js).
 import { test, expect } from '@playwright/test';
 import { APP, watchPage } from './helpers.js';
 
@@ -136,22 +136,24 @@ test.describe('landscape phone 844x390, a jumped start', () => {
   });
 });
 
-// Desktop and portrait tablets keep main's card: in the stage's flow, stacked (lamps over the count
-// over the prompt), the count at its clamp(54px, 13vmin, 140px) size. Asserted from the styles, not
-// pixel boxes, which shift a few px with the runner's fonts. (Portrait phones: 0260.)
+// Desktop and portrait tablets (0386, lights-strip.spec.js has the pixel bounds): one slim strip
+// docked above the horizon, lamps, the count and the prompt on a row, the count at its
+// clamp(30px, 6.4vmin, 64px) size. Asserted from the styles, not pixel boxes, which shift a few px
+// with the runner's fonts. (Portrait phones: 0260.)
 for (const [w, h, phone] of [[1280, 720, false], [768, 1024, true]]) {
   test.describe(`${w}x${h}`, () => {
     test.use({ viewport: { width: w, height: h }, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
 
-    test('keeps the big stacked card', async ({ page }) => {
+    test('is one slim centred strip', async ({ page }) => {
       const problems = watchPage(page);
       const frames = await toLights(page);
       const m = frames.find((f) => f.state === '3');
-      expect(m.layout.pos).toBe('static');
-      expect(m.layout.dir).toBe('column');
-      expect(m.layout.countPx).toBeCloseTo(Math.min(140, Math.max(54, 0.13 * Math.min(w, h))), 0);
-      expect(m.bulbs[0].b).toBeLessThanOrEqual(m.count.t + 1);
-      expect(m.count.b).toBeLessThanOrEqual(m.hint.t + 1);
+      expect(m.layout.pos).toBe('absolute');
+      expect(m.layout.dir).toBe('row');
+      expect(m.layout.countPx).toBeCloseTo(Math.min(64, Math.max(30, 0.064 * Math.min(w, h))), 0);
+      expect(m.count.t).toBeLessThan(m.bulbs[0].b);
+      expect(m.hint.t).toBeLessThan(m.count.b);
+      expect(m.hint.l).toBeGreaterThanOrEqual(m.count.r - 1);
       expect(Math.abs((m.card.l + m.card.r) / 2 - w / 2)).toBeLessThanOrEqual(1);
       expect(problems).toEqual([]);
     });
