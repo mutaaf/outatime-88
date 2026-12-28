@@ -20,6 +20,7 @@ import { titleItemScale } from '../title-items.js';
 import { tyreSmokeLevel, smokeRate, createSmokePool } from '../smoke.js';
 import { bodyPose, playerPose } from '../render-pose.js';
 import { SPEC as BOARD, creativeFor, faceCanvas, faceGeneration, noteView } from '../billboard-art.js';
+import { glowScale, GLOW_ORDER, CAR_ORDER } from './glow.js';
 import { buildCar, buildObstacle, propKinds, mountainRing, turnWheels, bodyStyle, NEON_CYAN, NEON_PINK } from './meshes.js';
 
 // Simulation units → metres. Depth is stretched and the road narrowed (see path.js).
@@ -421,7 +422,10 @@ export function createView3D({ container, state, track, era, collectCars, obstac
     m.instanceMatrix.setUsage(DynamicDrawUsage);
     m.frustumCulled = false;
     m.count = 0;
-    if (def.billboard) { m.renderOrder = 3; if (k === 'LAMP_GLOW') glowMats.push(def.mat); }
+    // 0387: a pickup's glow joins the opaque pass (still additive) and draws before every car
+    // (CAR_ORDER, set in castShadows), so a rival's pixels always replace it.
+    if (k === 'PICKUP_GLOW') { def.mat.transparent = false; m.renderOrder = GLOW_ORDER; }
+    else if (def.billboard) { m.renderOrder = 3; if (k === 'LAMP_GLOW') glowMats.push(def.mat); }
     else if (!def.mat.transparent) m.castShadow = true;
     scene.add(m);
     props[k] = { mesh: m, def, n: 0 };
@@ -573,7 +577,8 @@ export function createView3D({ container, state, track, era, collectCars, obstac
             if (ta <= 0) break;
             const bob = 1.4 + Math.sin(t * 3 + (it.phase || 0)) * 0.25;
             placeProp(it.type, x, y + bob, z, yaw, ta, t * 3 + (it.phase || 0));
-            placeProp('PICKUP_GLOW', x, y + bob, z, 0, (it.type === 'HW_COIN' ? 0.9 : 1.3) * ta);
+            const cp = camera.position;
+            placeProp('PICKUP_GLOW', x, y + bob, z, 0, glowScale((it.type === 'HW_COIN' ? 0.9 : 1.3) * ta, Math.hypot(x - cp.x, y + bob - cp.y, z - cp.z), camera.fov));
             break;
           }
           default: break;
@@ -609,7 +614,7 @@ export function createView3D({ container, state, track, era, collectCars, obstac
   }
 
   function castShadows(g) {
-    g.traverse((m) => { if (m.isMesh && !m.material.transparent) m.castShadow = true; });
+    g.traverse((m) => { if (m.isMesh && !m.material.transparent) { m.castShadow = true; m.renderOrder = CAR_ORDER; } });
   }
   // A ghost (your rival's recorded run) is a translucent cyan car that casts no shadow.
   function makeGhost(g) {
