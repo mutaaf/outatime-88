@@ -1,12 +1,12 @@
 ---
 id: 0387
 title: A pickup's glow disc caps its on-screen size so it never swallows a rival car in the 3D view
-status: ready
+status: shipped
 priority: P2
 size: S
 lens: player-feel
 created: 2026-12-28
-pr:
+pr: 460
 ---
 
 ## Why
