@@ -1,12 +1,12 @@
 ---
 id: 0388
 title: Settings → DRIVER LEVEL: one tap sets difficulty, pace, fair field and coach tips together
-status: ready
+status: shipped
 priority: P1
 size: M
 lens: accessibility
 created: 2026-12-28
-pr:
+pr: 463
 ---
 
 ## Why

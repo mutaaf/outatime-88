@@ -729,6 +729,18 @@
       <div id="pauseShop" class="power-shop hidden" role="group" aria-label="Power-up upgrades"></div>
       <section id="pauseControls" class="ctl-ref hidden" aria-label="Controls"></section>
 
+      <!-- DRIVER LEVEL (0388, src/driver-level.js): one tap sets Difficulty, Pace, Start, Rivals (and coach tips) below.
+           Menu sheet only: the pause sheet leads with the controls card (styles.css). -->
+      <section id="setLevelSection" class="set-section" aria-labelledby="setHeadLevel">
+        <h3 id="setHeadLevel">🏎️ DRIVER LEVEL</h3>
+        <div id="setLevel" class="seg" role="radiogroup" aria-labelledby="setHeadLevel" aria-describedby="setLevelNote">
+          <button type="button" role="radio" aria-checked="false" data-level="rookie">ROOKIE</button>
+          <button type="button" role="radio" aria-checked="true" data-level="driver">DRIVER</button>
+          <button type="button" role="radio" aria-checked="false" data-level="pro">PRO</button>
+        </div>
+        <p id="setLevelNote" class="set-status mt-1.5"></p>
+      </section>
+
       <section class="set-section" aria-labelledby="setHeadSteer">
         <h3 id="setHeadSteer">🎮 STEERING</h3>
         <div class="seg seg-wrap" role="group" aria-label="Steering mode">
