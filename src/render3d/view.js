@@ -423,7 +423,7 @@ export function createView3D({ container, state, track, era, collectCars, obstac
     m.frustumCulled = false;
     m.count = 0;
     // 0387: a pickup's glow joins the opaque pass (still additive) and draws before every car
-    // (CAR_ORDER, set in castShadows), so a rival's pixels always replace it.
+    // (rivals: CAR_ORDER, set in takeCar), so a rival's pixels always replace it.
     if (k === 'PICKUP_GLOW') { def.mat.transparent = false; m.renderOrder = GLOW_ORDER; }
     else if (def.billboard) { m.renderOrder = 3; if (k === 'LAMP_GLOW') glowMats.push(def.mat); }
     else if (!def.mat.transparent) m.castShadow = true;
@@ -432,6 +432,7 @@ export function createView3D({ container, state, track, era, collectCars, obstac
   }
   applyGlow();
   const dummy = new Object3D();
+  const fwd = new Vector3(); // camera forward, for a glow's view depth (0387)
   function placeProp(kind, x, y, z, yaw, scale = 1, spin = 0) {
     const p = props[kind];
     if (!p || p.n >= p.def.cap) return;
@@ -548,6 +549,8 @@ export function createView3D({ container, state, track, era, collectCars, obstac
 
   function syncProps(playerSeg, t) {
     for (const k in props) props[k].n = 0;
+    camera.getWorldDirection(fwd);
+    const cp = camera.position;
     const end = Math.min(track.end, playerSeg + AHEAD, path.count);
     for (let i = Math.max(track.start, playerSeg - BEHIND); i < end; i++) {
       const items = track.seg(i).items;
@@ -577,8 +580,10 @@ export function createView3D({ container, state, track, era, collectCars, obstac
             if (ta <= 0) break;
             const bob = 1.4 + Math.sin(t * 3 + (it.phase || 0)) * 0.25;
             placeProp(it.type, x, y + bob, z, yaw, ta, t * 3 + (it.phase || 0));
-            const cp = camera.position;
-            placeProp('PICKUP_GLOW', x, y + bob, z, 0, glowScale((it.type === 'HW_COIN' ? 0.9 : 1.3) * ta, Math.hypot(x - cp.x, y + bob - cp.y, z - cp.z), camera.fov));
+            // View depth, not straight-line distance: a camera-facing glow off the screen's
+            // centre projects by its depth, so hypot let edge glows grow ~1.4x past the cap.
+            const depth = (x - cp.x) * fwd.x + (y + bob - cp.y) * fwd.y + (z - cp.z) * fwd.z;
+            placeProp('PICKUP_GLOW', x, y + bob, z, 0, glowScale((it.type === 'HW_COIN' ? 0.9 : 1.3) * ta, Math.max(depth, camera.near), camera.fov));
             break;
           }
           default: break;
@@ -607,14 +612,15 @@ export function createView3D({ container, state, track, era, collectCars, obstac
     if (!list) { list = []; carPool.set(key, list); }
     for (let i = 0; i < list.length; i++) if (!list[i].visible) { list[i].visible = true; return list[i]; }
     const g = buildCar(style, length, width, { police, ...detail });
-    if (ghost) makeGhost(g); else castShadows(g);
+    if (ghost) makeGhost(g); else castShadows(g, CAR_ORDER);
     list.push(g);
     scene.add(g);
     return g;
   }
 
-  function castShadows(g) {
-    g.traverse((m) => { if (m.isMesh && !m.material.transparent) { m.castShadow = true; m.renderOrder = CAR_ORDER; } });
+  /** Opaque meshes cast shadows; rivals pass CAR_ORDER so they draw over pickup glows (0387). */
+  function castShadows(g, order = 0) {
+    g.traverse((m) => { if (m.isMesh && !m.material.transparent) { m.castShadow = true; m.renderOrder = order; } });
   }
   // A ghost (your rival's recorded run) is a translucent cyan car that casts no shadow.
   function makeGhost(g) {

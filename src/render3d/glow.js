@@ -3,13 +3,13 @@
 
 /** Most of the view's height a glow may cover: 90 px at 1280x720. */
 export const GLOW_FRAC = 90 / 720;
-/** Glows draw after the road and props, cars after glows, so a rival always reads over one. */
+/** Glows draw after the road and props, rival cars after glows, so a rival always reads over one. */
 export const GLOW_ORDER = 1;
 export const CAR_ORDER = 2;
 
 /**
  * Scale for a glow plane `size` world units wide whose wanted scale is `base`, `dist` world
- * units from a camera with vertical field of view `fovDeg`: `base`, shrunk with proximity so
+ * units deep along the view axis of a camera with vertical field of view `fovDeg`: `base`, shrunk with proximity so
  * the glow never projects wider than GLOW_FRAC of the view height.
  */
 export function glowScale(base, dist, fovDeg, size = 3) {

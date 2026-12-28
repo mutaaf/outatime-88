@@ -1,7 +1,25 @@
 // Ticket 0387: a pickup's glow never projects wider than 90 px at 1280x720 in the 3D view, and
 // draws before cars so a rival beside it always reads over it.
 import { describe, it, expect } from 'vitest';
+import { PerspectiveCamera, Vector3 } from 'three';
 import { glowScale, GLOW_FRAC, GLOW_ORDER, CAR_ORDER } from '../../src/render3d/glow.js';
+
+/** Real camera: width in px of a camera-facing glow at `c`, sized from `depthOf(c)`. */
+function shotWidth(cam, W, H, c, distOf) {
+  cam.updateMatrixWorld();
+  const fwd = cam.getWorldDirection(new Vector3());
+  const right = new Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
+  const up = new Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
+  const w = 3 * glowScale(1.3, distOf(c, fwd), cam.fov);
+  const xs = [];
+  for (const sx of [-0.5, 0.5]) for (const sy of [-0.5, 0.5]) {
+    const p = c.clone().addScaledVector(right, sx * w).addScaledVector(up, sy * w).project(cam);
+    xs.push(((p.x + 1) / 2) * W);
+  }
+  return Math.max(...xs) - Math.min(...xs);
+}
+const viewDepth = (c, fwd) => c.clone().sub(CAM_POS).dot(fwd);
+const CAM_POS = new Vector3(0, 6, 10);
 
 /** Projected width in px of a `size`-wide plane at `scale`, `dist` away, `h` px tall view. */
 const px = (scale, dist, fov, h, size = 3) => (size * scale * h) / (2 * dist * Math.tan((fov * Math.PI) / 360));
@@ -40,6 +58,26 @@ describe('pickup glow size cap (0387)', () => {
     expect(GLOW_FRAC).toBeCloseTo(0.125, 10);
     const d = 5, fov = 80;
     expect(px(glowScale(1.3, d, fov), d, fov, 844) / 844).toBeCloseTo(GLOW_FRAC, 10);
+  });
+
+  it('holds with a real camera for glows off the centre of the screen (view depth, not distance)', () => {
+    for (const [W, H, fov] of [[1280, 720, 60], [1280, 720, 62], [390, 844, 85]]) {
+      const cam = new PerspectiveCamera(fov, W / H, 0.3, 2200);
+      cam.position.copy(CAM_POS);
+      cam.lookAt(0, 4, -40);
+      let edgeHypot = 0;
+      for (const depth of [2, 4, 8, 16]) {
+        for (const ang of [-0.7, -0.4, 0, 0.4, 0.7]) { // radians off the view axis, sideways
+          const c = new Vector3(Math.sin(ang), 0, -Math.cos(ang)).multiplyScalar(depth / Math.cos(ang))
+            .applyQuaternion(cam.quaternion).add(CAM_POS);
+          const sh = (W / H) * 720; // project at 720 px tall
+          if (Math.abs(Math.tan(ang)) > Math.tan((fov * Math.PI) / 360) * (W / H)) continue; // off screen
+          expect(shotWidth(cam, sh, 720, c, viewDepth)).toBeLessThanOrEqual(90.01);
+          edgeHypot = Math.max(edgeHypot, shotWidth(cam, sh, 720, c, (p) => p.distanceTo(CAM_POS)));
+        }
+      }
+      if (W > H) expect(edgeHypot).toBeGreaterThan(100); // straight-line distance would have overshot
+    }
   });
 
   it('draws glows before cars', () => {
