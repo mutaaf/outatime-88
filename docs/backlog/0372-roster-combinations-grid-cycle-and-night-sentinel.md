@@ -1,7 +1,7 @@
 ---
 id: 0372
 title: Roster audit - the Grid Cycle and the Night Sentinel read as two film cars by combination
-status: proposed
+status: ready   
 priority: P1
 size: S
 lens: authenticity
